@@ -472,7 +472,8 @@ function Checkout({ slug, menu, cart, subtotal, onClose, t, lang }) {
           <div className="block">
             <div className="lbl">{t("coupon")}</div>
             <div style={{ display: "flex", gap: 8 }}>
-              <input className="input" style={{ flex: 1 }} value={f.coupon_code} onChange={set("coupon_code")} dir="ltr" placeholder={t("coupon_ph")}
+              <input className="input" style={{ flex: 1 }} value={f.coupon_code} dir="ltr" placeholder={t("coupon_ph")}
+                onChange={(e) => { setF({ ...f, coupon_code: e.target.value }); if (!e.target.value.trim()) setApplied(""); }}
                 onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(); } }} />
               <button className="btn ghost" style={{ width: "auto", padding: "0 16px" }} disabled={couponBusy} onClick={applyCoupon}>
                 {couponBusy ? t("coupon_checking") : t("coupon_apply")}
