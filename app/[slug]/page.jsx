@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { getMenu, createOrder, quote, uuid, SITE_KEY, img } from "../../lib/api";
 import { useLang, money, num } from "../../lib/i18n";
 
-const SERVICE = (s) => Math.round((s * 0.015 + 3) * 100) / 100;
+const SERVICE = (s) => Math.round((s * 0.02 + 3) * 100) / 100;
 const EMOJI = ["🍔", "🍗", "🍟", "🥤", "🍰", "🍕", "🥗", "🌮", "🍜", "☕"];
 
 export default function Page() {
