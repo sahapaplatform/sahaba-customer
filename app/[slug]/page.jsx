@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import { getMenu, createOrder, uuid, SITE_KEY, img } from "../../lib/api";
+import { getMenu, createOrder, quote, uuid, SITE_KEY, img } from "../../lib/api";
 import { useLang, money, num } from "../../lib/i18n";
 
 const SERVICE = (s) => Math.round((s * 0.015 + 3) * 100) / 100;
@@ -282,45 +282,116 @@ function Checkout({ slug, menu, cart, subtotal, onClose, t, lang }) {
   const [f, setF] = useState({ customer_name: "", customer_phone: "", delivery_address: "", address_landmark: "", building_number: "", floor_number: "", apartment_number: "", customer_notes: "", coupon_code: "" });
   const [zone, setZone] = useState("");
   const [token, setToken] = useState("");
+  const [ts, setTs] = useState(SITE_KEY ? "loading" : "off"); // loading | ok | error | off
+  const [tsMsg, setTsMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [applied, setApplied] = useState("");      // coupon code that the server accepted
+  const [couponBusy, setCouponBusy] = useState(false);
+  const [q, setQ] = useState(null);                // server quote (totals + coupon verdict)
+  const [qErr, setQErr] = useState("");
   const widget = useRef(null);
+  const wid = useRef(null);
+  const watchdog = useRef(null);
   const key = useRef(uuid());
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const z = zones.find((x) => x.id === zone);
   const delivery = type === "delivery" && z ? Number(z.delivery_fee) : 0;
   const fee = SERVICE(subtotal);
-  const total = Math.round((subtotal + fee + delivery) * 100) / 100;
+  const localTotal = Math.round((subtotal + fee + delivery) * 100) / 100;
   const cashLabel = type === "delivery" ? t("cash_delivery") : t("cash_pickup");
   const cashDesc = type === "delivery" ? t("cash_desc") : t("cash_desc_pickup");
 
+  const items = () => cart.map((l) => ({ menu_item_id: l.item_id, variant_id: l.variant_id || undefined, quantity: l.qty, modifier_option_ids: l.mods, item_notes: l.notes || undefined }));
+  const quoteBody = (code) => {
+    const b = { slug, order_type: type, items: items() };
+    if (type === "delivery" && zone) b.delivery_zone_id = zone;
+    if (code) b.coupon_code = code;
+    return b;
+  };
+
+  // Totals always come from the server, so the coupon and the fees are the same numbers the order will use.
+  useEffect(() => {
+    if (type === "delivery" && !zone) { setQ(null); setQErr(""); return; }
+    let live = true;
+    const id = setTimeout(() => {
+      quote(quoteBody(applied))
+        .then((r) => { if (live) { setQ(r); setQErr(""); } })
+        .catch((e) => { if (live) { setQ(null); setQErr(t(e.code) !== e.code ? t(e.code) : t("quote_failed")); } });
+    }, 150);
+    return () => { live = false; clearTimeout(id); };
+  }, [type, zone, applied]);
+
+  const applyCoupon = async () => {
+    const code = f.coupon_code.trim();
+    setErr("");
+    setCouponBusy(true);
+    try {
+      const r = await quote(quoteBody(code));
+      setQ(r); setQErr("");
+      setApplied(code && r.coupon && r.coupon.ok ? code : "");
+    } catch (e) {
+      setQErr(t(e.code) !== e.code ? t(e.code) : t("quote_failed"));
+    } finally {
+      setCouponBusy(false);
+    }
+  };
+
+  const renderWidget = useCallback(() => {
+    const el = widget.current;
+    if (!SITE_KEY || !el || !window.turnstile) return;
+    clearTimeout(watchdog.current);
+    setToken(""); setTs("loading"); setTsMsg("");
+    try { if (wid.current != null) window.turnstile.remove(wid.current); } catch {}
+    try {
+      wid.current = window.turnstile.render(el, {
+        sitekey: SITE_KEY,
+        language: lang === "ar" ? "ar" : "en",
+        callback: (tk) => { clearTimeout(watchdog.current); setToken(tk); setTs("ok"); setTsMsg(""); },
+        "expired-callback": () => { setToken(""); setTs("error"); setTsMsg(t("captcha_failed")); },
+        "error-callback": () => { setToken(""); setTs("error"); setTsMsg(t("captcha_failed")); return true; },
+        "timeout-callback": () => { setToken(""); setTs("error"); setTsMsg(t("captcha_failed")); },
+      });
+    } catch {
+      setTs("error"); setTsMsg(t("captcha_failed")); return;
+    }
+    // If the widget spins and never answers, say so instead of leaving the customer on a waiting text.
+    watchdog.current = setTimeout(() => {
+      setToken("");
+      setTs((s) => (s === "ok" ? s : "error"));
+      setTsMsg((m) => m || t("captcha_failed"));
+    }, 15000);
+  }, [lang]);
+
   useEffect(() => {
     if (!SITE_KEY) return;
-    const render = () => {
-      if (window.turnstile && widget.current && !widget.current.dataset.done) {
-        widget.current.dataset.done = "1";
-        window.turnstile.render(widget.current, { sitekey: SITE_KEY, callback: setToken, "expired-callback": () => setToken(""), "error-callback": () => setToken(""), language: lang === "ar" ? "ar" : "en" });
-      }
-    };
-    if (window.turnstile) render();
+    const start = () => renderWidget();
+    if (window.turnstile) start();
     else {
       let s = document.getElementById("cf-ts");
       if (!s) { s = document.createElement("script"); s.id = "cf-ts"; s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; document.head.appendChild(s); }
-      s.addEventListener("load", render);
+      s.addEventListener("load", start);
+      return () => s.removeEventListener("load", start);
     }
+    return () => { clearTimeout(watchdog.current); try { if (wid.current != null && window.turnstile) window.turnstile.remove(wid.current); } catch {} };
   }, []);
+
+  const serverTotal = q ? Number(q.total) : null;
+  const total = serverTotal != null ? serverTotal : localTotal;
+  const coupon = q && q.coupon;
+  const couponChecked = f.coupon_code.trim() && !couponBusy && q && (q.coupon ? true : applied === "");
 
   const submit = async () => {
     setErr("");
     if (!f.customer_name.trim()) return setErr(t("need_name"));
     if (!/^01\d{9}$/.test(f.customer_phone)) return setErr(t("bad_phone"));
     if (type === "delivery") { if (!zone) return setErr(t("need_zone")); if (!f.delivery_address.trim()) return setErr(t("need_addr")); }
-    if (!token) return setErr(t("captcha_wait"));
+    if (SITE_KEY && !token) return setErr(ts === "error" ? (tsMsg || t("captcha_failed")) : t("captcha_wait"));
     setBusy(true);
     const body = {
       slug, order_type: type, payment_method: pay, customer_name: f.customer_name.trim(), customer_phone: f.customer_phone,
-      customer_notes: f.customer_notes || undefined, coupon_code: f.coupon_code.trim() || undefined,
-      items: cart.map((l) => ({ menu_item_id: l.item_id, variant_id: l.variant_id || undefined, quantity: l.qty, modifier_option_ids: l.mods, item_notes: l.notes || undefined })),
+      customer_notes: f.customer_notes || undefined, coupon_code: applied || undefined,
+      items: items(),
       return_url: location.origin + "/return",
     };
     if (type === "delivery") Object.assign(body, { delivery_zone_id: zone, delivery_address: f.delivery_address, address_landmark: f.address_landmark || undefined, building_number: f.building_number || undefined, floor_number: f.floor_number || undefined, apartment_number: f.apartment_number || undefined });
@@ -334,8 +405,7 @@ function Checkout({ slug, menu, cart, subtotal, onClose, t, lang }) {
     } catch (e) {
       setErr(t(e.code) !== e.code ? t(e.code) : e.message || t("err"));
       setBusy(false);
-      if (window.turnstile) { window.turnstile.reset(); setToken(""); }
-      key.current = uuid();
+      if (window.turnstile) { setToken(""); key.current = uuid(); renderWidget(); }
     }
   };
 
@@ -401,20 +471,43 @@ function Checkout({ slug, menu, cart, subtotal, onClose, t, lang }) {
 
           <div className="block">
             <div className="lbl">{t("coupon")}</div>
-            <input className="input" value={f.coupon_code} onChange={set("coupon_code")} dir="ltr" placeholder={t("coupon_ph")} />
+            <div style={{ display: "flex", gap: 8 }}>
+              <input className="input" style={{ flex: 1 }} value={f.coupon_code} onChange={set("coupon_code")} dir="ltr" placeholder={t("coupon_ph")}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(); } }} />
+              <button className="btn ghost" style={{ width: "auto", padding: "0 16px" }} disabled={couponBusy} onClick={applyCoupon}>
+                {couponBusy ? t("coupon_checking") : t("coupon_apply")}
+              </button>
+            </div>
+            {!f.coupon_code.trim() && <div className="mute" style={{ fontSize: 12, marginTop: 6 }}>{t("coupon_hint")}</div>}
+            {couponBusy && <div className="mute" style={{ fontSize: 12, marginTop: 6 }}>{t("coupon_checking")}</div>}
+            {couponChecked && coupon && coupon.ok && (
+              <div style={{ marginTop: 6, color: "#1B7F3B", fontWeight: 700 }}>✅ {t("coupon_ok")} {money(coupon.discount, t)}</div>
+            )}
+            {couponChecked && coupon && !coupon.ok && (
+              <div className="err" style={{ marginTop: 6 }}>❌ {t(coupon.error) !== coupon.error ? t(coupon.error) : t("INVALID_COUPON")}</div>
+            )}
+            {qErr && <div className="err" style={{ marginTop: 6 }}>{qErr}</div>}
             <div className="lbl" style={{ marginTop: 12 }}>{t("notes_order")}</div>
             <textarea className="input" rows={2} value={f.customer_notes} onChange={set("customer_notes")} placeholder={t("notes_order_ph")} />
           </div>
 
           <div className="sum">
-            <div className="r"><span>{t("subtotal")}</span><span>{money(subtotal, t)}</span></div>
-            <div className="r"><span>{t("service_fee")}</span><span>{money(fee, t)}</span></div>
-            {type === "delivery" && <div className="r"><span>{t("delivery")}</span><span>{z ? money(delivery, t) : "—"}</span></div>}
+            <div className="r"><span>{t("subtotal")}</span><span>{money(q ? q.subtotal : subtotal, t)}</span></div>
+            <div className="r"><span>{t("service_fee")}</span><span>{money(q ? q.service_fee : fee, t)}</span></div>
+            {type === "delivery" && <div className="r"><span>{t("delivery")}</span><span>{q ? money(q.delivery_fee, t) : z ? money(delivery, t) : "—"}</span></div>}
+            {q && Number(q.discount) > 0 && <div className="r" style={{ color: "#1B7F3B", fontWeight: 800 }}><span>{t("discount")}</span><span>− {money(q.discount, t)}</span></div>}
             <div className="r total"><span>{t("total")}</span><span>{money(total, t)}</span></div>
             {pay === "cash" && <div className="note" style={{ marginTop: 8 }}>💵 {cashLabel} — {cashDesc}</div>}
           </div>
 
           <div ref={widget} style={{ marginTop: 12 }} />
+          {SITE_KEY && ts === "loading" && <div className="mute" style={{ fontSize: 12, marginTop: 6 }}>{t("captcha_wait")}</div>}
+          {SITE_KEY && ts === "error" && (
+            <div className="err" style={{ marginTop: 6, display: "flex", gap: 10, alignItems: "center", justifyContent: "space-between" }}>
+              <span>{tsMsg || t("captcha_failed")}</span>
+              <button className="btn ghost" style={{ width: "auto", padding: "6px 14px", flex: "0 0 auto" }} onClick={renderWidget}>{t("retry")}</button>
+            </div>
+          )}
           {err && <div className="err">{err}</div>}
           <button className="btn" style={{ marginTop: 12 }} disabled={busy} onClick={submit}>
             {busy ? t("working") : pay === "cash" ? t("place") + " · " + money(total, t) : t("place_pay") + " · " + money(total, t)}
