@@ -1,0 +1,427 @@
+"use client";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useParams } from "next/navigation";
+import { getMenu, createOrder, uuid, SITE_KEY, img } from "../../lib/api";
+import { useLang, money, num } from "../../lib/i18n";
+
+const SERVICE = (s) => Math.round((s * 0.015 + 3) * 100) / 100;
+const EMOJI = ["🍔", "🍗", "🍟", "🥤", "🍰", "🍕", "🥗", "🌮", "🍜", "☕"];
+
+export default function Page() {
+  const { slug } = useParams();
+  const { t, lang, toggle } = useLang();
+  const [menu, setMenu] = useState(null);
+  const [error, setError] = useState("");
+  const [cart, setCart] = useState([]);
+  const [pick, setPick] = useState(null);
+  const [showCart, setShowCart] = useState(false);
+  const [showCheckout, setShowCheckout] = useState(false);
+  const [active, setActive] = useState("");
+  const secs = useRef({});
+
+  useEffect(() => {
+    getMenu(slug).then(setMenu).catch((e) => setError(e.status === 404 ? t("notfound") : t(e.code) !== e.code ? t(e.code) : t("err")));
+    try { setCart(JSON.parse(localStorage.getItem("menue:cart:" + slug) || "[]")); } catch {}
+  }, [slug]);
+  useEffect(() => { localStorage.setItem("menue:cart:" + slug, JSON.stringify(cart)); }, [cart, slug]);
+
+  const subtotal = useMemo(() => cart.reduce((s, l) => s + l.unit * l.qty, 0), [cart]);
+  const count = cart.reduce((s, l) => s + l.qty, 0);
+
+  const jump = (id) => {
+    setActive(id);
+    const el = secs.current[id];
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 112, behavior: "smooth" });
+  };
+
+  const addLine = (line) => {
+    setCart((c) => {
+      const k = line.item_id + "|" + (line.variant_id || "") + "|" + line.mods.slice().sort().join(",") + "|" + (line.notes || "");
+      const i = c.findIndex((x) => x.key === k);
+      if (i >= 0) return c.map((x, j) => (j === i ? { ...x, qty: x.qty + line.qty } : x));
+      return [...c, { ...line, key: k }];
+    });
+    setPick(null);
+    setShowCart(true);
+  };
+  const setQty = (key, d) => setCart((c) => c.flatMap((x) => (x.key === key ? (x.qty + d > 0 ? [{ ...x, qty: x.qty + d }] : []) : [x])));
+
+  if (error) return (
+    <main className="app"><div className="topbar"><div className="in"><div className="brand"><div className="ava">M</div><div className="nm">Menue</div></div><div style={{ flex: 1 }} /><button className="iconbtn" onClick={toggle}>{t("lang")}</button></div></div>
+      <div className="pad" style={{ paddingTop: 40 }}><div className="err">{error}</div><a className="btn ghost" style={{ marginTop: 12 }} href="/">{t("back")}</a></div></main>
+  );
+  if (!menu) return (
+    <main className="app"><div className="pad" style={{ paddingTop: 24 }}>
+      <div className="skel" style={{ height: 132, borderRadius: 22 }} />
+      <div className="skel" style={{ marginTop: 16, width: "50%" }} />
+      <div className="skel" style={{ marginTop: 12, height: 92, borderRadius: 18 }} />
+      <div className="skel" style={{ marginTop: 10, height: 92, borderRadius: 18 }} />
+    </div></main>
+  );
+
+  const r = menu.restaurant;
+  const cats = (menu.categories || []).filter((c) => (c.items || []).length);
+
+  return (
+    <main className="app">
+      <div className="topbar"><div className="in">
+        <div className="brand">
+          <div className="ava">{r.logo_url ? <img src={r.logo_url} alt="" /> : r.name.slice(0, 1)}</div>
+          <div style={{ minWidth: 0 }}>
+            <div className="nm">{r.name}</div>
+            <div className="sub">{r.is_open_for_orders ? t("open_now") : t("closed_now")}</div>
+          </div>
+        </div>
+        <div style={{ flex: 1 }} />
+        <button className="iconbtn" onClick={toggle}>{t("lang")}</button>
+      </div></div>
+
+      <section className="hero">
+        {(r.cover_url || r.logo_url) ? <img className="cover" src={img(r.cover_url || r.logo_url, 900)} alt="" /> : null}
+        <div className="shade" />
+        <div className="txt">
+          <h1>{r.name}</h1>
+          <div className="tags">
+            <span className={"tag " + (r.is_open_for_orders ? "ok" : "bad")}>{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
+            {r.address ? <span className="tag">📍 {r.address}</span> : null}
+          </div>
+        </div>
+      </section>
+
+      {!r.is_open_for_orders && <div className="pad" style={{ marginTop: 12 }}><div className="note">{t("closed")}</div></div>}
+
+      {cats.length > 1 && (
+        <nav className="cats"><div className="scroll">
+          {cats.map((c) => (
+            <button key={c.id} className={"chip" + (active === c.id ? " on" : "")} onClick={() => jump(c.id)}>{c.name}</button>
+          ))}
+        </div></nav>
+      )}
+
+      {cats.map((c, ci) => (
+        <section key={c.id} className="section" ref={(el) => (secs.current[c.id] = el)}>
+          <div className="sec-head"><h2>{c.name}</h2><span className="cnt">{c.items.length} {t("items")}</span></div>
+          {c.description ? <p className="mute" style={{ marginBottom: 8 }}>{c.description}</p> : null}
+          {c.items.map((it, ii) => {
+            const minPrice = it.pricing_mode === "variants" && it.variants?.length ? Math.min(...it.variants.map((v) => Number(v.price))) : Number(it.base_price || 0);
+            const off = it.is_available === false;
+            return (
+              <article key={it.id} className={"item" + (off ? " off" : "")} style={off || !r.is_open_for_orders ? undefined : { cursor: "pointer" }} onClick={() => { if (!off && r.is_open_for_orders) setPick(it); }}>
+                <div className="body">
+                  <h3>{it.name}</h3>
+                  {it.description ? <div className="desc">{it.description}</div> : null}
+                  <div className="between" style={{ marginTop: 6 }}>
+                    <div className="price">{it.pricing_mode === "variants" ? t("from") + " " + money(minPrice, t) : money(minPrice, t)}</div>
+                    {off ? <span className="soldout">{t("sold_out")}</span> : (
+                      <button className="addbtn" aria-label={t("add")} disabled={!r.is_open_for_orders} onClick={(e) => { e.stopPropagation(); setPick(it); }}>+</button>
+                    )}
+                  </div>
+                </div>
+                {it.image_url ? <img className="thumb" src={img(it.image_url, 300)} alt="" loading="lazy" />
+                  : <div className="thumb ph">{EMOJI[(ci + ii) % EMOJI.length]}</div>}
+              </article>
+            );
+          })}
+        </section>
+      ))}
+
+      {count > 0 && !showCart && !showCheckout && (
+        <div className="fab"><button className="pill" onClick={() => setShowCart(true)}>
+          <span className="count">{count}</span>
+          <span className="t">{money(subtotal, t)}</span>
+          <span className="go">{t("view_cart")}</span>
+        </button></div>
+      )}
+
+      {pick && <ItemSheet item={pick} t={t} onClose={() => setPick(null)} onAdd={addLine} />}
+
+      {showCart && (
+        <Scrim onClose={() => setShowCart(false)}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="grab" />
+            <div className="head">
+              <div><h2>{t("cart")}</h2><div className="mute">{count} {t("items")}</div></div>
+              <button className="close" onClick={() => setShowCart(false)}>✕</button>
+            </div>
+            <div className="body">
+              {cart.length === 0 ? (
+                <div className="center" style={{ padding: "24px 0" }}>
+                  <div style={{ fontSize: 40 }}>🛒</div>
+                  <p style={{ fontWeight: 800, marginTop: 8 }}>{t("empty")}</p>
+                  <p className="mute">{t("empty_hint")}</p>
+                  <button className="btn ghost" style={{ marginTop: 14 }} onClick={() => setShowCart(false)}>{t("browse")}</button>
+                </div>
+              ) : cart.map((l) => (
+                <div key={l.key} className="line">
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div className="nm">{l.name}</div>
+                    <div className="meta">{[l.variant_name, ...(l.mod_names || [])].filter(Boolean).join(" · ")}</div>
+                    {l.notes ? <div className="meta">📝 {l.notes}</div> : null}
+                  </div>
+                  <div style={{ textAlign: "center" }}>
+                    <div className="pr">{money(l.unit * l.qty, t)}</div>
+                    <div className="qty" style={{ marginTop: 6, gap: 8 }}>
+                      <button onClick={() => setQty(l.key, -1)}>−</button><span className="n">{l.qty}</span><button onClick={() => setQty(l.key, 1)}>+</button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {cart.length > 0 && (
+              <div className="foot">
+                <div className="between" style={{ marginBottom: 10 }}><span className="mute">{t("subtotal")}</span><b>{money(subtotal, t)}</b></div>
+                <button className="btn" disabled={!r.is_open_for_orders} onClick={() => { setShowCart(false); setShowCheckout(true); }}>{t("checkout")} · {money(subtotal, t)}</button>
+                <button className="btn ghost" style={{ marginTop: 8, padding: 10, fontSize: 14 }} onClick={() => setCart([])}>{t("clear")}</button>
+              </div>
+            )}
+          </div>
+        </Scrim>
+      )}
+
+      {showCheckout && <Checkout slug={slug} menu={menu} cart={cart} subtotal={subtotal} onClose={() => setShowCheckout(false)} t={t} lang={lang} />}
+    </main>
+  );
+}
+
+function Scrim({ children, onClose }) {
+  return <div className="scrim" onClick={onClose}>{children}</div>;
+}
+
+function ItemSheet({ item, onClose, onAdd, t }) {
+  const variants = item.variants || [];
+  const groups = item.modifier_groups || [];
+  const needSize = item.pricing_mode === "variants" && variants.length > 0;
+  const [vid, setVid] = useState(null);
+  const [mods, setMods] = useState([]);
+  const [qty, setQty] = useState(1);
+  const [notes, setNotes] = useState("");
+  const [showNotes, setShowNotes] = useState(false);
+  const v = variants.find((x) => x.id === vid);
+  const optMap = {};
+  groups.forEach((g) => g.options.forEach((o) => (optMap[o.id] = o)));
+  const base = needSize ? (v ? Number(v.price) : 0) : Number(item.base_price || 0);
+  const unit = base + mods.reduce((s, id) => s + Number(optMap[id].price || 0), 0);
+  const ready = !needSize || !!v;
+  const toggleMod = (id) => setMods((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
+  return (
+    <Scrim onClose={onClose}>
+      <div className="sheet psheet" onClick={(e) => e.stopPropagation()}>
+        <div className="pscroll">
+          <div className="phero">
+            {item.image_url ? <img src={img(item.image_url, 900)} alt="" /> : <div className="pph">🍽️</div>}
+            <button className="pclose" aria-label="close" onClick={onClose}>✕</button>
+          </div>
+          <div className="pbody">
+            <h2 className="ptitle">{item.name}</h2>
+            {item.description ? <p className="pdesc">{item.description}</p> : null}
+            {!needSize && <div className="pprice">{money(Number(item.base_price || 0), t)}</div>}
+
+            {needSize && (
+              <div className="pgroup">
+                <div className="phead">
+                  <div><div className="pname">{t("size")}</div><div className="psub">{t("choose_one")}</div></div>
+                  <span className={"req" + (v ? " done" : "")}>{v ? "✓" : t("required")}</span>
+                </div>
+                {variants.map((x) => (
+                  <button key={x.id} className={"prow" + (vid === x.id ? " on" : "")} onClick={() => setVid(x.id)}>
+                    <span className="radio2" />
+                    <span className="pn">{x.name}</span>
+                    <span className="pp">{money(x.price, t)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {groups.map((g) => (
+              <div key={g.id} className="pgroup">
+                <div className="phead">
+                  <div><div className="pname">{g.name}</div><div className="psub">{t("extras_optional")}</div></div>
+                </div>
+                {g.options.map((o) => (
+                  <button key={o.id} className={"prow" + (mods.includes(o.id) ? " on" : "")} onClick={() => toggleMod(o.id)}>
+                    <span className="check2">{mods.includes(o.id) ? "✓" : ""}</span>
+                    <span className="pn">{o.name}</span>
+                    <span className="pp">{Number(o.price) > 0 ? "+" + money(o.price, t) : t("free")}</span>
+                  </button>
+                ))}
+              </div>
+            ))}
+
+            <div className="pgroup">
+              {showNotes || notes ? (
+                <textarea className="input" rows={2} autoFocus value={notes} maxLength={200} placeholder={t("notes_ph")} onChange={(e) => setNotes(e.target.value)} />
+              ) : (
+                <button className="notebtn" onClick={() => setShowNotes(true)}>
+                  <span>💬 {t("special_requests")}</span><u>{t("add_note")}</u>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="pbar">
+          {!ready && <div className="phint">{t("complete_choices")}</div>}
+          <div className="row" style={{ gap: 10 }}>
+            <div className="qty big"><button onClick={() => setQty(qty + 1)}>+</button><span className="n">{qty}</span><button onClick={() => setQty(Math.max(1, qty - 1))}>−</button></div>
+            <button className="btn" style={{ flex: 1 }} disabled={!ready}
+              onClick={() => onAdd({ item_id: item.id, name: item.name, variant_id: vid, variant_name: v?.name, mods, mod_names: mods.map((id) => optMap[id].name), unit, qty, notes })}>
+              <span>{t("add_to_cart")}</span><span>{money(unit * qty, t)}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </Scrim>
+  );
+}
+
+function Checkout({ slug, menu, cart, subtotal, onClose, t, lang }) {
+  const zones = menu.delivery_zones || [];
+  const methods = (menu.payment_methods && menu.payment_methods.length ? menu.payment_methods : ["cash", "card", "wallet"]);
+  const ordered = ["cash", "card", "wallet"].filter((m) => methods.includes(m));
+  const [type, setType] = useState("delivery");
+  const [pay, setPay] = useState(ordered[0] || "cash");
+  const [f, setF] = useState({ customer_name: "", customer_phone: "", delivery_address: "", address_landmark: "", building_number: "", floor_number: "", apartment_number: "", customer_notes: "", coupon_code: "" });
+  const [zone, setZone] = useState("");
+  const [token, setToken] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const widget = useRef(null);
+  const key = useRef(uuid());
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const z = zones.find((x) => x.id === zone);
+  const delivery = type === "delivery" && z ? Number(z.delivery_fee) : 0;
+  const fee = SERVICE(subtotal);
+  const total = Math.round((subtotal + fee + delivery) * 100) / 100;
+  const cashLabel = type === "delivery" ? t("cash_delivery") : t("cash_pickup");
+  const cashDesc = type === "delivery" ? t("cash_desc") : t("cash_desc_pickup");
+
+  useEffect(() => {
+    if (!SITE_KEY) return;
+    const render = () => {
+      if (window.turnstile && widget.current && !widget.current.dataset.done) {
+        widget.current.dataset.done = "1";
+        window.turnstile.render(widget.current, { sitekey: SITE_KEY, callback: setToken, "expired-callback": () => setToken(""), "error-callback": () => setToken(""), language: lang === "ar" ? "ar" : "en" });
+      }
+    };
+    if (window.turnstile) render();
+    else {
+      let s = document.getElementById("cf-ts");
+      if (!s) { s = document.createElement("script"); s.id = "cf-ts"; s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; document.head.appendChild(s); }
+      s.addEventListener("load", render);
+    }
+  }, []);
+
+  const submit = async () => {
+    setErr("");
+    if (!f.customer_name.trim()) return setErr(t("need_name"));
+    if (!/^01\d{9}$/.test(f.customer_phone)) return setErr(t("bad_phone"));
+    if (type === "delivery") { if (!zone) return setErr(t("need_zone")); if (!f.delivery_address.trim()) return setErr(t("need_addr")); }
+    if (!token) return setErr(t("captcha_wait"));
+    setBusy(true);
+    const body = {
+      slug, order_type: type, payment_method: pay, customer_name: f.customer_name.trim(), customer_phone: f.customer_phone,
+      customer_notes: f.customer_notes || undefined, coupon_code: f.coupon_code.trim() || undefined,
+      items: cart.map((l) => ({ menu_item_id: l.item_id, variant_id: l.variant_id || undefined, quantity: l.qty, modifier_option_ids: l.mods, item_notes: l.notes || undefined })),
+      return_url: location.origin + "/return",
+    };
+    if (type === "delivery") Object.assign(body, { delivery_zone_id: zone, delivery_address: f.delivery_address, address_landmark: f.address_landmark || undefined, building_number: f.building_number || undefined, floor_number: f.floor_number || undefined, apartment_number: f.apartment_number || undefined });
+    try {
+      const res = await createOrder(body, key.current, token);
+      const o = res.order;
+      localStorage.setItem("menue:last", JSON.stringify({ id: o.id, token: o.public_token, slug }));
+      localStorage.removeItem("menue:cart:" + slug);
+      const url = res.payment && res.payment.checkout_url;
+      location.href = url ? url : "/order?id=" + o.id + "&token=" + encodeURIComponent(o.public_token);
+    } catch (e) {
+      setErr(t(e.code) !== e.code ? t(e.code) : e.message || t("err"));
+      setBusy(false);
+      if (window.turnstile) { window.turnstile.reset(); setToken(""); }
+      key.current = uuid();
+    }
+  };
+
+  return (
+    <Scrim onClose={busy ? () => {} : onClose}>
+      <div className="sheet" onClick={(e) => e.stopPropagation()}>
+        <div className="grab" />
+        <div className="head"><div><h2>{t("checkout")}</h2><div className="mute">{cart.reduce((s, l) => s + l.qty, 0)} {t("items")} · {money(total, t)}</div></div><button className="close" onClick={onClose} disabled={busy}>✕</button></div>
+        <div className="body">
+          <div className="block" style={{ marginTop: 4 }}>
+            <div className="lbl">{t("order_type")}</div>
+            <div className="grid2">
+              <button className={"pay" + (type === "delivery" ? " on" : "")} onClick={() => setType("delivery")} style={{ margin: 0 }}>
+                <span className="ico">🛵</span>
+                <span style={{ textAlign: "start" }}><span className="nm" style={{ display: "block" }}>{t("delivery_t")}</span><span className="ds">{t("delivery_hint")}</span></span>
+              </button>
+              <button className={"pay" + (type === "pickup" ? " on" : "")} onClick={() => setType("pickup")} style={{ margin: 0 }}>
+                <span className="ico">🏬</span>
+                <span style={{ textAlign: "start" }}><span className="nm" style={{ display: "block" }}>{t("pickup")}</span><span className="ds">{t("pickup_hint")}</span></span>
+              </button>
+            </div>
+          </div>
+
+          <div className="block">
+            <div className="lbl">{t("your_details")}</div>
+            <div className="field" style={{ marginTop: 0 }}><label>{t("name")}</label><input className="input" value={f.customer_name} onChange={set("customer_name")} autoComplete="name" placeholder={t("name_ph")} /></div>
+            <div className="field"><label>{t("phone")}</label><input className="input" value={f.customer_phone} onChange={set("customer_phone")} inputMode="numeric" maxLength={11} autoComplete="tel" dir="ltr" placeholder={t("phone_ph")} /></div>
+          </div>
+
+          {type === "delivery" && (
+            <div className="block">
+              <div className="lbl">{t("address_section")}</div>
+              <div className="field" style={{ marginTop: 0 }}>
+                <label>{t("zone")}</label>
+                <select className="input" value={zone} onChange={(e) => setZone(e.target.value)}>
+                  <option value="">{t("choose_zone")}</option>
+                  {zones.map((x) => <option key={x.id} value={x.id}>{x.zone_name} · {money(x.delivery_fee, t)}</option>)}
+                </select>
+              </div>
+              <div className="field"><label>{t("address")}</label><input className="input" value={f.delivery_address} onChange={set("delivery_address")} placeholder={t("address_ph")} /></div>
+              <div className="field"><label>{t("landmark")}</label><input className="input" value={f.address_landmark} onChange={set("address_landmark")} /></div>
+              <div className="grid3" style={{ marginTop: 12 }}>
+                <div><label style={{ fontSize: 13, fontWeight: 800, color: "#4A4038" }}>{t("building")}</label><input className="input" value={f.building_number} onChange={set("building_number")} /></div>
+                <div><label style={{ fontSize: 13, fontWeight: 800, color: "#4A4038" }}>{t("floor")}</label><input className="input" value={f.floor_number} onChange={set("floor_number")} /></div>
+                <div><label style={{ fontSize: 13, fontWeight: 800, color: "#4A4038" }}>{t("apt")}</label><input className="input" value={f.apartment_number} onChange={set("apartment_number")} /></div>
+              </div>
+            </div>
+          )}
+
+          <div className="block">
+            <div className="lbl">{t("payment")}</div>
+            {ordered.map((m) => (
+              <button key={m} className={"pay" + (pay === m ? " on" : "")} onClick={() => setPay(m)} style={{ width: "100%" }}>
+                <span className="ico">{m === "cash" ? "💵" : m === "card" ? "💳" : "📱"}</span>
+                <span style={{ flex: 1, textAlign: "start" }}>
+                  <span className="nm" style={{ display: "block" }}>{m === "cash" ? cashLabel : t(m)}</span>
+                  <span className="ds">{m === "cash" ? cashDesc : t(m + "_desc")}</span>
+                </span>
+                <span className="radio" />
+              </button>
+            ))}
+          </div>
+
+          <div className="block">
+            <div className="lbl">{t("coupon")}</div>
+            <input className="input" value={f.coupon_code} onChange={set("coupon_code")} dir="ltr" placeholder={t("coupon_ph")} />
+            <div className="lbl" style={{ marginTop: 12 }}>{t("notes_order")}</div>
+            <textarea className="input" rows={2} value={f.customer_notes} onChange={set("customer_notes")} placeholder={t("notes_order_ph")} />
+          </div>
+
+          <div className="sum">
+            <div className="r"><span>{t("subtotal")}</span><span>{money(subtotal, t)}</span></div>
+            <div className="r"><span>{t("service_fee")}</span><span>{money(fee, t)}</span></div>
+            {type === "delivery" && <div className="r"><span>{t("delivery")}</span><span>{z ? money(delivery, t) : "—"}</span></div>}
+            <div className="r total"><span>{t("total")}</span><span>{money(total, t)}</span></div>
+            {pay === "cash" && <div className="note" style={{ marginTop: 8 }}>💵 {cashLabel} — {cashDesc}</div>}
+          </div>
+
+          <div ref={widget} style={{ marginTop: 12 }} />
+          {err && <div className="err">{err}</div>}
+          <button className="btn" style={{ marginTop: 12 }} disabled={busy} onClick={submit}>
+            {busy ? t("working") : pay === "cash" ? t("place") + " · " + money(total, t) : t("place_pay") + " · " + money(total, t)}
+          </button>
+          <p className="mute center" style={{ marginTop: 8, fontSize: 12 }}>🔒 {t("secure")}</p>
+        </div>
+      </div>
+    </Scrim>
+  );
+}

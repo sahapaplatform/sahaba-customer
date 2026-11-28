@@ -1,0 +1,151 @@
+"use client";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { getOrder, payOrder } from "../../lib/api";
+import { useLang, money } from "../../lib/i18n";
+
+const FLOW = ["new", "confirmed", "preparing", "ready", "out_for_delivery", "delivered"];
+const ICON = { new: "🧾", confirmed: "✅", preparing: "👨‍🍳", ready: "🔔", out_for_delivery: "🛵", delivered: "🎉", cancelled: "✕" };
+
+function View() {
+  const sp = useSearchParams();
+  const id = sp.get("id"), token = sp.get("token");
+  const { t, toggle } = useLang();
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [slug, setSlug] = useState("");
+  const [at, setAt] = useState("");
+  const timer = useRef(null);
+
+  const load = useCallback(async () => {
+    try {
+      setData(await getOrder(id, token));
+      setErr("");
+      setAt(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
+    } catch (e) { setErr(e.message); }
+  }, [id, token]);
+
+  useEffect(() => {
+    try { const l = JSON.parse(localStorage.getItem("menue:last") || "null"); if (l && l.slug) setSlug(l.slug); } catch {}
+  }, []);
+  useEffect(() => {
+    if (!id || !token) return;
+    load();
+    timer.current = setInterval(load, 5000);
+    return () => clearInterval(timer.current);
+  }, [id, token, load]);
+
+  const o = data && data.order;
+  useEffect(() => { if (o && (o.status === "delivered" || o.status === "cancelled")) clearInterval(timer.current); }, [o]);
+
+  const retry = async () => {
+    setBusy(true);
+    try { const r = await payOrder(id, token, location.origin + "/return"); if (r.payment && r.payment.checkout_url) location.href = r.payment.checkout_url; else setErr(t("err")); }
+    catch (e) { setErr(t(e.code) !== e.code ? t(e.code) : e.message); }
+    setBusy(false);
+  };
+
+  if (!id || !token) return <main className="app"><div className="pad" style={{ paddingTop: 24 }}><a className="btn ghost" href="/">{t("back")}</a></div></main>;
+  if (!o) return (
+    <main className="app"><div className="pad" style={{ paddingTop: 24 }}>
+      {err ? <div className="err">{err}</div> : <><div className="skel" style={{ height: 110, borderRadius: 22 }} /><div className="skel" style={{ marginTop: 14, height: 120, borderRadius: 18 }} /></>}
+    </div></main>
+  );
+
+  const idx = FLOW.indexOf(o.status);
+  const flow = o.order_type === "pickup" ? ["new", "confirmed", "preparing", "ready", "delivered"] : FLOW;
+  const steps = o.status === "cancelled" ? [] : flow.filter((s) => !(o.order_type === "pickup" && s === "out_for_delivery"));
+  const cash = o.payment_method === "cash";
+  const paid = o.payment_status === "paid";
+
+  return (
+    <main className="app">
+      <div className="topbar"><div className="in">
+        <div className="brand"><div className="ava">M</div><div><div className="nm">{t("order_no")} #{o.order_number}</div><div className="sub">{t("live")} · {t("updated")} {at}</div></div></div>
+        <div style={{ flex: 1 }} />
+        <button className="iconbtn" onClick={toggle}>{t("lang")}</button>
+      </div></div>
+
+      <section className="status-hero">
+        <div className="num">{o.order_type === "pickup" ? "🏬 " + t("pickup") : "🛵 " + t("delivery_t")}</div>
+        <h1>{t("s_" + o.status)}</h1>
+        <p style={{ opacity: 0.82, marginTop: 4, fontSize: 14 }}>{t("d_" + o.status)}</p>
+        <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {o.status === "cancelled" ? <span className="pill bad">{t("s_cancelled")}</span> : <span className="pill live">● {t("live")}</span>}
+          {cash && !paid ? <span className="pill warn">💵 {o.order_type === "delivery" ? t("cash_due_d") : t("cash_due")}</span> : paid ? <span className="pill ok">✓ {t("paid")}</span> : null}
+        </div>
+      </section>
+
+      {cash && !paid && o.status !== "cancelled" && (
+        <div className="pad">
+          <div className="cashbox">
+            <div className="mute" style={{ fontWeight: 800, color: "#9A4708" }}>{t("cash_box_title")}</div>
+            <div className="amt">{money(o.total, t)}</div>
+            <div className="mute" style={{ color: "#8A5A1E", marginTop: 2 }}>{t("cash_box_note")}</div>
+          </div>
+        </div>
+      )}
+
+      {!cash && !paid && o.status !== "cancelled" && (
+        <div className="pad">
+          <div className="card">
+            <div className="between"><span style={{ fontWeight: 800 }}>{t("payment_state")}</span><span className="pill warn">{o.payment_status === "failed" ? t("failed") : t("pending")}</span></div>
+            <button className="btn" style={{ marginTop: 12 }} disabled={busy} onClick={retry}>{o.payment_status === "failed" ? t("retry_pay") : t("pay_now")} · {money(o.total, t)}</button>
+          </div>
+        </div>
+      )}
+
+      {steps.length > 0 && (
+        <div className="pad">
+          <div className="card">
+            <ul className="tl">
+              {steps.map((s, i) => {
+                const done = i < idx;
+                const now = i === idx;
+                return (
+                  <li key={s} className={(done ? "on" : "") + (now ? " now" : "")}>
+                    <span className="dot">{done ? "✓" : ICON[s]}</span>
+                    <span><span className="tt" data-testid={now ? "status" : undefined}>{t("s_" + s)}</span><span className="ts" style={{ display: "block" }}>{now ? t("d_" + s) : ""}</span></span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      )}
+
+      <div className="pad">
+        <div className="card">
+          <h3 style={{ fontSize: 16, marginBottom: 6 }}>{t("items")}</h3>
+          {(data.items || []).map((it, i) => (
+            <div key={i} className="line">
+              <span className="qty" style={{ padding: "2px 8px", fontSize: 13, fontWeight: 800 }}>{it.quantity}×</span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="nm">{it.name}</div>
+                {it.variant ? <div className="meta">{it.variant}</div> : null}
+                {(it.modifiers || []).length > 0 ? <div className="meta">+ {(it.modifiers || []).map((m) => m.name).join(" · ")}</div> : null}
+                {it.notes ? <div className="meta">📝 {it.notes}</div> : null}
+              </div>
+              <span className="pr">{money(it.total_price ?? 0, t)}</span>
+            </div>
+          ))}
+          <div className="sum" style={{ marginTop: 10, border: 0, padding: 0 }}>
+            {o.subtotal != null && <div className="r"><span>{t("subtotal")}</span><span>{money(o.subtotal, t)}</span></div>}
+            {o.service_fee != null && <div className="r"><span>{t("service_fee")}</span><span>{money(o.service_fee, t)}</span></div>}
+            {Number(o.delivery_fee) > 0 && <div className="r"><span>{t("delivery")}</span><span>{money(o.delivery_fee, t)}</span></div>}
+            {Number(o.coupon_discount) > 0 && <div className="r"><span>{t("discount")}</span><span>−{money(o.coupon_discount, t)}</span></div>}
+            <div className="r total"><span>{t("total")}</span><span data-testid="total">{money(o.total, t)}</span></div>
+          </div>
+          <div className="between" style={{ marginTop: 8 }}>
+            <span className="mute">{t("payment_state")}</span>
+            <span className={paid ? "pill ok" : "pill warn"} data-testid="pay">{paid ? t("paid") : cash ? (o.order_type === "delivery" ? t("cash_due_d") : t("cash_due")) : t("pending")}</span>
+          </div>
+        </div>
+        {slug && <a className="btn ghost" style={{ marginTop: 12 }} href={"/" + slug}>{t("back")}</a>}
+      </div>
+      {err && <div className="pad"><div className="err">{err}</div></div>}
+    </main>
+  );
+}
+export default function Page() { return <Suspense fallback={null}><View /></Suspense>; }
