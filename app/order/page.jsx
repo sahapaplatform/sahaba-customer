@@ -1,7 +1,7 @@
 "use client";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { getOrder, payOrder, store } from "../../lib/api";
+import { getOrder, payOrder, markReceived, store, addActiveOrder, removeActiveOrder, isFinished } from "../../lib/api";
 import { useLang, money } from "../../lib/i18n";
 
 const FLOW = ["new", "confirmed", "preparing", "ready", "out_for_delivery", "delivered"];
@@ -22,10 +22,12 @@ function View() {
   const load = useCallback(async () => {
     if (typeof document !== "undefined" && document.hidden) return; // no polling from background tabs
     try {
-      setData(await getOrder(id, token));
+      const d = await getOrder(id, token);
+      setData(d);
+      if (d && d.order) { if (isFinished(d.order.status)) removeActiveOrder(id); else addActiveOrder({ id, token, slug: (() => { try { const l = JSON.parse(store.get("menue:last", "null")); return l && l.id === id ? l.slug : undefined; } catch {} })() }); }
       setErr("");
       setAt(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
-    } catch (e) { setErr(t(e.code) !== e.code ? t(e.code) : t("err")); }
+    } catch (e) { if (e.status === 404 || e.status === 403) removeActiveOrder(id); setErr(t(e.code) !== e.code ? t(e.code) : t("err")); }
   }, [id, token]);
 
   useEffect(() => {
@@ -40,6 +42,14 @@ function View() {
 
   const o = data && data.order;
   useEffect(() => { if (o && (o.status === "delivered" || o.status === "cancelled")) clearInterval(timer.current); }, [o]);
+
+  const confirmReceived = async () => {
+    if (busy) return;
+    setBusy(true);
+    try { await markReceived(id, token); removeActiveOrder(id); await load(); }
+    catch (e) { setErr(t(e.code) !== e.code ? t(e.code) : t("err")); }
+    setBusy(false);
+  };
 
   const retry = async () => {
     if (busy) return;
@@ -100,6 +110,15 @@ function View() {
         </div>
       )}
 
+      {(o.order_type === "pickup" ? o.status === "ready" : o.status === "out_for_delivery") && (
+        <div className="pad">
+          <div className="card">
+            <div className="mute" style={{ marginBottom: 10 }}>{t("received_ask")}</div>
+            <button className="btn" data-testid="received" disabled={busy} onClick={confirmReceived}>🎉 {t("received_btn")}</button>
+          </div>
+        </div>
+      )}
+
       {steps.length > 0 && (
         <div className="pad">
           <div className="card">
@@ -146,7 +165,7 @@ function View() {
             <span className={paid ? "pill ok" : "pill warn"} data-testid="pay">{paid ? t("paid") : cash ? (o.order_type === "delivery" ? t("cash_due_d") : t("cash_due")) : t("pending")}</span>
           </div>
         </div>
-        {slug && <a className="btn ghost" style={{ marginTop: 12 }} href={"/" + slug}>{t("back")}</a>}
+        <a className="btn ghost" style={{ marginTop: 12 }} href={slug ? "/" + slug : "/"}>{t("back")}</a>
       </div>
       {err && <div className="pad"><div className="err">{err}</div></div>}
     </main>

@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import { getMenu, createOrder, quote, uuid, SITE_KEY, img, store } from "../../lib/api";
+import { getMenu, createOrder, quote, uuid, SITE_KEY, img, store, addActiveOrder } from "../../lib/api";
 import { useLang, money, num } from "../../lib/i18n";
 
 const SERVICE = (s) => Math.round((s * 0.02 + 3) * 100) / 100;
@@ -415,6 +415,7 @@ function Checkout({ slug, menu, cart, subtotal, onClose, t, lang }) {
       const res = await createOrder(body, key.current, token);
       const o = res.order;
       store.set("menue:last", JSON.stringify({ id: o.id, token: o.public_token, slug }));
+      addActiveOrder({ id: o.id, token: o.public_token, slug });
       store.del("menue:cart:" + slug);
       const url = res.payment && res.payment.checkout_url;
       location.href = url ? url : "/order?id=" + o.id + "&token=" + encodeURIComponent(o.public_token);

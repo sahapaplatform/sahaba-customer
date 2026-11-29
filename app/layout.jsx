@@ -1,5 +1,6 @@
 import "./globals.css";
 import { LangProvider } from "../lib/i18n";
+import ActiveOrders from "./ActiveOrders";
 
 export const metadata = {
   title: "Menue — منيو مطعمك أونلاين",
@@ -15,7 +16,7 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
       </head>
-      <body><LangProvider>{children}</LangProvider></body>
+      <body><LangProvider><ActiveOrders />{children}</LangProvider></body>
     </html>
   );
 }
