@@ -392,17 +392,16 @@ a{-webkit-touch-callout:none}
 .rc-name{flex:1}
 .rc-titlerow{justify-content:normal}
 
-/* full-bleed home page: no side padding anywhere. Boxes, borders, backgrounds and the tabs/chips/card rows
-   touch both screen edges; running text keeps an 8px inset so nothing sits on the glass.
-   The restaurant card's own design is untouched. */
-.home .pad{padding-inline:0}
+/* home page side gap: ONE variable controls the space between the screen edge and every home block
+   (cards, tabs, chips, boxes). Set --page-gap to 0px for full-bleed. Running text sits --text-inset from the edge
+   in total, so its own padding is only the difference (never gap + inset doubled). Card design untouched. */
+.home{--page-gap:6px;--text-inset:8px;--text-pad:max(0px,calc(var(--text-inset) - var(--page-gap)))}
+.home .pad{padding-inline:var(--page-gap)}
 .home .section{padding-inline:0}
 .home .list-sec{margin-inline:0}
 .home .list-head{padding-inline:0}
-.home .topbar .in{max-width:none;padding-inline:8px}
-.home h1.home-h1,.home .home-sub,.home .sec-head,.home .list-head>.mute{padding-inline:8px}
-/* full-width boxes lose the rounded outer corners so they really meet the edge */
-.home .picker,.home .placebar,.home .note,.home .err,.home .btn:not(.sm){border-radius:0}
+.home .topbar .in{max-width:none;padding-inline:var(--text-inset)}
+.home h1.home-h1,.home .home-sub,.home .sec-head,.home .list-head>.mute{padding-inline:var(--text-pad)}
 .rc-list{width:100%}
 .rc{padding-inline:0;margin-inline:0}
 /* the 1px side frame would leave a hairline gap at the edge */
