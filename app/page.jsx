@@ -34,9 +34,6 @@ export default function Home() {
   const [cat, setCat] = useState("");
   const [type, setType] = useState("");
   const [collapsed, setCollapsed] = useState(false);
-  const [view, setViewState] = useState("row");
-  useEffect(() => { try { const v = localStorage.getItem("menue:homeView"); if (v === "row" || v === "cover") setViewState(v); } catch {} }, []);
-  const setView = (v) => { setViewState(v); try { localStorage.setItem("menue:homeView", v); } catch {} };
 
   // come back to the same place next time
   useEffect(() => {
@@ -122,15 +119,7 @@ export default function Home() {
 
         {gov && (
           <section className="section" style={{ paddingTop: "var(--sp-4)" }}>
-            <div className="sec-head vhead"><h2>{t("nearby")}</h2><span className="cnt">{list ? shown.length : ""}</span>
-              <div className="vsw" role="group" aria-label="view">
-                <button type="button" aria-label="list" aria-pressed={view === "row"} className={view === "row" ? "on" : ""} onClick={() => setView("row")}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="4" width="6" height="6" rx="2"/><rect x="3" y="14" width="6" height="6" rx="2"/><path d="M13 7h8M13 17h8"/></svg>
-                </button>
-                <button type="button" aria-label="cards" aria-pressed={view === "cover"} className={view === "cover" ? "on" : ""} onClick={() => setView("cover")}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="3" width="18" height="11" rx="3"/><path d="M3 18h12M3 21h8"/></svg>
-                </button>
-              </div></div>
+            <div className="sec-head"><h2>{t("nearby")}</h2><span className="cnt">{list ? shown.length : ""}</span></div>
             {place && !collapsed && <div className="mute" style={{ fontSize: "var(--fs-sm)", marginBottom: "var(--sp-2)" }}>📍 {place}</div>}
             {!area && <div className="note" style={{ marginBottom: "var(--sp-3)" }}>{t("fee_note")}</div>}
             {types.length > 0 && (
@@ -148,7 +137,7 @@ export default function Home() {
             {listErr && <div className="err">{listErr}</div>}
             {!list && !listErr && <div className="skel" style={{ height: 92, borderRadius: 18 }} />}
             {list && list.length === 0 && !listErr && <div className="note">{t("no_restaurants")}</div>}
-            <div className="vlist" key={view}>{shown.map((r) => <RestaurantCard key={r.id} r={r} t={t} lang={lang} view={view} />)}</div>
+            {shown.map((r) => <RestaurantCard key={r.id} r={r} t={t} lang={lang} />)}
           </section>
         )}
 
