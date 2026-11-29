@@ -1,16 +1,41 @@
-# apps/web
+# سحابة — موقع العميل (menue-customer)
 
-موقع المنيو للعميل (Next.js)
+موقع المنيو للعميل. Next.js 14 (App Router)، بيتكلم مع الـ Edge Function `api` في Supabase بس.
 
-يعرض منيو المطعم ويعمل الطلب والدفع عن طريق Edge Function `api` فقط.
+## هيكل الكود
 
-## الحالة
-لسه ما اتبناش. الباك إند جاهز، والعقد في `docs/ARCHITECTURE.md`.
-# apps/web
+```
+app/                    الصفحات (راوتس) — كل صفحة رفيعة وبتجمّع مكونات
+  page.jsx              الرئيسية: اختيار المحافظة/الحي/المنطقة وقائمة المطاعم
+  [slug]/page.jsx       صفحة المطعم: الهيدر، الأقسام، الأصناف، السلة
+  order/page.jsx        تتبع الطلب
+  return/page.jsx       رجوع الدفع من Paymob
+  layout.jsx            الخطوط، الاتجاه RTL، LangProvider، ActiveOrders
+components/
+  ActiveOrders.jsx      شريط الطلبات الجارية (بيظهر في كل الصفحات)
+  home/                 مكونات الرئيسية: PlacePicker, RestaurantCard
+  menu/                 مكونات صفحة المطعم: RestaurantHeader, CategoryNav,
+                        MenuItemCard, ItemSheet, CartSheet, CheckoutSheet, Scrim
+lib/
+  api.js                كل نداءات الـ API + التخزين المحلي (localStorage)
+  i18n.js               الترجمة عربي/إنجليزي (LangProvider وt() وmoney)
+public/                 الأيقونات والمانيفست (PWA)
+```
 
-موقع المنيو للعميل (Next.js)
+## قواعد التوسعة
 
-يعرض منيو المطعم ويعمل الطلب والدفع عن طريق Edge Function `api` فقط.
+- أي جزء واجهة جديد = مكوّن جديد في `components/` تحت القسم المناسب، والصفحة تفضل رفيعة.
+- أي نداء باك إند يتضاف كدالة في `lib/api.js` — ممنوع fetch مباشرة من المكونات.
+- أي نص بيظهر للمستخدم يتضاف مفتاحه عربي/إنجليزي في `lib/i18n.js` ويُستخدم بـ `t("key")`.
+- مفيش بيانات ثابتة: كل المطاعم والأصناف والأسعار بتيجي من الـ API.
+- الألوان والمسافات من متغيرات `globals.css` (--sp-* و--fs-*) عشان الشكل يفضل موحد.
 
-## الحالة
-لسه ما اتبناش. الباك إند جاهز، والعقد في `docs/ARCHITECTURE.md`.
+## التطوير
+
+```
+npm install
+npm run dev      # تطوير محلي
+npm run build    # تأكد إن البناء ناجح قبل أي push
+```
+
+النشر تلقائي على Vercel مع كل push على main. الدومين الحالي: sahabah.vercel.app
