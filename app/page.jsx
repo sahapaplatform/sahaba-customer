@@ -15,6 +15,8 @@ export default function Home() {
   const [s, setS] = useState("");
   const [showCode, setShowCode] = useState(false);
   const [cat, setCat] = useState("");
+  const [type, setType] = useState("");
+  const [collapsed, setCollapsed] = useState(false);
 
   // come back to the same place next time
   useEffect(() => {
@@ -28,7 +30,7 @@ export default function Home() {
         if (g) {
           const d = (g.districts || []).find((x) => String(x.id) === String(saved.dist));
           const a = d ? (d.areas || []).find((x) => String(x.id) === String(saved.area)) : null;
-          setGov(String(g.id)); setDist(d ? String(d.id) : ""); setArea(a ? String(a.id) : "");
+          setGov(String(g.id)); setDist(d ? String(d.id) : ""); setArea(a ? String(a.id) : ""); setCollapsed(true);
         }
       })
       .catch((e) => setErr(t(e.code) !== e.code ? t(e.code) : t("err")));
@@ -59,9 +61,14 @@ export default function Home() {
   // categories come from the restaurants themselves: only ones that exist, spelling merged
   const catKey = (x) => x.normalize("NFKC").replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/\s+/g, " ").trim().toLowerCase();
   const catsOf = (r) => { const seen = new Set(); const out = []; String(r.cuisine || "").split(/[,،;؛]/).map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean).forEach((x) => { const k = catKey(x); if (!seen.has(k)) { seen.add(k); out.push({ k, label: x }); } }); return out; };
-  const cats = useMemo(() => { const m = new Map(); (list || []).forEach((r) => catsOf(r).forEach((c) => { if (!m.has(c.k)) m.set(c.k, c.label); })); return [...m].map(([k, label]) => ({ k, label })); }, [list]);
+  // store types (restaurants, cafes, supermarkets...) are typed in the admin: only types that exist show up
+  const typeOf = (r) => { const l = String(r.store_type || "").replace(/\s+/g, " ").trim(); return l ? { k: catKey(l), label: l } : null; };
+  const types = useMemo(() => { const m = new Map(); (list || []).forEach((r) => { const t0 = typeOf(r); if (t0 && !m.has(t0.k)) m.set(t0.k, t0.label); }); return [...m].map(([k, label]) => ({ k, label })); }, [list]);
+  const activeType = types.some((x) => x.k === type) ? type : "";
+  const inType = (list || []).filter((r) => !activeType || (typeOf(r) && typeOf(r).k === activeType));
+  const cats = useMemo(() => { const m = new Map(); inType.forEach((r) => catsOf(r).forEach((c) => { if (!m.has(c.k)) m.set(c.k, c.label); })); return [...m].map(([k, label]) => ({ k, label })); }, [list, activeType]);
   const activeCat = cats.some((c) => c.k === cat) ? cat : "";
-  const shown = (list || []).filter((r) => !activeCat || catsOf(r).some((c) => c.k === activeCat));
+  const shown = inType.filter((r) => !activeCat || catsOf(r).some((c) => c.k === activeCat));
 
   return (
     <main className="app" style={{ paddingBottom: "var(--sp-5)" }}>
@@ -72,11 +79,18 @@ export default function Home() {
       </div></div>
 
       <div className="pad" style={{ paddingTop: "var(--sp-4)" }}>
-        <h1 style={{ fontSize: "var(--fs-2xl)" }}>{t("home_title")}</h1>
-        <p className="mute" style={{ marginTop: "var(--sp-2)", fontSize: "var(--fs-sm)" }}>{t("area_hint")}</p>
+        <h1 className="home-h1">{t("home_title")}</h1>
+        <p className="mute home-sub">{t("area_hint")}</p>
 
-        <div className="card" style={{ marginTop: "var(--sp-4)", padding: "var(--sp-4)" }}>
-          <div className="field" style={{ marginTop: 0 }}>
+        {collapsed && gov ? (
+          <div className="placebar">
+            <span className="pin">📍</span>
+            <span className="txt">{place}</span>
+            <button className="btn sm ghost" onClick={() => setCollapsed(false)}>{t("change")}</button>
+          </div>
+        ) : (
+        <div className="card picker">
+          <div className="field first">
             <label>{t("governorate")}</label>
             <select className="input" value={gov} onChange={(e) => { setGov(e.target.value); setDist(""); setArea(""); }}>
               <option value="">{t("pick_gov")}</option>
@@ -84,34 +98,44 @@ export default function Home() {
             </select>
           </div>
           {govObj && (
-            <div className="field">
-              <label>{t("district")} <span className="mute">({t("optional")})</span></label>
-              <select className="input" value={dist} onChange={(e) => { setDist(e.target.value); setArea(""); }}>
-                <option value="">{t("pick_district")}</option>
-                {(govObj.districts || []).map((d) => <option key={d.id} value={d.id}>{d.name_ar}</option>)}
-              </select>
+            <div className="grid2 picker-row">
+              <div className="field">
+                <label>{t("district")} <span className="mute">({t("optional")})</span></label>
+                <select className="input" value={dist} onChange={(e) => { setDist(e.target.value); setArea(""); }}>
+                  <option value="">{t("pick_district")}</option>
+                  {(govObj.districts || []).map((d) => <option key={d.id} value={d.id}>{d.name_ar}</option>)}
+                </select>
+              </div>
+              {distObj && (
+                <div className="field">
+                  <label>{t("area")} <span className="mute">({t("optional")})</span></label>
+                  <select className="input" value={area} onChange={(e) => setArea(e.target.value)}>
+                    <option value="">{t("pick_area")}</option>
+                    {areas.map((a) => <option key={a.id} value={a.id}>{a.name_ar}</option>)}
+                  </select>
+                </div>
+              )}
             </div>
           )}
-          {distObj && (
-            <div className="field" style={{ marginBottom: 0 }}>
-              <label>{t("area")} <span className="mute">({t("optional")})</span></label>
-              <select className="input" value={area} onChange={(e) => setArea(e.target.value)}>
-                <option value="">{t("pick_area")}</option>
-                {areas.map((a) => <option key={a.id} value={a.id}>{a.name_ar}</option>)}
-              </select>
-            </div>
-          )}
+          {gov && <button className="btn sm dark done" onClick={() => setCollapsed(true)}>{t("done")}</button>}
         </div>
+        )}
 
         {err && <div className="err" style={{ marginTop: "var(--sp-3)" }}>{err}</div>}
 
         {gov && (
           <section className="section" style={{ paddingTop: "var(--sp-4)" }}>
             <div className="sec-head"><h2>{t("nearby")}</h2><span className="cnt">{list ? shown.length : ""}</span></div>
-            {place && <div className="mute" style={{ fontSize: "var(--fs-sm)", marginTop: -6, marginBottom: "var(--sp-2)" }}>📍 {place}</div>}
+            {place && !collapsed && <div className="mute" style={{ fontSize: "var(--fs-sm)", marginBottom: "var(--sp-2)" }}>📍 {place}</div>}
             {!area && <div className="note" style={{ marginBottom: "var(--sp-3)" }}>{t("fee_note")}</div>}
+            {types.length > 0 && (
+              <div className="typebar" role="tablist">
+                <button role="tab" className={"ttab" + (!activeType ? " on" : "")} onClick={() => { setType(""); setCat(""); }}>{t("all")}</button>
+                {types.map((x) => <button key={x.k} role="tab" className={"ttab" + (activeType === x.k ? " on" : "")} onClick={() => { setType(x.k); setCat(""); }}>{x.label}</button>)}
+              </div>
+            )}
             {cats.length > 0 && (
-              <div style={{ display: "flex", gap: "var(--sp-2)", overflowX: "auto", scrollbarWidth: "none", paddingBottom: "var(--sp-3)", marginBottom: "var(--sp-1)" }}>
+              <div className="chiprow">
                 <button className={"chip" + (!activeCat ? " on" : "")} onClick={() => setCat("")}>{t("all")}</button>
                 {cats.map((c) => <button key={c.k} className={"chip" + (activeCat === c.k ? " on" : "")} onClick={() => setCat(c.k)}>{c.label}</button>)}
               </div>
@@ -123,6 +147,7 @@ export default function Home() {
               <article key={r.id} className="item" style={{ cursor: "pointer" }} onClick={() => (location.href = "/" + r.slug)}>
                 <div className="body">
                   <h3>{r.name}</h3>
+                  {(r.store_type || r.cuisine) && <div className="kind">{[r.store_type, r.cuisine].filter(Boolean).join(" · ")}</div>}
                   <div className="desc">{[r.district_name, r.area_name, r.address].filter(Boolean).join(" · ")}</div>
                   <div className="between" style={{ marginTop: "var(--sp-2)", flexWrap: "wrap", gap: "var(--sp-2)" }}>
                     <div className="price" style={{ whiteSpace: "nowrap" }}>
