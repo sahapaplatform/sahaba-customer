@@ -107,11 +107,11 @@ export default function Home() {
 
         {gov && (
           <section className="section" style={{ paddingTop: 18 }}>
-            <div className="sec-head"><h2>{t("nearby")}</h2><span className="cnt">{list ? list.length : ""}</span></div>
+            <div className="sec-head"><h2>{t("nearby")}</h2><span className="cnt">{list ? shown.length : ""}</span></div>
             {place && <div className="mute" style={{ fontSize: 13, marginTop: -6, marginBottom: 8 }}>📍 {place}</div>}
             {!area && <div className="note" style={{ marginBottom: 10 }}>{t("fee_note")}</div>}
             {cats.length > 0 && (
-              <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 10, marginBottom: 4 }}>
+              <div style={{ display: "flex", gap: 8, overflowX: "auto", scrollbarWidth: "none", paddingBottom: 10, marginBottom: 4 }}>
                 <button className={"chip" + (!activeCat ? " on" : "")} onClick={() => setCat("")}>{t("all")}</button>
                 {cats.map((c) => <button key={c.k} className={"chip" + (activeCat === c.k ? " on" : "")} onClick={() => setCat(c.k)}>{c.label}</button>)}
               </div>
