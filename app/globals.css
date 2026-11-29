@@ -406,4 +406,4 @@ a{-webkit-touch-callout:none}
 .rc-list{width:100%}
 .rc{padding-inline:0;margin-inline:0}
 /* the 1px side frame would leave a hairline gap at the edge */
-@media (min-width:760px){.app{border-inline:0}}
+@media (min-width:760px){.home{border-inline:0}}
