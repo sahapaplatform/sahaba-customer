@@ -289,5 +289,6 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 
 .rh-pills{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center}
 .rh-pills .rh-badge{margin-top:var(--sp-2)}
-.rh-logobox{width:84px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}
-.rh-branch{max-width:100%;font-size:11.5px;font-weight:700;line-height:1.35;text-align:center;color:var(--ink);background:#f1f0ec;border-radius:10px;padding:3px 8px;overflow-wrap:anywhere}
+.rh-top{align-items:stretch}
+.rh-logobox{width:76px;flex:none;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:var(--sp-2)}
+.rh-branch{display:block;width:100%;box-sizing:border-box;padding:var(--sp-1) var(--sp-2);border-radius:8px;background:#F3F1EE;font-size:var(--fs-xs);font-weight:700;line-height:1.4;text-align:center;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:var(--sp-2)}

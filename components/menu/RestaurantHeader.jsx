@@ -28,7 +28,7 @@ export default function RestaurantHeader({ r, zones0, t, lang }) {
         <div className="rh-top">
           <div className="rh-logobox">
             <div className="rh-logo">{r.logo_url ? <img src={img(r.logo_url, 300)} alt="" /> : <span>{r.name.slice(0, 1)}</span>}</div>
-            {r.branch_name ? <span className="rh-branch">{r.branch_name}</span> : null}
+            {r.branch_name ? <span className="rh-branch" title={r.branch_name}>{r.branch_name}</span> : null}
           </div>
           <div className="rh-info">
             <h1>{r.name}{badge ? <span className="rh-new" style={badge.style}>{badge.text}</span> : null}</h1>
