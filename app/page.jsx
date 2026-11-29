@@ -7,6 +7,20 @@ import PlacePicker from "../components/home/PlacePicker";
 import { catKey, splitCats } from "../lib/cats";
 import RestaurantCard from "../components/home/RestaurantCard";
 
+
+// desktop: click-drag to scroll a chips/tabs row (touch and wheel/trackpad scroll natively, shift+wheel too)
+const dragScroll = (el) => {
+  if (!el || el.__ds) return;
+  el.__ds = true;
+  let down = false, moved = false, x0 = 0, s0 = 0;
+  el.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.button !== 0) return; down = true; moved = false; x0 = e.clientX; s0 = el.scrollLeft; });
+  window.addEventListener("pointermove", (e) => { if (!down) return; const d = e.clientX - x0; if (Math.abs(d) > 4) { moved = true; el.classList.add("dragging"); } if (moved) el.scrollLeft = s0 - d; });
+  window.addEventListener("pointerup", () => { if (!down) return; down = false; setTimeout(() => el.classList.remove("dragging"), 0); });
+  el.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  // plain vertical wheel over an overflowing row scrolls it sideways
+  el.addEventListener("wheel", (e) => { if (el.scrollWidth <= el.clientWidth || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; el.scrollLeft += e.deltaY; e.preventDefault(); }, { passive: false });
+};
+
 // categories come from the restaurants themselves: only ones that exist, spelling merged
 const catsOf = (r) => { const seen = new Set(); const out = []; splitCats(r.cuisine).forEach((x) => { const k = catKey(x); if (!seen.has(k)) { seen.add(k); out.push({ k, label: x }); } }); return out; };
 // store types (restaurants, cafes, supermarkets...) are typed in the admin: only types that exist show up
@@ -157,13 +171,13 @@ export default function Home() {
             {place && !collapsed && <div className="mute" style={{ fontSize: "var(--fs-sm)", marginBottom: "var(--sp-2)" }}>📍 {place}</div>}
             {!area && <div className="note" style={{ marginBottom: "var(--sp-3)" }}>{t("fee_note")}</div>}
             {types.length > 0 && (
-              <div className="typebar" role="tablist">
+              <div className="typebar" role="tablist" ref={dragScroll}>
                 <button role="tab" className={"ttab" + (!activeType ? " on" : "")} onClick={() => { setType(""); setCat(""); }}>{t("all")}</button>
                 {types.map((x) => <button key={x.k} role="tab" className={"ttab" + (activeType === x.k ? " on" : "")} onClick={() => { setType(x.k); setCat(""); }}>{x.label}</button>)}
               </div>
             )}
             {cats.length > 0 && (
-              <div className="chiprow">
+              <div className="chiprow" ref={dragScroll}>
                 <button className={"chip" + (!activeCat ? " on" : "")} onClick={() => setCat("")}>{t("all")}</button>
                 {cats.map((c) => <button key={c.k} className={"chip" + (activeCat === c.k ? " on" : "")} onClick={() => setCat(c.k)}>{c.label}</button>)}
               </div>

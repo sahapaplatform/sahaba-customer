@@ -409,3 +409,9 @@ a{-webkit-touch-callout:none}
 /* wide screens: no capped container and as many grid columns as fit, so the list is edge to edge on big monitors too */
 @media (min-width:700px){.rc-list{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}}
 @media (min-width:1100px){.home{max-width:none}}
+/* scroll rows: swipe/drag/wheel sideways, hidden scrollbar, first and last item fully reachable (works in RTL) */
+.chiprow,.typebar{overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding-inline:var(--page-gap,6px);cursor:grab;user-select:none;-webkit-user-select:none}
+.chiprow::after,.typebar::after{content:"";flex:0 0 var(--page-gap,6px)}
+.chiprow::before,.typebar::before{content:"";flex:0 0 var(--page-gap,6px)}
+.chiprow.dragging,.typebar.dragging{cursor:grabbing}
+.chiprow.dragging *,.typebar.dragging *{pointer-events:none}
