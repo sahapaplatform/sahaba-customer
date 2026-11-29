@@ -20,8 +20,11 @@ export default function RestaurantCard({ r, t, lang }) {
   const discs = (Array.isArray(r.discounts) && r.discounts.length ? r.discounts : (r.discount ? [r.discount] : []))
     .map((d) => ({ d, text: ((lang === "en" ? d.text_en : d.text_ar) || d.text_ar || d.text_en || "") }))
     .filter((x) => x.text);
+  // سطر النوع على الكارت = تصنيفات الأكل من الأدمن؛ لو المطعم لسه متصنفش نرجع للسطر القديم
+  const fcats = Array.isArray(r.food_category_names) ? r.food_category_names : [];
+  const fcatNames = fcats.map((c) => (lang === "en" ? c.name_en || c.name_ar : c.name_ar || c.name_en)).filter(Boolean);
   const cuisines = splitCats(r.cuisine);
-  const kind = cuisines.length ? cuisines.join("، ") : (r.store_type || "");
+  const kind = fcatNames.length ? fcatNames.join("، ") : (cuisines.length ? cuisines.join("، ") : (r.store_type || ""));
   const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
   const hasTime = r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;
   const range = hasTime ? (dMin === dMax ? String(dMin) : dMin + "-" + dMax) : "";

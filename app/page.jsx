@@ -2,10 +2,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLang } from "../lib/i18n";
 import { useRouter } from "next/navigation";
-import { getLocations, getRestaurants, peek, restKey, store } from "../lib/api";
+import { fcatsKey, getFoodCategories, getLocations, getRestaurants, peek, restKey, store } from "../lib/api";
 import PlacePicker from "../components/home/PlacePicker";
 import { catKey, splitCats } from "../lib/cats";
 import RestaurantCard from "../components/home/RestaurantCard";
+import { AllFace, CatItem, catName } from "../components/home/FoodCats";
+import FoodCatsSheet from "../components/home/FoodCatsSheet";
 
 
 // desktop: click-drag to scroll a chips/tabs row (touch and wheel/trackpad scroll natively, shift+wheel too)
@@ -47,6 +49,8 @@ export default function Home() {
   const [showCode, setShowCode] = useState(false);
   const [cat, setCat] = useState("");
   const [type, setType] = useState("");
+  const [fcats, setFcats] = useState(null); // null لسه بيحمل، مصفوفة تمام، "err" يرجع للشيبس القديمة
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
   // come back to the same place next time
@@ -123,6 +127,20 @@ export default function Home() {
     };
   }, [gov, dist, area]);
 
+  // تصنيفات الأكل من الأدمن للمحافظة/المنطقة المختارة
+  useEffect(() => {
+    if (!gov) { setFcats(null); return; }
+    let live = true;
+    const q = { governorate_id: gov };
+    if (area) q.area_id = area;
+    const hit = peek(fcatsKey(q), 30000);
+    if (hit) setFcats(hit.categories || []);
+    getFoodCategories(q)
+      .then((r) => { if (live) setFcats(r.categories || []); })
+      .catch(() => { if (live) setFcats((v) => (Array.isArray(v) ? v : "err")); });
+    return () => { live = false; };
+  }, [gov, area]);
+
   const restored = useRef(false);
   useEffect(() => {
     if (!list || restored.current) return;
@@ -137,8 +155,20 @@ export default function Home() {
   const activeType = types.some((x) => x.k === type) ? type : "";
   const inType = (list || []).filter((r) => !activeType || (typeOf(r) && typeOf(r).k === activeType));
   const cats = useMemo(() => { const m = new Map(); inType.forEach((r) => catsOf(r).forEach((c) => { if (!m.has(c.k)) m.set(c.k, c.label); })); return [...m].map(([k, label]) => ({ k, label })); }, [list, activeType]);
-  const activeCat = cats.some((c) => c.k === cat) ? cat : "";
-  const shown = inType.filter((r) => !activeCat || catsOf(r).some((c) => c.k === activeCat));
+  // التصنيفات الجديدة من الأدمن: اللي ليها مطاعم في القايمة الحالية بس بتظهر
+  const serverCats = Array.isArray(fcats);
+  const visibleCats = useMemo(() => {
+    if (!serverCats) return [];
+    const ids = new Set();
+    inType.forEach((r) => (r.food_category_ids || []).forEach((id) => ids.add(id)));
+    return fcats.filter((c) => ids.has(c.id));
+  }, [fcats, inType, serverCats]);
+  const activeCat = serverCats
+    ? (visibleCats.some((c) => c.id === cat) ? cat : "")
+    : (cats.some((c) => c.k === cat) ? cat : "");
+  const shown = serverCats
+    ? inType.filter((r) => !activeCat || (r.food_category_ids || []).includes(activeCat))
+    : inType.filter((r) => !activeCat || catsOf(r).some((c) => c.k === activeCat));
 
   return (
     <main className="app home" style={{ paddingBottom: "var(--sp-5)" }}>
@@ -176,7 +206,18 @@ export default function Home() {
                 {types.map((x) => <button key={x.k} role="tab" className={"ttab" + (activeType === x.k ? " on" : "")} onClick={() => { setType(x.k); setCat(""); }}>{x.label}</button>)}
               </div>
             )}
-            {cats.length > 0 && (
+            {serverCats && visibleCats.length > 0 && (
+              <div className="fcats" ref={dragScroll}>
+                {visibleCats.map((c) => (
+                  <CatItem key={c.id} c={c} name={catName(c, lang)} on={activeCat === c.id} onPress={() => setCat(activeCat === c.id ? "" : c.id)} />
+                ))}
+                <button type="button" className="fcat" onClick={() => setSheetOpen(true)}>
+                  <AllFace />
+                  <span className="fc-name">{t("view_all")}</span>
+                </button>
+              </div>
+            )}
+            {!serverCats && cats.length > 0 && (
               <div className="chiprow" ref={dragScroll}>
                 <button className={"chip" + (!activeCat ? " on" : "")} onClick={() => setCat("")}>{t("all")}</button>
                 {cats.map((c) => <button key={c.k} className={"chip" + (activeCat === c.k ? " on" : "")} onClick={() => setCat(c.k)}>{c.label}</button>)}
@@ -186,7 +227,7 @@ export default function Home() {
             {!list && !listErr && <div className="skel" style={{ height: 92, borderRadius: 18 }} />}
             {list && list.length === 0 && !listErr && <div className="note">{t("no_restaurants")}</div>}
             </div>
-            <div className="rc-list">{shown.map((r) => <RestaurantCard key={r.id} r={r} t={t} lang={lang} />)}</div>
+            <div className="rc-list anim" key={activeType + "|" + activeCat}>{shown.map((r) => <RestaurantCard key={r.id} r={r} t={t} lang={lang} />)}</div>
           </section>
         )}
 
@@ -204,6 +245,11 @@ export default function Home() {
           )}
         </div>
       </div>
+      <FoodCatsSheet
+        open={sheetOpen} cats={visibleCats} lang={lang} t={t} picked={activeCat}
+        onApply={(id) => { setCat(id || ""); setSheetOpen(false); }}
+        onClose={() => setSheetOpen(false)}
+      />
     </main>
   );
 }

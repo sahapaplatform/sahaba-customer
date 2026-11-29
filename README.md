@@ -39,3 +39,5 @@ npm run build    # تأكد إن البناء ناجح قبل أي push
 ```
 
 النشر تلقائي على Vercel مع كل push على main. الدومين الحالي: sahabah.vercel.app
+
+<!-- deploy retrigger 2026-11-30 -->
