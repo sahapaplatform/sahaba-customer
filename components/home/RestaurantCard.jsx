@@ -39,12 +39,14 @@ export default function RestaurantCard({ r, t, lang }) {
   const parts = nameParts(r.name);
   const cover = r.cover_url || null;
   const open = !!r.is_open_for_orders;
+  // busy is a data flag the API does not send yet: only "مشغول" when the field really arrives
+  const busy = r.is_busy === true;
+  const status = busy ? t("card_busy") : (!open ? t("card_closed") : null);
   return (
-    <Link href={"/" + r.slug} prefetch className={"rc" + (open ? "" : " rc-off")}>
+    <Link href={"/" + r.slug} prefetch className={"rc" + (open ? "" : " rc-off") + (busy ? " rc-busy" : "")}>
       <div className="rc-tile">
         {cover ? <img src={img(cover, 400)} alt="" loading="lazy" /> : <div className="rc-ph" aria-hidden="true" />}
-        {!open ? <span className="rc-closed">{t("closed_now")}</span> : null}
-        <div className="rc-logo">{r.logo_url ? <img src={img(r.logo_url, 128)} alt="" loading="lazy" /> : <span>{r.name.slice(0, 1)}</span>}</div>
+        {status ? <span className="rc-status">{status}</span> : <div className="rc-logo">{r.logo_url ? <img src={img(r.logo_url, 128)} alt="" loading="lazy" /> : <span>{r.name.slice(0, 1)}</span>}</div>}
       </div>
       <div className="rc-info">
         <div className="rc-titlerow">
