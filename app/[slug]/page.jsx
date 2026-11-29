@@ -65,6 +65,7 @@ export default function Page() {
   );
 
   const r = menu.restaurant;
+  const zones0 = (menu.delivery_zones || []).filter((z) => z.delivery_fee != null && !isNaN(Number(z.delivery_fee)));
   const cats = (menu.categories || []).filter((c) => (c.items || []).length);
 
   return (
@@ -81,14 +82,20 @@ export default function Page() {
         <button className="iconbtn" onClick={toggle}>{t("lang")}</button>
       </div></div>
 
-      <section className="hero">
-        {(r.cover_url || r.logo_url) ? <img className="cover" src={img(r.cover_url || r.logo_url, 900)} alt="" /> : null}
-        <div className="shade" />
-        <div className="txt">
-          <h1>{r.name}</h1>
-          <div className="tags">
-            <span className={"tag " + (r.is_open_for_orders ? "ok" : "bad")}>{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
-            {(r.address || r.district_name || r.area_name) ? <span className="tag">📍 {[r.area_name || r.district_name, r.governorate_name, r.address].filter(Boolean).join(" · ")}</span> : null}
+      <section className="rh">
+        <div className="rh-cover">{(r.cover_url || r.logo_url) ? <img src={img(r.cover_url || r.logo_url, 900)} alt="" /> : null}</div>
+        <div className="rh-card">
+          <div className="rh-top">
+            <div className="rh-logo">{r.logo_url ? <img src={img(r.logo_url, 300)} alt="" /> : <span>{r.name.slice(0, 1)}</span>}</div>
+            <div className="rh-info">
+              <h1>{r.name}</h1>
+              {(r.address || r.district_name || r.area_name) ? <div className="rh-addr">{[r.area_name || r.district_name, r.governorate_name, r.address].filter(Boolean).join(" · ")}</div> : null}
+              <span className={"rh-badge " + (r.is_open_for_orders ? "ok" : "bad")}><i />{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
+            </div>
+          </div>
+          <div className="rh-meta">
+            <div className="rh-by"><span aria-hidden="true">🛵</span><b>{t("delivery_by")}</b></div>
+            <div className="rh-fee">{zones0.length ? <>{t("fee_from")} <b>{money(Math.min(...zones0.map((z) => Number(z.delivery_fee))), t)}</b></> : <b>{t("pickup_only")}</b>}</div>
           </div>
         </div>
       </section>

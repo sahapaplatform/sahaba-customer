@@ -45,6 +45,26 @@ input,select,textarea{font:inherit;color:var(--ink)}
 .tag.ok{background:rgba(27,127,75,.9);border-color:transparent}
 .tag.bad{background:rgba(192,57,43,.9);border-color:transparent}
 
+
+/* restaurant header card */
+.rh{position:relative;margin:0 0 4px}
+.rh-cover{height:170px;background:linear-gradient(135deg,#2A211B,#4A3426);overflow:hidden}
+.rh-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.rh-card{position:relative;margin:-44px 14px 0;background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 6px 20px rgba(40,25,10,.10)}
+.rh-top{display:flex;gap:12px;align-items:flex-start}
+.rh-logo{width:76px;height:76px;flex:none;border-radius:16px;border:1px solid var(--line);background:var(--acc-soft);overflow:hidden;display:grid;place-items:center;font-weight:900;font-size:28px;color:var(--acc)}
+.rh-logo img{width:100%;height:100%;object-fit:cover}
+.rh-info{min-width:0;flex:1}
+.rh-info h1{font-size:21px;line-height:1.25;margin:0}
+.rh-addr{color:var(--mute);font-size:12.5px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rh-badge{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:3px 10px;border-radius:8px;background:#F3F1EE;font-size:12px;font-weight:700}
+.rh-badge i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+.rh-badge.ok{color:#1B7F4B}.rh-badge.bad{color:#C0392B}
+.rh-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
+.rh-by{display:flex;align-items:center;gap:6px}
+.rh-fee{color:var(--mute)}.rh-fee b{color:var(--ink)}
+@media(min-width:760px){.rh-cover{height:220px}}
+
 /* category chips */
 .cats{position:sticky;top:calc(59px + var(--ao-h,0px));z-index:15;background:rgba(250,246,241,.95);backdrop-filter:blur(12px);padding:10px 0 8px}
 .cats .scroll{display:flex;gap:8px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
