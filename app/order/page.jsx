@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { getOrder, payOrder, markReceived, store, addActiveOrder, removeActiveOrder, isFinished } from "../../lib/api";
@@ -59,7 +60,7 @@ function View() {
     setBusy(false);
   };
 
-  if (!id || !token) return <main className="app"><div className="pad" style={{ paddingTop: "var(--sp-5)" }}><a className="btn ghost" href="/">{t("back")}</a></div></main>;
+  if (!id || !token) return <main className="app"><div className="pad" style={{ paddingTop: "var(--sp-5)" }}><Link className="btn ghost" href="/">{t("back")}</Link></div></main>;
   if (!o) return (
     <main className="app"><div className="pad" style={{ paddingTop: "var(--sp-5)" }}>
       {err ? <div className="err">{err}</div> : <><div className="skel" style={{ height: 110, borderRadius: 22 }} /><div className="skel" style={{ marginTop: "var(--sp-4)", height: 120, borderRadius: 18 }} /></>}
@@ -165,7 +166,7 @@ function View() {
             <span className={paid ? "pill ok" : "pill warn"} data-testid="pay">{paid ? t("paid") : cash ? (o.order_type === "delivery" ? t("cash_due_d") : t("cash_due")) : t("pending")}</span>
           </div>
         </div>
-        <a className="btn ghost" style={{ marginTop: "var(--sp-3)" }} href={slug ? "/" + slug : "/"}>{t("back")}</a>
+        <Link className="btn ghost" style={{ marginTop: "var(--sp-3)" }} href={slug ? "/" + slug : "/"}>{t("back")}</Link>
       </div>
       {err && <div className="pad"><div className="err">{err}</div></div>}
     </main>

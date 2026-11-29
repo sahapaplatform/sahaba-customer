@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import Link from "next/link";
 import { getOrder, activeOrders, removeActiveOrder, isFinished } from "../lib/api";
 import { useLang } from "../lib/i18n";
 
@@ -99,7 +100,7 @@ export default function ActiveOrders() {
   return (
     <div ref={barRef} data-testid="active-orders" className="ao-wrap">
       {rows.map((r) => (
-        <a key={r.id} style={{ "--c": STATUS_COLOR[r.st] || "#E4570F" }} data-status={r.st} className={"ao-bar" + (alertIds.includes(r.id) ? " ao-alert" : "")} data-alert={alertIds.includes(r.id) ? "1" : "0"} href={"/order?id=" + r.id + "&token=" + encodeURIComponent(r.token)}
+        <Link key={r.id} style={{ "--c": STATUS_COLOR[r.st] || "#E4570F" }} data-status={r.st} className={"ao-bar" + (alertIds.includes(r.id) ? " ao-alert" : "")} data-alert={alertIds.includes(r.id) ? "1" : "0"} href={"/order?id=" + r.id + "&token=" + encodeURIComponent(r.token)}
            onClick={() => ack(r.id)}>
           <span style={{ fontSize: "var(--fs-lg)" }}>🧾</span>
           <span style={{ flex: 1, minWidth: 0 }}>
@@ -107,7 +108,7 @@ export default function ActiveOrders() {
             <span style={{ display: "block", fontSize: "var(--fs-xs)", opacity: 0.8 }}>{r.st ? t("s_" + r.st) : ""}</span>
           </span>
           <span style={{ background: "#fff", color: "var(--c)", borderRadius: 999, padding: "6px 12px", fontWeight: 800, fontSize: "var(--fs-sm)" }}>{t("track")}</span>
-        </a>
+        </Link>
       ))}
     </div>
   );

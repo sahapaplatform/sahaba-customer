@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLang } from "../lib/i18n";
-import { getLocations, getRestaurants, store } from "../lib/api";
+import { useRouter } from "next/navigation";
+import { getLocations, getRestaurants, peek, restKey, store } from "../lib/api";
 import PlacePicker from "../components/home/PlacePicker";
 import RestaurantCard from "../components/home/RestaurantCard";
 
@@ -13,6 +14,14 @@ const typeOf = (r) => { const l = String(r.store_type || "").replace(/\s+/g, " "
 
 export default function Home() {
   const { t, lang, toggle } = useLang();
+  const router = useRouter();
+  // remember the scroll position of the list so coming back lands exactly where the customer left
+  useEffect(() => {
+    let tm = 0;
+    const save = () => { clearTimeout(tm); tm = setTimeout(() => { try { sessionStorage.setItem("menue:homeY", String(window.scrollY)); } catch {} }, 80); };
+    window.addEventListener("scroll", save, { passive: true });
+    return () => { window.removeEventListener("scroll", save); clearTimeout(tm); };
+  }, []);
   const [locs, setLocs] = useState(null);
   const [err, setErr] = useState("");
   const [gov, setGov] = useState("");
@@ -55,16 +64,27 @@ export default function Home() {
     if (!gov) { setList(null); setListErr(""); return; }
     let live = true;
     setListErr("");
-    setList(null);
     const q = { governorate_id: gov };
     if (dist) q.district_id = dist;
     if (area) q.area_id = area;
+    const hit = peek(restKey(q));
+    setList(hit ? hit.restaurants || [] : null);
     getRestaurants(q)
       .then((r) => { if (live) setList(r.restaurants || []); })
       .catch((e) => { if (live) { setList([]); setListErr(t(e.code) !== e.code ? t(e.code) : t("err")); } });
     try { store.set("menue:place", JSON.stringify({ gov, dist, area })); } catch {}
     return () => { live = false; };
   }, [gov, dist, area]);
+
+  const restored = useRef(false);
+  useEffect(() => {
+    if (!list || restored.current) return;
+    restored.current = true;
+    try {
+      const y = Number(sessionStorage.getItem("menue:homeY") || 0);
+      if (y > 0) requestAnimationFrame(() => window.scrollTo(0, y));
+    } catch {}
+  }, [list]);
 
   const types = useMemo(() => { const m = new Map(); (list || []).forEach((r) => { const t0 = typeOf(r); if (t0 && !m.has(t0.k)) m.set(t0.k, t0.label); }); return [...m].map(([k, label]) => ({ k, label })); }, [list]);
   const activeType = types.some((x) => x.k === type) ? type : "";
@@ -128,8 +148,8 @@ export default function Home() {
             <div className="field" style={{ marginTop: 0 }}>
               <label>{t("open_orders")}</label>
               <div className="row">
-                <input className="input" value={s} onChange={(e) => setS(e.target.value)} dir="ltr" placeholder="demo" onKeyDown={(e) => e.key === "Enter" && s.trim() && (location.href = "/" + s.trim())} />
-                <button className="btn sm dark" onClick={() => s.trim() && (location.href = "/" + s.trim())}>{t("go")}</button>
+                <input className="input" value={s} onChange={(e) => setS(e.target.value)} dir="ltr" placeholder="demo" onKeyDown={(e) => e.key === "Enter" && s.trim() && router.push("/" + s.trim())} />
+                <button className="btn sm dark" onClick={() => s.trim() && router.push("/" + s.trim())}>{t("go")}</button>
               </div>
             </div>
           )}

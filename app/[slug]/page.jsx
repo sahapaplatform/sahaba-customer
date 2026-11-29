@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import { getMenu, store } from "../../lib/api";
+import Link from "next/link";
+import { getMenu, peek, store } from "../../lib/api";
 import { useLang, money } from "../../lib/i18n";
 import RestaurantHeader from "../../components/menu/RestaurantHeader";
 import CategoryNav from "../../components/menu/CategoryNav";
@@ -25,6 +26,8 @@ export default function Page() {
   const secs = useRef({});
 
   useEffect(() => {
+    const hit = peek("menu:" + slug);
+    if (hit) setMenu(hit);
     getMenu(slug).then(setMenu).catch((e) => setError(e.status === 404 ? t("notfound") : t(e.code) !== e.code ? t(e.code) : t("err")));
     try {
       const raw = JSON.parse(store.get("menue:cart:" + slug, "[]"));
@@ -99,7 +102,7 @@ export default function Page() {
 
   if (error) return (
     <main className="app"><div className="topbar"><div className="in"><div className="brand"><div className="ava">{t("brand_letter")}</div><div className="nm">{t("brand")}</div></div><div style={{ flex: 1 }} /><button className="iconbtn" onClick={toggle}>{t("lang")}</button></div></div>
-      <div className="pad" style={{ paddingTop: "var(--sp-6)" }}><div className="err">{error}</div><a className="btn ghost" style={{ marginTop: "var(--sp-3)" }} href="/">{t("back")}</a></div></main>
+      <div className="pad" style={{ paddingTop: "var(--sp-6)" }}><div className="err">{error}</div><Link className="btn ghost" style={{ marginTop: "var(--sp-3)" }} href="/">{t("back")}</Link></div></main>
   );
   if (!menu) return (
     <main className="app"><div className="pad" style={{ paddingTop: "var(--sp-5)" }}>

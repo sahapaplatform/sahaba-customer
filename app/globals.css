@@ -324,3 +324,15 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 .rc-sub{gap:var(--sp-2);color:var(--mute);font-size:var(--fs-xs);font-weight:600}
 .rc-branch{padding:1px var(--sp-2);border-radius:8px;background:#F3F1EE;color:var(--ink);font-weight:700}
 .rc-off .rc-cover>img{filter:grayscale(.6)}
+
+/* smooth navigation: light page fade, softer sheets, no tap flash or overscroll jump */
+@keyframes pgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+main.app{animation:pgIn .22s ease-out both}
+@keyframes scrimIn{from{opacity:0}to{opacity:1}}
+.scrim{animation:scrimIn .2s ease-out both}
+.sheet{animation:up .28s cubic-bezier(.2,.8,.2,1) both;overscroll-behavior:contain;will-change:transform}
+html{background:var(--bg);overscroll-behavior-y:none}
+a{-webkit-touch-callout:none}
+.rc{display:block;color:inherit;transition:transform .12s ease}
+.rc:active{transform:scale(.985)}
+@media (prefers-reduced-motion:reduce){main.app,.scrim,.sheet{animation:none}.rc{transition:none}}

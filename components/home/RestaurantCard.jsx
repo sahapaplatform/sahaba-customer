@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
 
@@ -34,7 +35,7 @@ export default function RestaurantCard({ r, t, lang }) {
     fee ? <span key="f">{fee}</span> : null,
   ].filter(Boolean);
   return (
-    <article className={"rc" + (r.is_open_for_orders ? "" : " rc-off")} onClick={() => (location.href = "/" + r.slug)}>
+    <Link href={"/" + r.slug} prefetch className={"rc" + (r.is_open_for_orders ? "" : " rc-off")}>
       <div className="rc-cover">
         {cover ? <img src={img(cover, 700)} alt="" loading="lazy" /> : <div className="rc-ph" aria-hidden="true" />}
         <span className={"rc-open " + (r.is_open_for_orders ? "ok" : "bad")}>{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
@@ -53,6 +54,6 @@ export default function RestaurantCard({ r, t, lang }) {
           </div>
         ) : null}
       </div>
-    </article>
+    </Link>
   );
 }
