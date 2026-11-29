@@ -11,6 +11,7 @@ import MenuItemCard from "../../components/menu/MenuItemCard";
 import ItemSheet from "../../components/menu/ItemSheet";
 import CartSheet from "../../components/menu/CartSheet";
 import CheckoutSheet from "../../components/menu/CheckoutSheet";
+import { eff, lineUnit } from "../../lib/price";
 
 const EMOJI = ["🍔", "🍗", "🍟", "🥤", "🍰", "🍕", "🥗", "🌮", "🍜", "☕"];
 
@@ -63,6 +64,15 @@ export default function Page() {
   }, [slug]);
   useEffect(() => { store.set("menue:cart:" + slug, JSON.stringify(cart)); }, [cart, slug]);
 
+  // keep the cart estimate in step with the live menu (a discount added or removed changes the unit price)
+  useEffect(() => {
+    if (!menu) return;
+    setCart((c) => {
+      let changed = false;
+      const next = c.map((l) => { const u = lineUnit(menu, l); if (u != null && Math.abs(u - l.unit) > 0.001) { changed = true; return { ...l, unit: u }; } return l; });
+      return changed ? next : c;
+    });
+  }, [menu]);
   const subtotal = useMemo(() => cart.reduce((s, l) => s + l.unit * l.qty, 0), [cart]);
   const count = cart.reduce((s, l) => s + l.qty, 0);
 
@@ -117,7 +127,7 @@ export default function Page() {
       setPick(it);
       return false;
     }
-    const line = { item_id: it.id, name: it.name, variant_id: null, mods: [], mod_names: [], unit: Number(it.base_price || 0), qty: 1, notes: "" };
+    const line = { item_id: it.id, name: it.name, variant_id: null, mods: [], mod_names: [], unit: eff(it.base_price, it.sale_price), qty: 1, notes: "" };
     const k = it.id + "|||";
     setCart((c) => (c.some((x) => x.key === k) ? c.map((x) => (x.key === k ? { ...x, qty: x.qty + 1 } : x)) : [...c, { ...line, key: k }]));
     return true;

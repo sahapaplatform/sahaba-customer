@@ -26,6 +26,7 @@ function badgeOf(r, t, lang) {
 
 export default function RestaurantCard({ r, t, lang }) {
   const badge = badgeOf(r, t, lang || "ar");
+  const disc = r.discount ? ((lang === "en" ? r.discount.text_en : r.discount.text_ar) || r.discount.text_ar || r.discount.text_en) : "";
   const cuisines = splitCats(r.cuisine);
   const kind = cuisines.length ? cuisines.join("، ") : (r.store_type || "");
   const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
@@ -56,6 +57,7 @@ export default function RestaurantCard({ r, t, lang }) {
           </div>
         ) : null}
         {kind ? <div className="rc-row rc-kind"><span className="rc-it">{kind}</span></div> : null}
+        {disc ? <div className="rc-disc"><span>{disc}</span></div> : null}
         {(r.branch_name || place) ? (
           <div className="rc-row rc-sub">
             {r.branch_name ? <span className="rc-branch">{r.branch_name}</span> : null}

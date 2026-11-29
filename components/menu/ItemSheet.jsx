@@ -3,6 +3,7 @@ import { useState } from "react";
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import Scrim from "./Scrim";
+import { eff, hasSale } from "../../lib/price";
 
 // Item detail sheet: size, extras, notes and quantity, opened from a menu item.
 export default function ItemSheet({ item, onClose, onAdd, t, readOnly }) {
@@ -17,7 +18,7 @@ export default function ItemSheet({ item, onClose, onAdd, t, readOnly }) {
   const v = variants.find((x) => x.id === vid);
   const optMap = {};
   groups.forEach((g) => g.options.forEach((o) => (optMap[o.id] = o)));
-  const base = needSize ? (v ? Number(v.price) : 0) : Number(item.base_price || 0);
+  const base = needSize ? (v ? eff(v.price, v.sale_price) : 0) : eff(item.base_price, item.sale_price);
   const unit = base + mods.reduce((s, id) => s + Number(optMap[id].price || 0), 0);
   const ready = !needSize || !!v;
   const toggleMod = (id) => setMods((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
@@ -32,7 +33,7 @@ export default function ItemSheet({ item, onClose, onAdd, t, readOnly }) {
           <div className="pbody">
             <h2 className="ptitle">{item.name}</h2>
             {item.description ? <p className="pdesc">{item.description}</p> : null}
-            {!needSize && <div className="pprice">{money(Number(item.base_price || 0), t)}</div>}
+            {!needSize && <div className="pprice">{hasSale(item.base_price, item.sale_price) ? <span className="price-old">{money(Number(item.base_price), t)}</span> : null}<span className={hasSale(item.base_price, item.sale_price) ? "price-new" : undefined}>{money(eff(item.base_price, item.sale_price), t)}</span></div>}
 
             {needSize && (
               <div className="pgroup">
@@ -44,7 +45,7 @@ export default function ItemSheet({ item, onClose, onAdd, t, readOnly }) {
                   <button key={x.id} className={"prow" + (vid === x.id ? " on" : "")} disabled={readOnly} style={readOnly ? { cursor: "default" } : undefined} onClick={() => { if (!readOnly) setVid(x.id); }}>
                     <span className="radio2" />
                     <span className="pn">{x.name}</span>
-                    <span className="pp">{money(x.price, t)}</span>
+                    <span className="pp">{hasSale(x.price, x.sale_price) ? <span className="price-old">{money(x.price, t)}</span> : null}<span className={hasSale(x.price, x.sale_price) ? "price-new" : undefined}>{money(eff(x.price, x.sale_price), t)}</span></span>
                   </button>
                 ))}
               </div>

@@ -2,11 +2,12 @@
 import { useEffect, useRef, useState } from "react";
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
+import { itemFrom } from "../../lib/price";
 
 // One menu item row: name, description, price, and the thumbnail with the quantity control on it.
 // Control states: round "+" (nothing in cart) -> pill stepper (just touched) -> round count badge (after 2s idle).
 export default function MenuItemCard({ it, emoji, isOpen, t, qty = 0, onPick, onInc, onDec }) {
-  const minPrice = it.pricing_mode === "variants" && it.variants?.length ? Math.min(...it.variants.map((v) => Number(v.price))) : Number(it.base_price || 0);
+  const from = itemFrom(it);
   const off = it.is_available === false;
   const [open, setOpen] = useState(false);
   const timer = useRef(null);
@@ -33,7 +34,11 @@ export default function MenuItemCard({ it, emoji, isOpen, t, qty = 0, onPick, on
       <div className="body">
         <h3>{it.name}</h3>
         {it.description ? <div className="desc">{it.description}</div> : null}
-        <div className="price">{it.pricing_mode === "variants" ? t("from") + " " + money(minPrice, t) : money(minPrice, t)}</div>
+        <div className="price">
+          {it.pricing_mode === "variants" ? <span className="price-from">{t("from")} </span> : null}
+          {from.was != null ? <span className="price-old">{money(from.was, t)}</span> : null}
+          <span className={from.was != null ? "price-new" : undefined}>{money(from.now, t)}</span>
+        </div>
       </div>
       <div className="thumbwrap">
         {it.image_url ? <img className="thumb" src={img(it.image_url, 400)} alt="" loading="lazy" />

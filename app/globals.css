@@ -343,3 +343,11 @@ a{-webkit-touch-callout:none}
 @media (prefers-reduced-motion:reduce){main.app,.scrim,.sheet{animation:none}.rc{transition:none}}
 
 .brand .nm.nm-disp{font-family:var(--font-display),"Cairo",system-ui,sans-serif;font-weight:700}
+
+/* discounts: lime badge on the home card / restaurant header, old price struck through, new price highlighted */
+.rc-disc{display:flex;margin-top:2px}
+.rc-disc span{display:inline-block;max-width:100%;padding:3px 10px;border-radius:9px;background:#CFFF04;color:#16200A;font-size:15px;font-weight:800;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rh-disc{display:inline-block;max-width:100%;margin-top:var(--sp-2);padding:3px 10px;border-radius:9px;background:#CFFF04;color:#16200A;font-size:var(--fs-sm);font-weight:800;line-height:1.45}
+.price-old{color:var(--mute);font-weight:600;text-decoration:line-through;margin-inline-end:6px;font-size:.92em}
+.price-new{font-weight:800;color:var(--ink);background:linear-gradient(transparent 72%,#CFFF04 72%,#CFFF04 90%,transparent 90%)}
+.pprice .price-old,.prow .pp .price-old{margin-inline-end:6px}
