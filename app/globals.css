@@ -61,6 +61,10 @@ input,select,textarea{font:inherit;color:var(--ink)}
 .rh-badge i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
 .rh-badge.ok{color:#1B7F4B}.rh-badge.bad{color:#C0392B}
 .rh-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
+.rh-new{display:inline-block;margin-inline-start:8px;vertical-align:middle;padding:2px 9px;border-radius:8px;background:var(--acc);color:#fff;font-size:11px;font-weight:800;line-height:1.5}
+.rh-cuis{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.rh-cuis span{padding:2px 9px;border-radius:999px;background:var(--acc-soft);color:var(--acc);font-size:11.5px;font-weight:700}
+.rh-time{display:flex;align-items:center;gap:6px}
 .rh-by{display:flex;align-items:center;gap:6px}
 .rh-fee{color:var(--mute)}.rh-fee b{color:var(--ink)}
 @media(min-width:760px){.rh-cover{height:220px}}

@@ -66,6 +66,9 @@ export default function Page() {
 
   const r = menu.restaurant;
   const zones0 = (menu.delivery_zones || []).filter((z) => z.delivery_fee != null && !isNaN(Number(z.delivery_fee)));
+  const cuisines = String(r.cuisine || "").split(/[,،]/).map((x) => x.trim()).filter(Boolean);
+  const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
+  const hasTime = r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;
   const cats = (menu.categories || []).filter((c) => (c.items || []).length);
 
   return (
@@ -88,13 +91,15 @@ export default function Page() {
           <div className="rh-top">
             <div className="rh-logo">{r.logo_url ? <img src={img(r.logo_url, 300)} alt="" /> : <span>{r.name.slice(0, 1)}</span>}</div>
             <div className="rh-info">
-              <h1>{r.name}</h1>
+              <h1>{r.name}{r.is_new ? <span className="rh-new">{t("new_badge")}</span> : null}</h1>
+              {cuisines.length ? <div className="rh-cuis">{cuisines.map((c) => <span key={c}>{c}</span>)}</div> : null}
               {(r.address || r.district_name || r.area_name) ? <div className="rh-addr">{[r.area_name || r.district_name, r.governorate_name, r.address].filter(Boolean).join(" · ")}</div> : null}
               <span className={"rh-badge " + (r.is_open_for_orders ? "ok" : "bad")}><i />{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
             </div>
           </div>
           <div className="rh-meta">
             <div className="rh-by"><span aria-hidden="true">🛵</span><b>{t("delivery_by")}</b></div>
+            {hasTime ? <div className="rh-time"><span aria-hidden="true">⏱</span><b>{dMin === dMax ? dMin : dMin + "-" + dMax} {t("mins")}</b></div> : null}
             <div className="rh-fee">{zones0.length ? <>{t("fee_from")} <b>{money(Math.min(...zones0.map((z) => Number(z.delivery_fee))), t)}</b></> : <b>{t("pickup_only")}</b>}</div>
           </div>
         </div>
