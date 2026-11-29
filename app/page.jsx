@@ -14,6 +14,7 @@ export default function Home() {
   const [listErr, setListErr] = useState("");
   const [s, setS] = useState("");
   const [showCode, setShowCode] = useState(false);
+  const [cat, setCat] = useState("");
 
   // come back to the same place next time
   useEffect(() => {
@@ -54,6 +55,13 @@ export default function Home() {
     try { store.set("menue:place", JSON.stringify({ gov, dist, area })); } catch {}
     return () => { live = false; };
   }, [gov, dist, area]);
+
+  // categories come from the restaurants themselves: only ones that exist, spelling merged
+  const catKey = (x) => x.normalize("NFKC").replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/\s+/g, " ").trim().toLowerCase();
+  const catsOf = (r) => { const seen = new Set(); const out = []; String(r.cuisine || "").split(/[,،;؛]/).map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean).forEach((x) => { const k = catKey(x); if (!seen.has(k)) { seen.add(k); out.push({ k, label: x }); } }); return out; };
+  const cats = useMemo(() => { const m = new Map(); (list || []).forEach((r) => catsOf(r).forEach((c) => { if (!m.has(c.k)) m.set(c.k, c.label); })); return [...m].map(([k, label]) => ({ k, label })); }, [list]);
+  const activeCat = cats.some((c) => c.k === cat) ? cat : "";
+  const shown = (list || []).filter((r) => !activeCat || catsOf(r).some((c) => c.k === activeCat));
 
   return (
     <main className="app" style={{ paddingBottom: 24 }}>
@@ -102,10 +110,16 @@ export default function Home() {
             <div className="sec-head"><h2>{t("nearby")}</h2><span className="cnt">{list ? list.length : ""}</span></div>
             {place && <div className="mute" style={{ fontSize: 13, marginTop: -6, marginBottom: 8 }}>📍 {place}</div>}
             {!area && <div className="note" style={{ marginBottom: 10 }}>{t("fee_note")}</div>}
+            {cats.length > 0 && (
+              <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 10, marginBottom: 4 }}>
+                <button className={"chip" + (!activeCat ? " on" : "")} onClick={() => setCat("")}>{t("all")}</button>
+                {cats.map((c) => <button key={c.k} className={"chip" + (activeCat === c.k ? " on" : "")} onClick={() => setCat(c.k)}>{c.label}</button>)}
+              </div>
+            )}
             {listErr && <div className="err">{listErr}</div>}
             {!list && !listErr && <div className="skel" style={{ height: 92, borderRadius: 18 }} />}
             {list && list.length === 0 && !listErr && <div className="note">{t("no_restaurants")}</div>}
-            {(list || []).map((r) => (
+            {shown.map((r) => (
               <article key={r.id} className="item" style={{ cursor: "pointer" }} onClick={() => (location.href = "/" + r.slug)}>
                 <div className="body">
                   <h3>{r.name}</h3>
