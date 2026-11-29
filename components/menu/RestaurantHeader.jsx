@@ -44,7 +44,7 @@ export default function RestaurantHeader({ r, zones0, t, lang }) {
         </div>
         <div className="rh-meta">
           <div className="rh-by"><span aria-hidden="true">🛵</span><b>{t("delivery_by")}</b></div>
-          {hasTime ? <div className="rh-time"><span aria-hidden="true">⏱</span><b>{dMin === dMax ? dMin : dMin + "-" + dMax} {t("mins")}</b></div> : null}
+          {hasTime ? <div className="rh-time"><span aria-hidden="true">⏱</span><b><span className="num-ltr">{dMin === dMax ? dMin : dMin + "-" + dMax}</span> {t("mins")}</b></div> : null}
           <div className="rh-fee">{zones0.length ? <>{t("fee_from")} <b>{money(Math.min(...zones0.map((z) => Number(z.delivery_fee))), t)}</b></> : <b>{t("pickup_only")}</b>}</div>
         </div>
       </div>

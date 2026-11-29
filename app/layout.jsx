@@ -1,8 +1,9 @@
 import "./globals.css";
-import { Cairo, Inter } from "next/font/google";
+import { Cairo, Rubik } from "next/font/google";
 
 const cairo = Cairo({ subsets: ["arabic", "latin"], weight: ["400", "600", "700", "800"], display: "swap", variable: "--font-cairo" });
-const inter = Inter({ subsets: ["latin"], weight: ["400", "600", "700", "800"], display: "swap", variable: "--font-inter" });
+// display face for restaurant names: Rubik carries both Arabic and Latin, so mixed names stay even
+const rubik = Rubik({ subsets: ["arabic", "latin"], weight: ["600", "700"], display: "swap", variable: "--font-display" });
 import { LangProvider } from "../lib/i18n";
 import ActiveOrders from "../components/ActiveOrders";
 
@@ -17,7 +18,7 @@ export const viewport = { width: "device-width", initialScale: 1, themeColor: "#
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ar" dir="rtl" className={`${cairo.variable} ${inter.variable}`}>
+    <html lang="ar" dir="rtl" className={`${cairo.variable} ${rubik.variable}`}>
       <body><LangProvider><ActiveOrders />{children}</LangProvider></body>
     </html>
   );

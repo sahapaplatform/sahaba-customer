@@ -3,9 +3,10 @@ import Link from "next/link";
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
 
-// One restaurant row in the home list (RTL): a rounded square cover tile on the right with the
-// logo as a small white box on its top corner, and the details stacked beside it, aligned to
-// the right edge: name (+ badge), one meta line (time • fee • cuisine), then branch/area.
+// One restaurant row in the home list (RTL): a rounded square cover tile on the right with the logo
+// as a small white box on its top corner, the badge in its own slot between the tile and the text,
+// and the details stacked beside it, aligned to the right edge: the name in the display font (two
+// lines max, never cut mid-word), one meta line (time • fee • cuisine), then branch/area.
 // Only fields that exist in the data are shown.
 function badgeOf(r, t, lang) {
   const customText = (lang === "ar" ? (r.badge_text_ar || r.badge_text_en) : (r.badge_text_en || r.badge_text_ar)) || "";
@@ -23,20 +24,23 @@ function badgeOf(r, t, lang) {
 
 export default function RestaurantCard({ r, t, lang }) {
   const badge = badgeOf(r, t, lang || "ar");
-  const cuisines = String(r.cuisine || "").split(/[,،]/).map((x) => x.trim()).filter(Boolean);
+  const cuisines = String(r.cuisine || "").split(/[,،٫;؛]/).map((x) => x.trim()).filter(Boolean);
   const kind = cuisines.length ? cuisines.join("، ") : (r.store_type || "");
   const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
   const hasTime = r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;
+  const range = hasTime ? (dMin === dMax ? String(dMin) : dMin + "-" + dMax) : "";
   const fee = r.delivery_fee != null ? money(r.delivery_fee, t)
     : r.delivery_fee_from != null ? `${t("delivery_from")} ${money(r.delivery_fee_from, t)}` : "";
   const place = [r.area_name || r.district_name, r.governorate_name].filter(Boolean).join(" · ");
+  // a name like "مشاوي&SheepBurger" has no space at the script boundary: add zero-width break
+  // points there (after the separator, and between scripts) so a long mixed name wraps cleanly
+  // between the Arabic and the Latin part instead of being cut mid-word
+  const displayName = String(r.name || "")
+    .replace(/([\u0600-\u06FF])([A-Za-z0-9])/g, "$1\u200B$2")
+    .replace(/([A-Za-z0-9])([\u0600-\u06FF])/g, "$1\u200B$2")
+    .replace(/([&\-_/·])(?=[A-Za-z0-9\u0600-\u06FF])/g, "$1\u200B");
   const cover = r.cover_url || null;
   const open = !!r.is_open_for_orders;
-  const meta = [
-    hasTime ? <span key="t">{dMin === dMax ? dMin : dMin + "-" + dMax} {t("mins")}</span> : null,
-    fee ? <span key="f">{fee}</span> : null,
-    kind ? <span key="k">{kind}</span> : null,
-  ].filter(Boolean);
   return (
     <Link href={"/" + r.slug} prefetch className={"rc" + (open ? "" : " rc-off")}>
       <div className="rc-tile">
@@ -45,11 +49,17 @@ export default function RestaurantCard({ r, t, lang }) {
         <div className="rc-logo">{r.logo_url ? <img src={img(r.logo_url, 128)} alt="" loading="lazy" /> : <span>{r.name.slice(0, 1)}</span>}</div>
       </div>
       <div className="rc-info">
-        <h3 className="rc-name">
-          <span className="rc-nm">{r.name}</span>
+        <div className="rc-titlerow">
           {badge ? <span className="rc-badge" style={badge.style}>{badge.text}</span> : null}
-        </h3>
-        {meta.length ? <div className="rc-row">{meta.map((d, i) => <span className="rc-it" key={i}>{i > 0 ? <i className="rc-dot" /> : null}{d}</span>)}</div> : null}
+          <h3 className="rc-name"><span className="rc-nm">{displayName}</span></h3>
+        </div>
+        {(hasTime || fee) ? (
+          <div className="rc-row rc-meta">
+            {hasTime ? <span className="rc-it"><span className="num-ltr">{range}</span> {t("mins")}</span> : null}
+            {fee ? <span className="rc-it">{fee}</span> : null}
+          </div>
+        ) : null}
+        {kind ? <div className="rc-row rc-kind"><span className="rc-it">{kind}</span></div> : null}
         {(r.branch_name || place) ? (
           <div className="rc-row rc-sub">
             {r.branch_name ? <span className="rc-branch">{r.branch_name}</span> : null}
