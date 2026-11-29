@@ -34,7 +34,7 @@ export default function RestaurantCard({ r, t, lang }) {
   const hasTime = r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;
   const range = hasTime ? (dMin === dMax ? String(dMin) : dMin + "-" + dMax) : "";
   const fee = r.delivery_fee != null ? money(r.delivery_fee, t)
-    : r.delivery_fee_from != null ? `${t("delivery_from")} ${money(r.delivery_fee_from, t)}` : "";
+    : r.delivery_fee_from != null ? money(r.delivery_fee_from, t) : "";
   const place = [r.area_name || r.district_name, r.governorate_name].filter(Boolean).join(" · ");
   const parts = nameParts(r.name);
   const cover = r.cover_url || null;
@@ -53,8 +53,8 @@ export default function RestaurantCard({ r, t, lang }) {
         </div>
         {(hasTime || fee) ? (
           <div className="rc-row rc-meta">
-            {hasTime ? <span className="rc-it"><span className="num-ltr">{range}</span> {t("mins")}</span> : null}
-            {fee ? <span className="rc-it">{fee}</span> : null}
+            {fee ? <span className="rc-it" title={t("delivery_from")}><svg className="rc-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5l3-6h5l2 6M8.5 10.5l-1-2.5H5M13.5 10.5l1.5-4h2.5"/></svg>{fee}</span> : null}
+            {hasTime ? <span className="rc-it" title={t("delivery_time")}><svg className="rc-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span className="num-ltr">{range}</span></span> : null}
           </div>
         ) : null}
         {kind ? <div className="rc-row rc-kind"><span className="rc-it">{kind}</span></div> : null}
