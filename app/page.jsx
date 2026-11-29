@@ -53,6 +53,22 @@ export default function Home() {
       .catch((e) => setErr(t(e.code) !== e.code ? t(e.code) : t("err")));
   }, []);
 
+  // governorates / districts / areas are edited in the admin too: re-read them when the tab comes back
+  useEffect(() => {
+    const wake = () => {
+      if (document.hidden || !locs) return;
+      getLocations().then((r) => { if (r && r.governorates) setLocs(r.governorates); }).catch(() => {});
+    };
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("focus", wake);
+    window.addEventListener("pageshow", wake);
+    return () => {
+      document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("focus", wake);
+      window.removeEventListener("pageshow", wake);
+    };
+  }, [locs]);
+
   const govObj = useMemo(() => (locs || []).find((g) => String(g.id) === String(gov)), [locs, gov]);
   const distObj = useMemo(() => (govObj && govObj.districts ? govObj.districts : []).find((d) => String(d.id) === String(dist)), [govObj, dist]);
   const areas = (distObj && distObj.areas) || [];
@@ -60,6 +76,8 @@ export default function Home() {
   const place = [govObj && govObj.name_ar, distObj && distObj.name_ar, areaObj && areaObj.name_ar].filter(Boolean).join(" · ");
 
   // The governorate alone is enough: district and area only narrow the same list.
+  // The list is live: an admin edit (new store, new logo, open/closed) shows when the tab comes back
+  // into view and within a few seconds while the page is on screen.
   useEffect(() => {
     if (!gov) { setList(null); setListErr(""); return; }
     let live = true;
@@ -67,13 +85,28 @@ export default function Home() {
     const q = { governorate_id: gov };
     if (dist) q.district_id = dist;
     if (area) q.area_id = area;
-    const hit = peek(restKey(q));
+    const hit = peek(restKey(q), 5000);
     setList(hit ? hit.restaurants || [] : null);
-    getRestaurants(q)
-      .then((r) => { if (live) setList(r.restaurants || []); })
-      .catch((e) => { if (live) { setList([]); setListErr(t(e.code) !== e.code ? t(e.code) : t("err")); } });
+    const load = () => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      getRestaurants(q)
+        .then((r) => { if (live) { setList(r.restaurants || []); setListErr(""); } })
+        .catch((e) => { if (live) { setList((l) => l || []); setListErr(t(e.code) !== e.code ? t(e.code) : t("err")); } });
+    };
+    load();
     try { store.set("menue:place", JSON.stringify({ gov, dist, area })); } catch {}
-    return () => { live = false; };
+    const iv = setInterval(load, 10000);
+    const wake = () => { if (!document.hidden) load(); };
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("focus", wake);
+    window.addEventListener("pageshow", wake);
+    return () => {
+      live = false;
+      clearInterval(iv);
+      document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("focus", wake);
+      window.removeEventListener("pageshow", wake);
+    };
   }, [gov, dist, area]);
 
   const restored = useRef(false);

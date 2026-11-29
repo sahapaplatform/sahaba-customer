@@ -26,10 +26,34 @@ export default function Page() {
   const [active, setActive] = useState("");
   const secs = useRef({});
 
+  // The menu is live: the admin can change a price, an item or the opening state at any moment, so it is
+  // re-read when the page opens, the instant the tab comes back into view, and every few seconds on screen.
   useEffect(() => {
-    const hit = peek("menu:" + slug);
-    if (hit) setMenu(hit);
-    getMenu(slug).then(setMenu).catch((e) => setError(e.status === 404 ? t("notfound") : t(e.code) !== e.code ? t(e.code) : t("err")));
+    let alive = true;
+    let shown = false;
+    const hit = peek("menu:" + slug, 5000);
+    if (hit) { shown = true; setMenu(hit); }
+    const load = () => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      getMenu(slug)
+        .then((v) => { if (alive) { shown = true; setMenu(v); setError(""); } })
+        .catch((e) => { if (alive && !shown) setError(e.status === 404 ? t("notfound") : t(e.code) !== e.code ? t(e.code) : t("err")); });
+    };
+    load();
+    const iv = setInterval(load, 8000);
+    const wake = () => { if (!document.hidden) load(); };
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("focus", wake);
+    window.addEventListener("pageshow", wake);
+    return () => {
+      alive = false;
+      clearInterval(iv);
+      document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("focus", wake);
+      window.removeEventListener("pageshow", wake);
+    };
+  }, [slug]);
+  useEffect(() => {
     try {
       const raw = JSON.parse(store.get("menue:cart:" + slug, "[]"));
       // only keep well-formed lines so a corrupt saved cart can never crash the page
