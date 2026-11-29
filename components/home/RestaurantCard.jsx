@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
+import { nameParts } from "../../lib/nameparts";
 
 // One restaurant row in the home list (RTL): a rounded square cover tile on the right with the logo
 // as a small white box on its top corner, the badge in its own slot between the tile and the text,
@@ -32,13 +33,7 @@ export default function RestaurantCard({ r, t, lang }) {
   const fee = r.delivery_fee != null ? money(r.delivery_fee, t)
     : r.delivery_fee_from != null ? `${t("delivery_from")} ${money(r.delivery_fee_from, t)}` : "";
   const place = [r.area_name || r.district_name, r.governorate_name].filter(Boolean).join(" · ");
-  // a name like "مشاوي&SheepBurger" has no space at the script boundary: add zero-width break
-  // points there (after the separator, and between scripts) so a long mixed name wraps cleanly
-  // between the Arabic and the Latin part instead of being cut mid-word
-  const displayName = String(r.name || "")
-    .replace(/([\u0600-\u06FF])([A-Za-z0-9])/g, "$1\u200B$2")
-    .replace(/([A-Za-z0-9])([\u0600-\u06FF])/g, "$1\u200B$2")
-    .replace(/([&\-_/·])(?=[A-Za-z0-9\u0600-\u06FF])/g, "$1\u200B");
+  const parts = nameParts(r.name);
   const cover = r.cover_url || null;
   const open = !!r.is_open_for_orders;
   return (
@@ -51,7 +46,7 @@ export default function RestaurantCard({ r, t, lang }) {
       <div className="rc-info">
         <div className="rc-titlerow">
           {badge ? <span className="rc-badge" style={badge.style}>{badge.text}</span> : null}
-          <h3 className="rc-name"><span className="rc-nm">{displayName}</span></h3>
+          <h3 className="rc-name"><span className="rc-nm">{parts.map((x, i) => <span key={i}>{i > 0 ? <span className="rc-amp"> &amp; </span> : null}<bdi>{x}</bdi></span>)}</span></h3>
         </div>
         {(hasTime || fee) ? (
           <div className="rc-row rc-meta">

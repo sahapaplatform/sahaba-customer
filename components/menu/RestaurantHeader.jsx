@@ -1,6 +1,7 @@
 "use client";
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
+import { nameParts } from "../../lib/nameparts";
 
 // Cover + header card of a restaurant page: name, badge, cuisines, address,
 // open pill (with optional branch), delivery-by, time and fee.
@@ -34,7 +35,7 @@ export default function RestaurantHeader({ r, zones0, t, lang }) {
             {r.branch_name ? <span className="rh-branch" title={r.branch_name}>{r.branch_name}</span> : null}
           </div>
           <div className="rh-info">
-            <h1>{r.name}{badge ? <span className="rh-new" style={badge.style}>{badge.text}</span> : null}</h1>
+            <h1 className="rh-title">{badge ? <span className="rh-new" style={badge.style}>{badge.text}</span> : null}<span className="rh-nm">{nameParts(r.name).map((x, i) => <span key={i}>{i > 0 ? " & " : null}<bdi>{x}</bdi></span>)}</span></h1>
             {cuisines.length ? <div className="rh-cuis">{cuisines.map((c) => <span key={c}>{c}</span>)}</div> : null}
             {(r.address || r.district_name || r.area_name) ? <div className="rh-addr">{[r.area_name || r.district_name, r.governorate_name, r.address].filter(Boolean).join(" · ")}</div> : null}
             <div className="rh-pills">
