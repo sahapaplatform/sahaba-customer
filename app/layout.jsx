@@ -8,6 +8,9 @@ import ActiveOrders from "./ActiveOrders";
 
 export const metadata = {
   title: "سحابة | Sahaba",
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "سحابة", statusBarStyle: "default" },
   description: "سحابة: اطلب من متاجرك: توصيل أو استلام، وادفع كاش أو بالكارت أو المحفظة.",
 };
 export const viewport = { width: "device-width", initialScale: 1, themeColor: "#FAF6F1" };
