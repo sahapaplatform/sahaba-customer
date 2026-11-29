@@ -33,6 +33,7 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 .topbar .in{max-width:720px;margin:0 auto;padding:var(--sp-3) var(--sp-4);display:flex;align-items:center;gap:var(--sp-3)}
 .brand{display:flex;align-items:center;gap:var(--sp-3);min-width:0}
 .brand .ava{width:38px;height:38px;border-radius:12px;background:var(--acc-soft);display:grid;place-items:center;font-weight:800;color:var(--acc);overflow:hidden;flex:none}
+.brand .logo{height:44px;width:auto;flex:none;display:block}
 .brand .ava img{width:100%;height:100%;object-fit:cover}
 .brand .nm{font-weight:800;font-size:var(--fs-md);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand .sub{font-size:var(--fs-xs);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
