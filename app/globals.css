@@ -407,3 +407,6 @@ a{-webkit-touch-callout:none}
 .rc{padding-inline:0;margin-inline:0}
 /* the 1px side frame would leave a hairline gap at the edge */
 @media (min-width:760px){.home{border-inline:0}}
+/* wide screens: no capped container and as many grid columns as fit, so the list is edge to edge on big monitors too */
+@media (min-width:700px){.rc-list{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}}
+@media (min-width:1100px){.home{max-width:none}}
