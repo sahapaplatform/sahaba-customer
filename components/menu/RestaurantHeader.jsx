@@ -8,11 +8,13 @@ export default function RestaurantHeader({ r, zones0, t, lang }) {
   const customText = (lang === "ar" ? (r.badge_text_ar || r.badge_text_en) : (r.badge_text_en || r.badge_text_ar)) || "";
   let badge = null;
   if (customText || r.is_new) {
-    const bg = /^#[0-9a-fA-F]{6}$/.test(r.badge_color || "") ? r.badge_color : null;
+    // badge_color is #RRGGBB or #RRGGBBAA (AA = opacity set in the admin)
+    const bg = /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(r.badge_color || "") ? r.badge_color : null;
     let style;
     if (bg) {
       const [R, G, B] = [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16));
-      style = { background: bg, color: (R * 299 + G * 587 + B * 114) / 1000 > 160 ? "#222" : "#fff" };
+      const a = bg.length === 9 ? parseInt(bg.slice(7, 9), 16) / 255 : 1;
+      style = { background: `rgba(${R},${G},${B},${a.toFixed(3)})`, color: (R * 299 + G * 587 + B * 114) / 1000 > 160 ? "#222" : "#fff" };
     }
     badge = { text: customText || t("new_badge"), style };
   }
@@ -24,14 +26,16 @@ export default function RestaurantHeader({ r, zones0, t, lang }) {
       <div className="rh-cover">{(r.cover_url || r.logo_url) ? <img src={img(r.cover_url || r.logo_url, 900)} alt="" /> : null}</div>
       <div className="rh-card">
         <div className="rh-top">
-          <div className="rh-logo">{r.logo_url ? <img src={img(r.logo_url, 300)} alt="" /> : <span>{r.name.slice(0, 1)}</span>}</div>
+          <div className="rh-logobox">
+            <div className="rh-logo">{r.logo_url ? <img src={img(r.logo_url, 300)} alt="" /> : <span>{r.name.slice(0, 1)}</span>}</div>
+            {r.branch_name ? <span className="rh-branch">{r.branch_name}</span> : null}
+          </div>
           <div className="rh-info">
             <h1>{r.name}{badge ? <span className="rh-new" style={badge.style}>{badge.text}</span> : null}</h1>
             {cuisines.length ? <div className="rh-cuis">{cuisines.map((c) => <span key={c}>{c}</span>)}</div> : null}
             {(r.address || r.district_name || r.area_name) ? <div className="rh-addr">{[r.area_name || r.district_name, r.governorate_name, r.address].filter(Boolean).join(" · ")}</div> : null}
             <div className="rh-pills">
               <span className={"rh-badge " + (r.is_open_for_orders ? "ok" : "bad")}><i />{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
-              {r.branch_name ? <span className="rh-badge rh-branch">{r.branch_name}</span> : null}
             </div>
           </div>
         </div>
