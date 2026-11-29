@@ -105,7 +105,10 @@ export default function Page() {
               <h1>{r.name}{badge ? <span className="rh-new" style={badge.style}>{badge.text}</span> : null}</h1>
               {cuisines.length ? <div className="rh-cuis">{cuisines.map((c) => <span key={c}>{c}</span>)}</div> : null}
               {(r.address || r.district_name || r.area_name) ? <div className="rh-addr">{[r.area_name || r.district_name, r.governorate_name, r.address].filter(Boolean).join(" · ")}</div> : null}
-              <span className={"rh-badge " + (r.is_open_for_orders ? "ok" : "bad")}><i />{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
+              <div className="rh-pills">
+                <span className={"rh-badge " + (r.is_open_for_orders ? "ok" : "bad")}><i />{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
+                {r.branch_name ? <span className="rh-badge rh-branch">{r.branch_name}</span> : null}
+              </div>
             </div>
           </div>
           <div className="rh-meta">

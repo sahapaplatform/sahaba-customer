@@ -276,3 +276,7 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 .item .kind{font-size:var(--fs-xs);font-weight:700;color:var(--acc)}
 .grid2 .input{min-width:0}
 @media(max-width:380px){.picker-row{grid-template-columns:1fr}}
+
+.rh-pills{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center}
+.rh-pills .rh-badge{margin-top:var(--sp-2)}
+.rh-branch{color:var(--ink)}
