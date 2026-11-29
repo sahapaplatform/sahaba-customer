@@ -4,11 +4,11 @@ import { useLang } from "../lib/i18n";
 import { useRouter } from "next/navigation";
 import { getLocations, getRestaurants, peek, restKey, store } from "../lib/api";
 import PlacePicker from "../components/home/PlacePicker";
+import { catKey, splitCats } from "../lib/cats";
 import RestaurantCard from "../components/home/RestaurantCard";
 
 // categories come from the restaurants themselves: only ones that exist, spelling merged
-const catKey = (x) => x.normalize("NFKC").replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/\s+/g, " ").trim().toLowerCase();
-const catsOf = (r) => { const seen = new Set(); const out = []; String(r.cuisine || "").split(/[,،;؛]/).map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean).forEach((x) => { const k = catKey(x); if (!seen.has(k)) { seen.add(k); out.push({ k, label: x }); } }); return out; };
+const catsOf = (r) => { const seen = new Set(); const out = []; splitCats(r.cuisine).forEach((x) => { const k = catKey(x); if (!seen.has(k)) { seen.add(k); out.push({ k, label: x }); } }); return out; };
 // store types (restaurants, cafes, supermarkets...) are typed in the admin: only types that exist show up
 const typeOf = (r) => { const l = String(r.store_type || "").replace(/\s+/g, " ").trim(); return l ? { k: catKey(l), label: l } : null; };
 

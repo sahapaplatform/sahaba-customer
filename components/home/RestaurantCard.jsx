@@ -3,6 +3,7 @@ import Link from "next/link";
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import { nameParts } from "../../lib/nameparts";
+import { splitCats } from "../../lib/cats";
 
 // One restaurant row in the home list (RTL): a rounded square cover tile on the right with the logo
 // as a small white box on its top corner, the badge in its own slot between the tile and the text,
@@ -25,7 +26,7 @@ function badgeOf(r, t, lang) {
 
 export default function RestaurantCard({ r, t, lang }) {
   const badge = badgeOf(r, t, lang || "ar");
-  const cuisines = String(r.cuisine || "").split(/[,،٫;؛]/).map((x) => x.trim()).filter(Boolean);
+  const cuisines = splitCats(r.cuisine);
   const kind = cuisines.length ? cuisines.join("، ") : (r.store_type || "");
   const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
   const hasTime = r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;

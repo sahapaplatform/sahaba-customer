@@ -2,6 +2,7 @@
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import { nameParts } from "../../lib/nameparts";
+import { splitCats } from "../../lib/cats";
 
 // Cover + header card of a restaurant page: name, badge, cuisines, address,
 // open pill (with optional branch), delivery-by, time and fee.
@@ -22,7 +23,7 @@ export default function RestaurantHeader({ r, zones0, t, lang }) {
     }
     badge = { text: customText || t("new_badge"), style };
   }
-  const cuisines = String(r.cuisine || "").split(/[,،]/).map((x) => x.trim()).filter(Boolean);
+  const cuisines = splitCats(r.cuisine);
   const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
   const hasTime = r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;
   return (
