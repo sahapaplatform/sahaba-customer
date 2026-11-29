@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { getMenu, peek, store } from "../../lib/api";
 import { useLang, money } from "../../lib/i18n";
+import { discHighlight } from "../../lib/price";
 import RestaurantHeader from "../../components/menu/RestaurantHeader";
 import CategoryNav from "../../components/menu/CategoryNav";
 import MenuItemCard from "../../components/menu/MenuItemCard";
@@ -63,6 +64,14 @@ export default function Page() {
     } catch {}
   }, [slug]);
   useEffect(() => { store.set("menue:cart:" + slug, JSON.stringify(cart)); }, [cart, slug]);
+
+  // the new-price highlight follows the discount badge color (background only, numbers stay as they are)
+  const hl = discHighlight(menu && menu.restaurant && menu.restaurant.discount);
+  useEffect(() => {
+    const el = document.documentElement;
+    if (hl) el.style.setProperty("--disc-hl", hl); else el.style.removeProperty("--disc-hl");
+    return () => el.style.removeProperty("--disc-hl");
+  }, [hl]);
 
   // keep the cart estimate in step with the live menu (a discount added or removed changes the unit price)
   useEffect(() => {
