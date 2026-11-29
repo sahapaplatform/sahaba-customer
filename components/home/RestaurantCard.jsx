@@ -1,4 +1,5 @@
 "use client";
+import { discStyle } from "../../lib/price";
 import Link from "next/link";
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
@@ -57,7 +58,7 @@ export default function RestaurantCard({ r, t, lang }) {
           </div>
         ) : null}
         {kind ? <div className="rc-row rc-kind"><span className="rc-it">{kind}</span></div> : null}
-        {disc ? <div className="rc-disc"><span>{disc}</span></div> : null}
+        {disc ? <div className="rc-disc"><span style={discStyle(r.discount)}>{disc}</span></div> : null}
         {(r.branch_name || place) ? (
           <div className="rc-row rc-sub">
             {r.branch_name ? <span className="rc-branch">{r.branch_name}</span> : null}

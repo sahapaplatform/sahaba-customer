@@ -1,4 +1,5 @@
 "use client";
+import { discStyle } from "../../lib/price";
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import { nameParts } from "../../lib/nameparts";
@@ -41,7 +42,7 @@ export default function RestaurantHeader({ r, zones0, t, lang }) {
             {(r.address || r.district_name || r.area_name) ? <div className="rh-addr">{[r.area_name || r.district_name, r.governorate_name, r.address].filter(Boolean).join(" · ")}</div> : null}
             <div className="rh-pills">
               <span className={"rh-badge " + (r.is_open_for_orders ? "ok" : "bad")}><i />{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
-              {r.discount ? <span className="rh-disc">{(lang === "en" ? r.discount.text_en : r.discount.text_ar) || r.discount.text_ar}</span> : null}
+              {r.discount ? <span className="rh-disc" style={discStyle(r.discount)}>{(lang === "en" ? r.discount.text_en : r.discount.text_ar) || r.discount.text_ar}</span> : null}
             </div>
           </div>
         </div>
