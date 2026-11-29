@@ -10,7 +10,7 @@
 html,body{padding:0;margin:0}
 body{
   background:var(--bg); color:var(--ink); line-height:1.55;
-  font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  font-family:var(--font-cairo),"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
   font-size:var(--fs-base);
 }
 img{max-width:100%}
@@ -370,3 +370,8 @@ a{-webkit-touch-callout:none}
 .rc-disc span{padding:0 9px;height:21px;line-height:21px;font-size:12.5px;border-radius:8px}
 .rc-sub{font-size:13px;min-height:21px}
 .rc-branch{height:21px;line-height:21px;padding:0 9px;font-size:13.5px;border-radius:9px}
+
+/* cuisine + place lines: the real Cairo font (it was never applied to body before, so the phone used a system font
+   that has no heavy weight), weight 900, darker ink, plus a hairline stroke so they stay bold on any device */
+.rc-kind,.rc-place{font-family:var(--font-cairo),"Cairo",system-ui,sans-serif;font-weight:900;color:#2B302D;-webkit-text-stroke:.45px currentColor;paint-order:stroke fill}
+.rc-ic{color:#2B302D}

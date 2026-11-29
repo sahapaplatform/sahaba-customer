@@ -1,7 +1,7 @@
 import "./globals.css";
 import { Cairo, Rubik } from "next/font/google";
 
-const cairo = Cairo({ subsets: ["arabic", "latin"], weight: ["400", "600", "700", "800"], display: "swap", variable: "--font-cairo" });
+const cairo = Cairo({ subsets: ["arabic", "latin"], weight: ["400", "600", "700", "800", "900"], display: "swap", variable: "--font-cairo" });
 // display face for restaurant names: Rubik carries both Arabic and Latin, so mixed names stay even
 const rubik = Rubik({ subsets: ["arabic", "latin"], weight: ["600", "700"], display: "swap", variable: "--font-display" });
 import { LangProvider } from "../lib/i18n";
