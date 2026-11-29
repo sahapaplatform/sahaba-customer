@@ -88,7 +88,7 @@ export default function Page() {
           <h1>{r.name}</h1>
           <div className="tags">
             <span className={"tag " + (r.is_open_for_orders ? "ok" : "bad")}>{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
-            {r.address ? <span className="tag">📍 {r.address}</span> : null}
+            {(r.address || r.district_name || r.area_name) ? <span className="tag">📍 {[r.area_name || r.district_name, r.governorate_name, r.address].filter(Boolean).join(" · ")}</span> : null}
           </div>
         </div>
       </section>
@@ -454,7 +454,7 @@ function Checkout({ slug, menu, cart, subtotal, onClose, t, lang }) {
                 <label>{t("zone")}</label>
                 <select className="input" value={zone} onChange={(e) => setZone(e.target.value)}>
                   <option value="">{t("choose_zone")}</option>
-                  {zones.map((x) => <option key={x.id} value={x.id}>{x.zone_name} · {money(x.delivery_fee, t)}</option>)}
+                  {zones.map((x) => <option key={x.id} value={x.id}>{[x.district_name, x.zone_name].filter(Boolean).join(" · ")} · {money(x.delivery_fee, t)}</option>)}
                 </select>
               </div>
               <div className="field"><label>{t("address")}</label><input className="input" value={f.delivery_address} onChange={set("delivery_address")} placeholder={t("address_ph")} /></div>

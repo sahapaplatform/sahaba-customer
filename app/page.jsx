@@ -1,28 +1,127 @@
 "use client";
-import { useEffect, useState } from "react";
-import { useLang } from "../lib/i18n";
+import { useEffect, useMemo, useState } from "react";
+import { useLang, money } from "../lib/i18n";
+import { getLocations, getRestaurants, img, store } from "../lib/api";
 
 export default function Home() {
   const { t, toggle } = useLang();
+  const [locs, setLocs] = useState(null);
+  const [err, setErr] = useState("");
+  const [gov, setGov] = useState("");
+  const [dist, setDist] = useState("");
+  const [area, setArea] = useState("");
+  const [list, setList] = useState(null);
+  const [listErr, setListErr] = useState("");
   const [s, setS] = useState("");
-  useEffect(() => { const d = process.env.NEXT_PUBLIC_DEFAULT_SLUG; if (d) location.replace("/" + d); }, []);
+  const [showCode, setShowCode] = useState(false);
+
+  // come back to the same place next time
+  useEffect(() => {
+    let saved = null;
+    try { saved = JSON.parse(store.get("menue:place", "null")); } catch {}
+    getLocations()
+      .then((r) => {
+        setLocs(r.governorates || []);
+        if (saved && (r.governorates || []).some((g) => String(g.id) === String(saved.gov))) {
+          setGov(String(saved.gov)); setDist(saved.dist || ""); setArea(saved.area || "");
+        }
+      })
+      .catch((e) => setErr(t(e.code) !== e.code ? t(e.code) : t("err")));
+  }, []);
+
+  const govObj = useMemo(() => (locs || []).find((g) => String(g.id) === String(gov)), [locs, gov]);
+  const distObj = useMemo(() => (govObj && govObj.districts ? govObj.districts : []).find((d) => d.id === dist), [govObj, dist]);
+  const areas = (distObj && distObj.areas) || [];
+
+  useEffect(() => {
+    if (!area) { setList(null); return; }
+    let live = true;
+    setListErr("");
+    setList(null);
+    getRestaurants({ area_id: area })
+      .then((r) => { if (live) setList(r.restaurants || []); })
+      .catch((e) => { if (live) { setList([]); setListErr(t(e.code) !== e.code ? t(e.code) : t("err")); } });
+    try { store.set("menue:place", JSON.stringify({ gov, dist, area })); } catch {}
+    return () => { live = false; };
+  }, [area]);
+
   return (
     <main className="app" style={{ paddingBottom: 24 }}>
       <div className="topbar"><div className="in">
-        <div className="brand"><div className="ava">M</div><div><div className="nm">Menue</div><div className="sub">منيو مطعمك أونلاين</div></div></div>
+        <div className="brand"><div className="ava">M</div><div><div className="nm">Menue</div><div className="sub">{t("home_sub")}</div></div></div>
         <div style={{ flex: 1 }} />
         <button className="iconbtn" onClick={toggle}>{t("lang")}</button>
       </div></div>
-      <div className="pad" style={{ paddingTop: 40 }}>
-        <div style={{ fontSize: 44 }}>🍽️</div>
-        <h1 style={{ fontSize: 28, marginTop: 10 }}>{t("home_title")}</h1>
-        <p className="mute" style={{ marginTop: 8, fontSize: 15 }}>{t("home_sub")}</p>
-        <div className="field" style={{ marginTop: 24 }}>
-          <label>{t("open_orders")}</label>
-          <div className="row">
-            <input className="input" value={s} onChange={(e) => setS(e.target.value)} dir="ltr" placeholder="demo" onKeyDown={(e) => e.key === "Enter" && s.trim() && (location.href = "/" + s.trim())} />
-            <button className="btn sm dark" onClick={() => s.trim() && (location.href = "/" + s.trim())}>{t("go")}</button>
+
+      <div className="pad" style={{ paddingTop: 18 }}>
+        <h1 style={{ fontSize: 24 }}>{t("home_title")}</h1>
+        <p className="mute" style={{ marginTop: 6, fontSize: 14 }}>{t("area_hint")}</p>
+
+        <div className="card" style={{ marginTop: 14, padding: 14 }}>
+          <div className="field" style={{ marginTop: 0 }}>
+            <label>{t("governorate")}</label>
+            <select className="input" value={gov} onChange={(e) => { setGov(e.target.value); setDist(""); setArea(""); }}>
+              <option value="">{t("pick_gov")}</option>
+              {(locs || []).map((g) => <option key={g.id} value={g.id}>{g.name_ar}</option>)}
+            </select>
           </div>
+          {govObj && (
+            <div className="field">
+              <label>{t("district")}</label>
+              <select className="input" value={dist} onChange={(e) => { setDist(e.target.value); setArea(""); }}>
+                <option value="">{t("pick_district")}</option>
+                {(govObj.districts || []).map((d) => <option key={d.id} value={d.id}>{d.name_ar}</option>)}
+              </select>
+            </div>
+          )}
+          {distObj && (
+            <div className="field" style={{ marginBottom: 0 }}>
+              <label>{t("area")}</label>
+              <select className="input" value={area} onChange={(e) => setArea(e.target.value)}>
+                <option value="">{t("pick_area")}</option>
+                {areas.map((a) => <option key={a.id} value={a.id}>{a.name_ar}</option>)}
+              </select>
+            </div>
+          )}
+        </div>
+
+        {err && <div className="err" style={{ marginTop: 12 }}>{err}</div>}
+
+        {area && (
+          <section className="section" style={{ paddingTop: 18 }}>
+            <div className="sec-head"><h2>{t("nearby")}</h2><span className="cnt">{list ? list.length : ""}</span></div>
+            {listErr && <div className="err">{listErr}</div>}
+            {!list && !listErr && <div className="skel" style={{ height: 92, borderRadius: 18 }} />}
+            {list && list.length === 0 && !listErr && <div className="note">{t("no_restaurants")}</div>}
+            {(list || []).map((r) => (
+              <article key={r.id} className="item" style={{ cursor: "pointer" }} onClick={() => (location.href = "/" + r.slug)}>
+                <div className="body">
+                  <h3>{r.name}</h3>
+                  <div className="desc">{[r.district_name, r.area_name, r.address].filter(Boolean).join(" · ")}</div>
+                  <div className="between" style={{ marginTop: 6 }}>
+                    <div className="price">{t("delivery")} {money(r.delivery_fee, t)}</div>
+                    <span className={"tag " + (r.is_open_for_orders ? "ok" : "bad")}>{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
+                  </div>
+                </div>
+                {r.logo_url ? <img className="thumb" src={img(r.logo_url, 300)} alt="" loading="lazy" />
+                  : <div className="thumb ph">🍽️</div>}
+              </article>
+            ))}
+          </section>
+        )}
+
+        <div style={{ marginTop: 22 }}>
+          {!showCode ? (
+            <button className="btn ghost" style={{ padding: 10, fontSize: 14 }} onClick={() => setShowCode(true)}>{t("or_search")}</button>
+          ) : (
+            <div className="field" style={{ marginTop: 0 }}>
+              <label>{t("open_orders")}</label>
+              <div className="row">
+                <input className="input" value={s} onChange={(e) => setS(e.target.value)} dir="ltr" placeholder="demo" onKeyDown={(e) => e.key === "Enter" && s.trim() && (location.href = "/" + s.trim())} />
+                <button className="btn sm dark" onClick={() => s.trim() && (location.href = "/" + s.trim())}>{t("go")}</button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </main>
