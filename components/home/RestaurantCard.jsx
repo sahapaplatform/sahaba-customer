@@ -46,7 +46,7 @@ export default function RestaurantCard({ r, t, lang }) {
       <div className="rc-info">
         <div className="rc-titlerow">
           {badge ? <span className="rc-badge" style={badge.style}>{badge.text}</span> : null}
-          <h3 className="rc-name"><span className="rc-nm">{parts.map((x, i) => <span key={i}>{i > 0 ? <span className="rc-amp"> &amp; </span> : null}<bdi>{x}</bdi></span>)}</span></h3>
+          <h3 className="rc-name"><span className="rc-nm">{parts.map((x, i) => <span key={i}>{i > 0 ? <span className="rc-amp"> &amp;&nbsp;</span> : null}<bdi>{x}</bdi></span>)}</span></h3>
         </div>
         {(hasTime || fee) ? (
           <div className="rc-row rc-meta">
