@@ -73,7 +73,7 @@ export default function Home() {
   return (
     <main className="app" style={{ paddingBottom: "var(--sp-5)" }}>
       <div className="topbar"><div className="in">
-        <div className="brand"><div className="ava">M</div><div><div className="nm">Menue</div><div className="sub">{t("home_sub")}</div></div></div>
+        <div className="brand"><div className="ava">{t("brand_letter")}</div><div><div className="nm">{t("brand")}</div><div className="sub">{t("home_sub")}</div></div></div>
         <div style={{ flex: 1 }} />
         <button className="iconbtn" onClick={toggle}>{t("lang")}</button>
       </div></div>

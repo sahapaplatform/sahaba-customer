@@ -7,8 +7,8 @@ import { LangProvider } from "../lib/i18n";
 import ActiveOrders from "./ActiveOrders";
 
 export const metadata = {
-  title: "Menue — منيو مطعمك أونلاين",
-  description: "اطلب من منيو مطعمك: توصيل أو استلام، وادفع كاش أو بالكارت أو المحفظة.",
+  title: "سحابة | Sahaba",
+  description: "سحابة: اطلب من متاجرك: توصيل أو استلام، وادفع كاش أو بالكارت أو المحفظة.",
 };
 export const viewport = { width: "device-width", initialScale: 1, themeColor: "#FAF6F1" };
 

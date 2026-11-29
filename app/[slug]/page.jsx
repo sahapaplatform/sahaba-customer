@@ -52,7 +52,7 @@ export default function Page() {
   const setQty = (key, d) => setCart((c) => c.flatMap((x) => (x.key === key ? (x.qty + d > 0 ? [{ ...x, qty: x.qty + d }] : []) : [x])));
 
   if (error) return (
-    <main className="app"><div className="topbar"><div className="in"><div className="brand"><div className="ava">M</div><div className="nm">Menue</div></div><div style={{ flex: 1 }} /><button className="iconbtn" onClick={toggle}>{t("lang")}</button></div></div>
+    <main className="app"><div className="topbar"><div className="in"><div className="brand"><div className="ava">{t("brand_letter")}</div><div className="nm">{t("brand")}</div></div><div style={{ flex: 1 }} /><button className="iconbtn" onClick={toggle}>{t("lang")}</button></div></div>
       <div className="pad" style={{ paddingTop: "var(--sp-6)" }}><div className="err">{error}</div><a className="btn ghost" style={{ marginTop: "var(--sp-3)" }} href="/">{t("back")}</a></div></main>
   );
   if (!menu) return (

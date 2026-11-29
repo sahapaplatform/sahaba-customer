@@ -75,7 +75,7 @@ function View() {
   return (
     <main className="app">
       <div className="topbar"><div className="in">
-        <div className="brand"><div className="ava">M</div><div><div className="nm">{t("order_no")} #{o.order_number}</div><div className="sub">{t("live")} · {t("updated")} {at}</div></div></div>
+        <div className="brand"><div className="ava">{t("brand_letter")}</div><div><div className="nm">{t("order_no")} #{o.order_number}</div><div className="sub">{t("live")} · {t("updated")} {at}</div></div></div>
         <div style={{ flex: 1 }} />
         <button className="iconbtn" onClick={toggle}>{t("lang")}</button>
       </div></div>
