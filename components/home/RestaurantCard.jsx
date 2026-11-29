@@ -21,7 +21,7 @@ function badgeOf(r, t, lang) {
   return { text: customText || t("new_badge"), style };
 }
 
-export default function RestaurantCard({ r, t, lang }) {
+export default function RestaurantCard({ r, t, lang, view = "row" }) {
   const badge = badgeOf(r, t, lang || "ar");
   const cuisines = String(r.cuisine || "").split(/[,،]/).map((x) => x.trim()).filter(Boolean);
   const kind = cuisines.length ? cuisines.join("، ") : (r.store_type || "");
@@ -37,6 +37,35 @@ export default function RestaurantCard({ r, t, lang }) {
     fee ? <span key="f">{fee}</span> : null,
     kind ? <span key="k">{kind}</span> : null,
   ].filter(Boolean);
+  if (view === "cover") {
+    const details = [
+      kind ? <span key="k">{kind}</span> : null,
+      hasTime ? <span key="t">{dMin === dMax ? dMin : dMin + "-" + dMax} {t("mins")}</span> : null,
+      fee ? <span key="f">{fee}</span> : null,
+    ].filter(Boolean);
+    return (
+      <Link href={"/" + r.slug} prefetch className={"rcv" + (open ? "" : " rcv-off")}>
+        <div className="rcv-cover">
+          {cover ? <img src={img(cover, 700)} alt="" loading="lazy" /> : <div className="rcv-ph" aria-hidden="true" />}
+          <span className={"rcv-open " + (open ? "ok" : "bad")}>{open ? t("open_now") : t("closed_now")}</span>
+          <div className="rcv-logo">{r.logo_url ? <img src={img(r.logo_url, 200)} alt="" loading="lazy" /> : <span>{r.name.slice(0, 1)}</span>}</div>
+        </div>
+        <div className="rcv-body">
+          <h3 className="rcv-name">
+            <span className="rcv-nm">{r.name}</span>
+            {badge ? <span className="rcv-badge" style={badge.style}>{badge.text}</span> : null}
+          </h3>
+          {details.length ? <div className="rcv-row">{details.map((d, i) => <span className="rcv-it" key={i}>{i > 0 ? <i className="rcv-dot" /> : null}{d}</span>)}</div> : null}
+          {(r.branch_name || place) ? (
+            <div className="rcv-row rcv-sub">
+              {r.branch_name ? <span className="rcv-branch">{r.branch_name}</span> : null}
+              {place ? <span className="rcv-place">{place}</span> : null}
+            </div>
+          ) : null}
+        </div>
+      </Link>
+    );
+  }
   return (
     <Link href={"/" + r.slug} prefetch className={"rc" + (open ? "" : " rc-off")}>
       <div className="rc-tile">
