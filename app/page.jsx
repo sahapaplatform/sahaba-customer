@@ -151,7 +151,8 @@ export default function Home() {
         {err && <div className="err" style={{ marginTop: "var(--sp-3)" }}>{err}</div>}
 
         {gov && (
-          <section className="section" style={{ paddingTop: "var(--sp-4)" }}>
+          <section className="section list-sec" style={{ paddingTop: "var(--sp-4)" }}>
+            <div className="list-head">
             <div className="sec-head"><h2>{t("nearby")}</h2><span className="cnt">{list ? shown.length : ""}</span></div>
             {place && !collapsed && <div className="mute" style={{ fontSize: "var(--fs-sm)", marginBottom: "var(--sp-2)" }}>📍 {place}</div>}
             {!area && <div className="note" style={{ marginBottom: "var(--sp-3)" }}>{t("fee_note")}</div>}
@@ -170,6 +171,7 @@ export default function Home() {
             {listErr && <div className="err">{listErr}</div>}
             {!list && !listErr && <div className="skel" style={{ height: 92, borderRadius: 18 }} />}
             {list && list.length === 0 && !listErr && <div className="note">{t("no_restaurants")}</div>}
+            </div>
             <div className="rc-list">{shown.map((r) => <RestaurantCard key={r.id} r={r} t={t} lang={lang} />)}</div>
           </section>
         )}

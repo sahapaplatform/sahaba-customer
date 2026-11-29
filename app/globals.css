@@ -391,3 +391,19 @@ a{-webkit-touch-callout:none}
 /* badge stays at the far left end of the title row (user's choice) */
 .rc-name{flex:1}
 .rc-titlerow{justify-content:normal}
+
+/* home list: the cards run edge to edge with zero side gap on every width (the rest of the page keeps its padding).
+   .list-sec cancels the .pad side padding; .list-head gives the heading/tabs/chips their 16px back. */
+.list-sec{margin-inline:calc(-1 * var(--sp-4));padding-inline:0}
+.list-head{padding-inline:var(--sp-4)}
+.rc-list{width:100%}
+.rc{padding-inline:0;margin-inline:0}
+/* --rc-outer is the radius of the tile corners that sit on the screen edge: 0 so the cover really meets the edge,
+   except for cards that do not touch the edge in the tablet/desktop grid */
+.rc{--rc-outer:0px}
+@media (min-width:700px){.rc{--rc-outer:23px}}
+@media (min-width:700px) and (max-width:1099.9px){.rc-list>.rc:nth-child(2n+1){--rc-outer:0px}}
+@media (min-width:1100px){.rc-list>.rc:nth-child(3n+1){--rc-outer:0px}}
+.rc-tile,.rc-ph,.rc-tile>img,.rc-status{border-start-start-radius:var(--rc-outer,0px);border-end-start-radius:var(--rc-outer,0px)}
+/* the 1px side frame would leave a hairline gap at the edge of the list */
+@media (min-width:760px){.app{border-inline:0}}
