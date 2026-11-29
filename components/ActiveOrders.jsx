@@ -100,7 +100,7 @@ export default function ActiveOrders() {
   return (
     <div ref={barRef} data-testid="active-orders" className="ao-wrap">
       {rows.map((r) => (
-        <Link key={r.id} style={{ "--c": STATUS_COLOR[r.st] || "#E4570F" }} data-status={r.st} className={"ao-bar" + (alertIds.includes(r.id) ? " ao-alert" : "")} data-alert={alertIds.includes(r.id) ? "1" : "0"} href={"/order?id=" + r.id + "&token=" + encodeURIComponent(r.token)}
+        <Link key={r.id} style={{ "--c": STATUS_COLOR[r.st] || "#0F6944" }} data-status={r.st} className={"ao-bar" + (alertIds.includes(r.id) ? " ao-alert" : "")} data-alert={alertIds.includes(r.id) ? "1" : "0"} href={"/order?id=" + r.id + "&token=" + encodeURIComponent(r.token)}
            onClick={() => ack(r.id)}>
           <span style={{ fontSize: "var(--fs-lg)" }}>🧾</span>
           <span style={{ flex: 1, minWidth: 0 }}>

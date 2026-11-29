@@ -14,7 +14,7 @@ export const metadata = {
   appleWebApp: { capable: true, title: "سحابة", statusBarStyle: "default" },
   description: "سحابة: اطلب من متاجرك: توصيل أو استلام، وادفع كاش أو بالكارت أو المحفظة.",
 };
-export const viewport = { width: "device-width", initialScale: 1, themeColor: "#FAF6F1" };
+export const viewport = { width: "device-width", initialScale: 1, themeColor: "#F5FAF7" };
 
 export default function RootLayout({ children }) {
   return (
