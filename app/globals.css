@@ -392,13 +392,18 @@ a{-webkit-touch-callout:none}
 .rc-name{flex:1}
 .rc-titlerow{justify-content:normal}
 
-/* home list: the cards AND the tabs/chips scroll rows run edge to edge with zero side gap on every width.
-   .list-sec cancels the .pad side padding; .list-head hands the 16px inset back to its non-scroller children. */
-.list-sec{margin-inline:calc(-1 * var(--sp-4));padding-inline:0}
-.list-head{padding-inline:0}
-.list-head>*{padding-inline:var(--sp-4)}
-.list-head>.typebar,.list-head>.chiprow{padding-inline:0}
+/* full-bleed home page: no side padding anywhere. Boxes, borders, backgrounds and the tabs/chips/card rows
+   touch both screen edges; running text keeps an 8px inset so nothing sits on the glass.
+   The restaurant card's own design is untouched. */
+.home .pad{padding-inline:0}
+.home .section{padding-inline:0}
+.home .list-sec{margin-inline:0}
+.home .list-head{padding-inline:0}
+.home .topbar .in{padding-inline:8px}
+.home h1.home-h1,.home .home-sub,.home .sec-head,.home .list-head>.mute{padding-inline:8px}
+/* full-width boxes lose the rounded outer corners so they really meet the edge */
+.home .picker,.home .placebar,.home .note,.home .err,.home .btn:not(.sm){border-radius:0}
 .rc-list{width:100%}
 .rc{padding-inline:0;margin-inline:0}
-/* the 1px side frame would leave a hairline gap at the edge of the list */
+/* the 1px side frame would leave a hairline gap at the edge */
 @media (min-width:760px){.app{border-inline:0}}

@@ -127,7 +127,7 @@ export default function Home() {
   const shown = inType.filter((r) => !activeCat || catsOf(r).some((c) => c.k === activeCat));
 
   return (
-    <main className="app" style={{ paddingBottom: "var(--sp-5)" }}>
+    <main className="app home" style={{ paddingBottom: "var(--sp-5)" }}>
       <div className="topbar"><div className="in">
         <div className="brand"><img className="logo" src="/logo-horizontal.png" alt={t("brand")} width="47" height="44" /><div className="sub">{t("home_sub")}</div></div>
         <div style={{ flex: 1 }} />
