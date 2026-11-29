@@ -64,7 +64,7 @@ export default function RestaurantCard({ r, t, lang }) {
           </div>
         ) : null}
         {kind ? <div className="rc-row rc-kind"><span className="rc-it">{kind}</span></div> : null}
-        {discs.length ? <div className="rc-disc">{discs.map((x, i) => <span key={i} style={discStyle(x.d)}>{x.text}</span>)}</div> : null}
+        {discs.length ? <div className={"rc-disc" + (discs.length > 1 ? " multi" : "")}>{discs.map((x, i) => <span key={i} title={x.text} style={discStyle(x.d)}>{x.text}</span>)}</div> : null}
         {(r.branch_name || place) ? (
           <div className="rc-row rc-sub">
             {r.branch_name ? <span className="rc-branch">{r.branch_name}</span> : null}
