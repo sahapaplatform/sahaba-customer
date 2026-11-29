@@ -14,7 +14,10 @@ export default function RestaurantHeader({ r, zones0, t, lang }) {
     if (bg) {
       const [R, G, B] = [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16));
       const a = bg.length === 9 ? parseInt(bg.slice(7, 9), 16) / 255 : 1;
-      style = { background: `rgba(${R},${G},${B},${a.toFixed(3)})`, color: (R * 299 + G * 587 + B * 114) / 1000 > 160 ? "#222" : "#fff" };
+      // opacity applies to the background only; the text stays fully opaque, and dark/white is picked from the
+      // background as it looks over the white card (color blended with white by its alpha)
+      const [bR, bG, bB] = [R, G, B].map((c) => c * a + 255 * (1 - a));
+      style = { background: `rgba(${R},${G},${B},${a.toFixed(3)})`, color: (bR * 299 + bG * 587 + bB * 114) / 1000 > 160 ? "#222" : "#fff", opacity: 1 };
     }
     badge = { text: customText || t("new_badge"), style };
   }
