@@ -375,3 +375,7 @@ a{-webkit-touch-callout:none}
    that has no heavy weight), weight 900, darker ink, plus a hairline stroke so they stay bold on any device */
 .rc-kind,.rc-place{font-family:var(--font-cairo),"Cairo",system-ui,sans-serif;font-weight:900;color:#2B302D;-webkit-text-stroke:.45px currentColor;paint-order:stroke fill}
 .rc-ic{color:#2B302D}
+/* full-width cards: pull the list closer to the screen edges, and keep the badge right next to the name */
+.rc{margin-inline:-8px}
+.rc-name{flex:0 1 auto}
+.rc-titlerow{justify-content:flex-start}
