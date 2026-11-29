@@ -27,7 +27,11 @@ function badgeOf(r, t, lang) {
 
 export default function RestaurantCard({ r, t, lang }) {
   const badge = badgeOf(r, t, lang || "ar");
-  const disc = r.discount ? ((lang === "en" ? r.discount.text_en : r.discount.text_ar) || r.discount.text_ar || r.discount.text_en) : "";
+  // every active discount on the restaurant, shown side by side; the API sends the list in "discounts"
+  // and keeps the single best one in "discount" for older screens
+  const discs = (Array.isArray(r.discounts) && r.discounts.length ? r.discounts : (r.discount ? [r.discount] : []))
+    .map((d) => ({ d, text: ((lang === "en" ? d.text_en : d.text_ar) || d.text_ar || d.text_en || "") }))
+    .filter((x) => x.text);
   const cuisines = splitCats(r.cuisine);
   const kind = cuisines.length ? cuisines.join("، ") : (r.store_type || "");
   const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
@@ -60,7 +64,7 @@ export default function RestaurantCard({ r, t, lang }) {
           </div>
         ) : null}
         {kind ? <div className="rc-row rc-kind"><span className="rc-it">{kind}</span></div> : null}
-        {disc ? <div className="rc-disc"><span style={discStyle(r.discount)}>{disc}</span></div> : null}
+        {discs.length ? <div className="rc-disc">{discs.map((x, i) => <span key={i} style={discStyle(x.d)}>{x.text}</span>)}</div> : null}
         {(r.branch_name || place) ? (
           <div className="rc-row rc-sub">
             {r.branch_name ? <span className="rc-branch">{r.branch_name}</span> : null}
