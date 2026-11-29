@@ -3,8 +3,10 @@ import Link from "next/link";
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
 
-// One restaurant card in the home list: cover tile with the logo on it, then the name (+ badge)
-// and one aligned row of details. Only fields that exist in the data are shown.
+// One restaurant row in the home list (RTL): a rounded square cover tile on the right with the
+// logo as a small white box on its top corner, and the details stacked beside it, aligned to
+// the right edge: name (+ badge), one meta line (time • fee • cuisine), then branch/area.
+// Only fields that exist in the data are shown.
 function badgeOf(r, t, lang) {
   const customText = (lang === "ar" ? (r.badge_text_ar || r.badge_text_en) : (r.badge_text_en || r.badge_text_ar)) || "";
   if (!customText && !r.is_new) return null;
@@ -29,24 +31,25 @@ export default function RestaurantCard({ r, t, lang }) {
     : r.delivery_fee_from != null ? `${t("delivery_from")} ${money(r.delivery_fee_from, t)}` : "";
   const place = [r.area_name || r.district_name, r.governorate_name].filter(Boolean).join(" · ");
   const cover = r.cover_url || null;
-  const details = [
-    kind ? <span key="k">{kind}</span> : null,
+  const open = !!r.is_open_for_orders;
+  const meta = [
     hasTime ? <span key="t">{dMin === dMax ? dMin : dMin + "-" + dMax} {t("mins")}</span> : null,
     fee ? <span key="f">{fee}</span> : null,
+    kind ? <span key="k">{kind}</span> : null,
   ].filter(Boolean);
   return (
-    <Link href={"/" + r.slug} prefetch className={"rc" + (r.is_open_for_orders ? "" : " rc-off")}>
-      <div className="rc-cover">
-        {cover ? <img src={img(cover, 700)} alt="" loading="lazy" /> : <div className="rc-ph" aria-hidden="true" />}
-        <span className={"rc-open " + (r.is_open_for_orders ? "ok" : "bad")}>{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
-        <div className="rc-logo">{r.logo_url ? <img src={img(r.logo_url, 200)} alt="" loading="lazy" /> : <span>{r.name.slice(0, 1)}</span>}</div>
+    <Link href={"/" + r.slug} prefetch className={"rc" + (open ? "" : " rc-off")}>
+      <div className="rc-tile">
+        {cover ? <img src={img(cover, 400)} alt="" loading="lazy" /> : <div className="rc-ph" aria-hidden="true" />}
+        {!open ? <span className="rc-closed">{t("closed_now")}</span> : null}
+        <div className="rc-logo">{r.logo_url ? <img src={img(r.logo_url, 128)} alt="" loading="lazy" /> : <span>{r.name.slice(0, 1)}</span>}</div>
       </div>
-      <div className="rc-body">
+      <div className="rc-info">
         <h3 className="rc-name">
           <span className="rc-nm">{r.name}</span>
           {badge ? <span className="rc-badge" style={badge.style}>{badge.text}</span> : null}
         </h3>
-        {details.length ? <div className="rc-row">{details.map((d, i) => <span className="rc-it" key={i}>{i > 0 ? <i className="rc-dot" /> : null}{d}</span>)}</div> : null}
+        {meta.length ? <div className="rc-row">{meta.map((d, i) => <span className="rc-it" key={i}>{i > 0 ? <i className="rc-dot" /> : null}{d}</span>)}</div> : null}
         {(r.branch_name || place) ? (
           <div className="rc-row rc-sub">
             {r.branch_name ? <span className="rc-branch">{r.branch_name}</span> : null}
