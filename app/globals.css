@@ -316,17 +316,17 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 .rc-badge{flex:none;margin-top:2px;display:inline-block;max-width:80px;height:26px;line-height:26px;padding:0 10px;border-radius:999px;background:var(--acc);color:#fff;font-size:12px;font-weight:800;letter-spacing:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 6px rgba(23,19,16,.14)}
 .rc-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .rc-titlerow{display:flex;align-items:flex-start;gap:6px;min-width:0}
-.rc-name{flex:1;min-width:0;margin:0;font-family:var(--font-display),"Cairo",system-ui,sans-serif;font-size:16px;font-weight:700;line-height:1.26;letter-spacing:0;color:var(--ink);text-align:right}
-.rc-nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;word-break:normal}
+.rc-name{flex:1;min-width:0;margin:0;font-family:var(--font-display),"Cairo",system-ui,sans-serif;font-size:16px;font-weight:700;line-height:1.26;letter-spacing:0;color:var(--ink);text-align:right;overflow-x:auto;scrollbar-width:none}
+.rc-nm{display:inline-block;white-space:nowrap}
 .rc-row{display:flex;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--ink);font-weight:700;line-height:1.45;row-gap:1px;min-width:0}
-.rc-it{display:inline-flex;align-items:center;white-space:nowrap;min-width:0;max-width:100%;overflow:hidden}
+.rc-it{display:inline-flex;align-items:center;white-space:nowrap;flex:none}
 .rc-meta .rc-it:not(:last-child)::after{content:"";display:inline-block;flex:none;width:4px;height:4px;border-radius:50%;background:var(--mute);margin-inline:6px}
 .num-ltr{unicode-bidi:isolate;direction:ltr}
 .rc-dot{flex:none;display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--mute);margin-inline:6px}
-.rc-kind{color:var(--mute);font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rc-sub{flex-wrap:nowrap;gap:6px;color:var(--mute);font-size:16px;font-weight:700;overflow:hidden}
-.rc-branch{flex:none;display:inline-block;max-width:62%;height:28px;line-height:28px;padding:0 10px;border-radius:10px;background:#F0F1F0;color:var(--ink);font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rc-place{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-kind{color:var(--mute);font-size:16px;font-weight:800;white-space:nowrap;overflow-x:auto;text-overflow:clip;scrollbar-width:none}
+.rc-sub{flex-wrap:nowrap;gap:6px;color:var(--mute);font-size:16px;font-weight:800;overflow-x:auto;scrollbar-width:none}
+.rc-branch{flex:none;display:inline-block;height:28px;line-height:28px;padding:0 10px;border-radius:10px;background:#F0F1F0;color:var(--ink);font-weight:800;font-size:15px;white-space:nowrap}
+.rc-place{flex:none;white-space:nowrap}
 .rc-off .rc-tile>img,.rc-busy .rc-tile>img{filter:grayscale(.45)}
 .rc-status{position:absolute;inset:0;z-index:3;display:grid;place-items:center;border-radius:22px;background:rgba(23,19,16,.52);color:#fff;font-family:var(--font-display),"Cairo",system-ui,sans-serif;font-size:18px;font-weight:800;letter-spacing:0;text-shadow:0 1px 4px rgba(0,0,0,.45)}
 
@@ -345,27 +345,28 @@ a{-webkit-touch-callout:none}
 .brand .nm.nm-disp{font-family:var(--font-display),"Cairo",system-ui,sans-serif;font-weight:700}
 
 /* discounts: lime badge on the home card / restaurant header, old price struck through, new price highlighted */
-.rc-disc{display:flex;margin-top:2px}
-.rc-disc span{display:inline-block;max-width:100%;padding:3px 10px;border-radius:9px;background:#CFFF04;color:#16200A;font-size:13px;font-weight:800;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-disc{display:flex;margin-top:2px;overflow-x:auto;scrollbar-width:none}
+.rc-disc span{flex:none;display:inline-block;padding:3px 10px;border-radius:9px;background:#CFFF04;color:#16200A;font-size:13px;font-weight:800;line-height:1.45;white-space:nowrap}
 .rh-disc{display:inline-block;max-width:100%;margin-top:var(--sp-2);padding:3px 10px;border-radius:9px;background:#CFFF04;color:#16200A;font-size:var(--fs-sm);font-weight:800;line-height:1.45}
 .price-old{color:var(--mute);font-weight:600;text-decoration:line-through;margin-inline-end:6px;font-size:.92em}
 .price-new{font-weight:800;color:var(--ink);background:linear-gradient(transparent 72%,var(--disc-hl,#CFFF04) 72%,var(--disc-hl,#CFFF04) 90%,transparent 90%)}
 .pprice .price-old,.prow .pp .price-old{margin-inline-end:6px}
 
-/* home card v4: one purpose per row, scaled up ~8% so the five rows still fill the 112px cover height */
+/* home card v4: one purpose per row, scaled up ~8% so the five rows still fill the 112px cover height.
+   every row starts at the same right edge; a row wider than the card scrolls sideways (hidden scrollbar) */
+.rc-name::-webkit-scrollbar,.rc-row::-webkit-scrollbar,.rc-disc::-webkit-scrollbar{display:none}
 .rc-info{gap:2px}
 .rc-titlerow{align-items:center;min-height:21px;gap:8px}
 .rc-name{font-size:15px;line-height:1.25}
-.rc-nm{-webkit-line-clamp:1}
+.rc-nm{min-width:0}
 .rc-badge{margin-top:0;height:21px;line-height:21px;font-size:12.5px;padding:0 9px}
-.rc-row{min-height:21px;line-height:21px}
-.rc-meta{flex-wrap:nowrap;gap:11px;font-size:13.5px}
+.rc-row{min-height:21px;line-height:21px;flex-wrap:nowrap}
+.rc-meta{flex-wrap:nowrap;gap:11px;font-size:13.5px;overflow-x:auto}
 .rc-meta .rc-it:not(:last-child)::after{display:none}
 .rc-it{gap:4px}
 .rc-ic{flex:none;width:16px;height:16px;color:var(--mute)}
 .rc-kind{min-height:20px;line-height:20px;font-size:13px}
-.rc-disc{margin-top:0;min-height:21px;align-items:center;flex-wrap:nowrap;gap:5px;overflow:hidden}
-.rc-disc span{flex:0 1 auto;min-width:0;padding:0 9px;height:21px;line-height:21px;font-size:12.5px;border-radius:8px}
-.rc-disc.multi span{max-width:calc(50% - 3px)}
+.rc-disc{margin-top:0;min-height:21px;align-items:center;flex-wrap:nowrap;gap:5px}
+.rc-disc span{padding:0 9px;height:21px;line-height:21px;font-size:12.5px;border-radius:8px}
 .rc-sub{font-size:13px;min-height:21px}
 .rc-branch{height:21px;line-height:21px;padding:0 9px;font-size:13.5px;border-radius:9px}

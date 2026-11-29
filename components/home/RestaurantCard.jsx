@@ -8,10 +8,10 @@ import { splitCats } from "../../lib/cats";
 import { branchChip, nameBadge } from "../../lib/chip";
 
 // One restaurant row in the home list (RTL): a rounded square cover tile on the right with the logo
-// as a small white box on its top corner, the badge in its own slot between the tile and the text,
-// and the details stacked beside it, aligned to the right edge: the name in the display font (two
-// lines max, never cut mid-word), one meta line (time • fee • cuisine), then branch/area.
-// Only fields that exist in the data are shown.
+// as a small white box on its top corner, and the details stacked beside it. Every row starts at the
+// same right edge: the name first with the badge at the far left end of its row, then one meta line
+// (time • fee), cuisine, discounts, then branch/area. Rows that are wider than the card scroll
+// horizontally (hidden scrollbar) instead of being cut. Only fields that exist in the data are shown.
 
 export default function RestaurantCard({ r, t, lang }) {
   const badge = nameBadge(r, t, lang || "ar");
@@ -43,13 +43,13 @@ export default function RestaurantCard({ r, t, lang }) {
       </div>
       <div className="rc-info">
         <div className="rc-titlerow">
+          <h3 className="rc-name"><span className="rc-nm"><span className="rc-nm-in">{parts.map((x, i) => <span key={i}>{i > 0 ? <span className="rc-amp"> &amp;&nbsp;</span> : null}<bdi>{x}</bdi></span>)}</span></span></h3>
           {badge ? <span className="rc-badge" style={badge.style}>{badge.text}</span> : null}
-          <h3 className="rc-name"><span className="rc-nm">{parts.map((x, i) => <span key={i}>{i > 0 ? <span className="rc-amp"> &amp;&nbsp;</span> : null}<bdi>{x}</bdi></span>)}</span></h3>
         </div>
         {(hasTime || fee) ? (
           <div className="rc-row rc-meta">
-            {fee ? <span className="rc-it" title={t("delivery_from")}><svg className="rc-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5l3-6h5l2 6M8.5 10.5l-1-2.5H5M13.5 10.5l1.5-4h2.5"/></svg>{fee}</span> : null}
-            {hasTime ? <span className="rc-it" title={t("delivery_time")}><svg className="rc-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span className="num-ltr">{range}</span></span> : null}
+            {fee ? <span className="rc-it" title={t("delivery_from")}><svg className="rc-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5l3-6h5l2 6M8.5 10.5l-1-2.5H5M13.5 10.5l1.5-4h2.5"/></svg>{fee}</span> : null}
+            {hasTime ? <span className="rc-it" title={t("delivery_time")}><svg className="rc-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span className="num-ltr">{range}</span></span> : null}
           </div>
         ) : null}
         {kind ? <div className="rc-row rc-kind"><span className="rc-it">{kind}</span></div> : null}
