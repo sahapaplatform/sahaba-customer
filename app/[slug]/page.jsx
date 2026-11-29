@@ -38,11 +38,37 @@ export default function Page() {
   const subtotal = useMemo(() => cart.reduce((s, l) => s + l.unit * l.qty, 0), [cart]);
   const count = cart.reduce((s, l) => s + l.qty, 0);
 
+  // bottom edge of the sticky header + chip bar: sections are measured against it
+  const stickyBottom = () => { const n = document.querySelector(".cats"); return n ? n.getBoundingClientRect().bottom : 112; };
+  const lockUntil = useRef(0);
   const jump = (id) => {
     setActive(id);
+    lockUntil.current = Date.now() + 900;
     const el = secs.current[id];
-    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 112, behavior: "smooth" });
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - stickyBottom() + 1, behavior: "smooth" });
   };
+
+  // scroll-spy: highlight the chip of the section under the sticky bar
+  useEffect(() => {
+    if (!menu) return;
+    const ids = (menu.categories || []).filter((c) => (c.items || []).length).map((c) => c.id);
+    if (ids.length < 2) return;
+    let raf = 0;
+    const calc = () => {
+      raf = 0;
+      if (Date.now() < lockUntil.current) return;
+      const line = stickyBottom() + 8;
+      let cur = ids[0];
+      for (const id of ids) { const el = secs.current[id]; if (el && el.getBoundingClientRect().top <= line) cur = id; }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = ids[ids.length - 1];
+      setActive((a) => (a === cur ? a : cur));
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(calc); };
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    calc();
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf); };
+  }, [menu]);
 
   const addLine = (line) => {
     setCart((c) => {
