@@ -170,7 +170,7 @@ export default function Home() {
             {listErr && <div className="err">{listErr}</div>}
             {!list && !listErr && <div className="skel" style={{ height: 92, borderRadius: 18 }} />}
             {list && list.length === 0 && !listErr && <div className="note">{t("no_restaurants")}</div>}
-            {shown.map((r) => <RestaurantCard key={r.id} r={r} t={t} lang={lang} />)}
+            <div className="rc-list">{shown.map((r) => <RestaurantCard key={r.id} r={r} t={t} lang={lang} />)}</div>
           </section>
         )}
 

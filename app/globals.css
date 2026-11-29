@@ -379,3 +379,12 @@ a{-webkit-touch-callout:none}
 .rc{margin-inline:-8px}
 .rc-name{flex:0 1 auto}
 .rc-titlerow{justify-content:flex-start}
+/* every width: cards sit ~6px from the screen edges on phones; tablets and desktop get a grid of full-width cards */
+.rc{margin-inline:-18px}
+.rc-list{display:block}
+@media (min-width:700px){
+  .app{max-width:1100px}
+  .rc-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+  .rc{margin-inline:0}
+}
+@media (min-width:1100px){.app{max-width:1280px}.rc-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
