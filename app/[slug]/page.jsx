@@ -111,7 +111,7 @@ export default function Page() {
             const minPrice = it.pricing_mode === "variants" && it.variants?.length ? Math.min(...it.variants.map((v) => Number(v.price))) : Number(it.base_price || 0);
             const off = it.is_available === false;
             return (
-              <article key={it.id} className={"item" + (off ? " off" : "")} style={off || !r.is_open_for_orders ? undefined : { cursor: "pointer" }} onClick={() => { if (!off && r.is_open_for_orders) setPick(it); }}>
+              <article key={it.id} className={"item" + (off ? " off" : "")} style={off ? undefined : { cursor: "pointer" }} onClick={() => { if (!off) setPick(it); }}>
                 <div className="body">
                   <h3>{it.name}</h3>
                   {it.description ? <div className="desc">{it.description}</div> : null}
@@ -138,7 +138,7 @@ export default function Page() {
         </button></div>
       )}
 
-      {pick && <ItemSheet item={pick} t={t} onClose={() => setPick(null)} onAdd={addLine} />}
+      {pick && <ItemSheet item={pick} t={t} readOnly={!r.is_open_for_orders} onClose={() => setPick(null)} onAdd={(l) => { if (r.is_open_for_orders) addLine(l); }} />}
 
       {showCart && (
         <Scrim onClose={() => setShowCart(false)}>
@@ -192,7 +192,7 @@ function Scrim({ children, onClose }) {
   return <div className="scrim" onClick={onClose}>{children}</div>;
 }
 
-function ItemSheet({ item, onClose, onAdd, t }) {
+function ItemSheet({ item, onClose, onAdd, t, readOnly }) {
   const variants = item.variants || [];
   const groups = item.modifier_groups || [];
   const needSize = item.pricing_mode === "variants" && variants.length > 0;
@@ -225,10 +225,10 @@ function ItemSheet({ item, onClose, onAdd, t }) {
               <div className="pgroup">
                 <div className="phead">
                   <div><div className="pname">{t("size")}</div><div className="psub">{t("choose_one")}</div></div>
-                  <span className={"req" + (v ? " done" : "")}>{v ? "✓" : t("required")}</span>
+                  {!readOnly && <span className={"req" + (v ? " done" : "")}>{v ? "✓" : t("required")}</span>}
                 </div>
                 {variants.map((x) => (
-                  <button key={x.id} className={"prow" + (vid === x.id ? " on" : "")} onClick={() => setVid(x.id)}>
+                  <button key={x.id} className={"prow" + (vid === x.id ? " on" : "")} disabled={readOnly} style={readOnly ? { cursor: "default" } : undefined} onClick={() => { if (!readOnly) setVid(x.id); }}>
                     <span className="radio2" />
                     <span className="pn">{x.name}</span>
                     <span className="pp">{money(x.price, t)}</span>
@@ -243,7 +243,7 @@ function ItemSheet({ item, onClose, onAdd, t }) {
                   <div><div className="pname">{g.name}</div><div className="psub">{t("extras_optional")}</div></div>
                 </div>
                 {g.options.map((o) => (
-                  <button key={o.id} className={"prow" + (mods.includes(o.id) ? " on" : "")} onClick={() => toggleMod(o.id)}>
+                  <button key={o.id} className={"prow" + (mods.includes(o.id) ? " on" : "")} disabled={readOnly} style={readOnly ? { cursor: "default" } : undefined} onClick={() => { if (!readOnly) toggleMod(o.id); }}>
                     <span className="check2">{mods.includes(o.id) ? "✓" : ""}</span>
                     <span className="pn">{o.name}</span>
                     <span className="pp">{Number(o.price) > 0 ? "+" + money(o.price, t) : t("free")}</span>
@@ -252,7 +252,7 @@ function ItemSheet({ item, onClose, onAdd, t }) {
               </div>
             ))}
 
-            <div className="pgroup">
+            {!readOnly && <div className="pgroup">
               {showNotes || notes ? (
                 <textarea className="input" rows={2} autoFocus value={notes} maxLength={200} placeholder={t("notes_ph")} onChange={(e) => setNotes(e.target.value)} />
               ) : (
@@ -260,10 +260,10 @@ function ItemSheet({ item, onClose, onAdd, t }) {
                   <span>💬 {t("special_requests")}</span><u>{t("add_note")}</u>
                 </button>
               )}
-            </div>
+            </div>}
           </div>
         </div>
-        <div className="pbar">
+        {readOnly ? <div className="pbar"><div className="phint">{t("closed")}</div></div> : <div className="pbar">
           {!ready && <div className="phint">{t("complete_choices")}</div>}
           <div className="row" style={{ gap: 10 }}>
             <div className="qty big"><button onClick={() => setQty(qty + 1)}>+</button><span className="n">{qty}</span><button onClick={() => setQty(Math.max(1, qty - 1))}>−</button></div>
@@ -272,7 +272,7 @@ function ItemSheet({ item, onClose, onAdd, t }) {
               <span>{t("add_to_cart")}</span><span>{money(unit * qty, t)}</span>
             </button>
           </div>
-        </div>
+        </div>}
       </div>
     </Scrim>
   );
