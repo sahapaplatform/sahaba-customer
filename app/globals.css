@@ -340,3 +340,5 @@ a{-webkit-touch-callout:none}
 .rc{color:inherit;text-decoration:none;transition:transform .12s ease}
 .rc:active{transform:scale(.985)}
 @media (prefers-reduced-motion:reduce){main.app,.scrim,.sheet{animation:none}.rc{transition:none}}
+
+.brand .nm.nm-disp{font-family:var(--font-display),"Cairo",system-ui,sans-serif;font-weight:700}

@@ -1,4 +1,5 @@
 "use client";
+import { nameParts } from "../../lib/nameparts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -123,7 +124,7 @@ export default function Page() {
         <div className="brand">
           <div className="ava">{r.logo_url ? <img src={r.logo_url} alt="" /> : r.name.slice(0, 1)}</div>
           <div style={{ minWidth: 0 }}>
-            <div className="nm">{r.name}</div>
+            <div className="nm nm-disp">{nameParts(r.name).map((x, i) => <span key={i}>{i > 0 ? " &\u00A0" : null}<bdi>{x}</bdi></span>)}</div>
             <div className="sub">{r.is_open_for_orders ? t("open_now") : t("closed_now")}</div>
           </div>
         </div>
