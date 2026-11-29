@@ -282,7 +282,8 @@ function Checkout({ slug, menu, cart, subtotal, onClose, t, lang }) {
   const zones = menu.delivery_zones || [];
   const methods = (menu.payment_methods && menu.payment_methods.length ? menu.payment_methods : ["cash", "card", "wallet"]);
   const ordered = ["cash", "card", "wallet"].filter((m) => methods.includes(m));
-  const [type, setType] = useState("delivery");
+  // A restaurant with no delivery zones can only be picked up: never open the sheet on a mode that cannot work.
+  const [type, setType] = useState(zones.length ? "delivery" : "pickup");
   const [pay, setPay] = useState(ordered[0] || "cash");
   const [f, setF] = useState({ customer_name: "", customer_phone: "", delivery_address: "", address_landmark: "", building_number: "", floor_number: "", apartment_number: "", customer_notes: "", coupon_code: "" });
   const [zone, setZone] = useState("");
@@ -430,10 +431,12 @@ function Checkout({ slug, menu, cart, subtotal, onClose, t, lang }) {
           <div className="block" style={{ marginTop: 4 }}>
             <div className="lbl">{t("order_type")}</div>
             <div className="grid2">
+              {zones.length > 0 && (
               <button className={"pay" + (type === "delivery" ? " on" : "")} onClick={() => setType("delivery")} style={{ margin: 0 }}>
                 <span className="ico">🛵</span>
                 <span style={{ textAlign: "start" }}><span className="nm" style={{ display: "block" }}>{t("delivery_t")}</span><span className="ds">{t("delivery_hint")}</span></span>
               </button>
+              )}
               <button className={"pay" + (type === "pickup" ? " on" : "")} onClick={() => setType("pickup")} style={{ margin: 0 }}>
                 <span className="ico">🏬</span>
                 <span style={{ textAlign: "start" }}><span className="nm" style={{ display: "block" }}>{t("pickup")}</span><span className="ds">{t("pickup_hint")}</span></span>
