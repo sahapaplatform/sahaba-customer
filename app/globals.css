@@ -309,7 +309,7 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 .rc-tile>img{width:100%;height:100%;object-fit:cover;display:block;border-radius:22px}
 .rc-ph{width:100%;height:100%;border-radius:22px;background:linear-gradient(135deg,var(--acc-soft),#FBDCC6)}
 .rc-closed{position:absolute;bottom:var(--sp-2);inset-inline-start:var(--sp-2);z-index:2;padding:2px var(--sp-2);border-radius:999px;background:rgba(60,55,52,.85);color:#fff;font-size:var(--fs-xs);font-weight:800;line-height:1.5}
-.rc-logo{position:absolute;top:-8px;inset-inline-end:-8px;z-index:2;width:46px;height:46px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 12px rgba(23,19,16,.14);display:grid;place-items:center;overflow:hidden}
+.rc-logo{position:absolute;top:-8px;inset-inline-start:-8px;z-index:2;width:46px;height:46px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 12px rgba(23,19,16,.14);display:grid;place-items:center;overflow:hidden}
 .rc-logo img{width:100%;height:100%;object-fit:cover;display:block}
 .rc-logo span{font-weight:800;font-size:var(--fs-md);color:var(--acc)}
 .rc-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
