@@ -30,20 +30,26 @@ export default function Home() {
   }, []);
 
   const govObj = useMemo(() => (locs || []).find((g) => String(g.id) === String(gov)), [locs, gov]);
-  const distObj = useMemo(() => (govObj && govObj.districts ? govObj.districts : []).find((d) => d.id === dist), [govObj, dist]);
+  const distObj = useMemo(() => (govObj && govObj.districts ? govObj.districts : []).find((d) => String(d.id) === String(dist)), [govObj, dist]);
   const areas = (distObj && distObj.areas) || [];
+  const areaObj = areas.find((a) => String(a.id) === String(area));
+  const place = [govObj && govObj.name_ar, distObj && distObj.name_ar, areaObj && areaObj.name_ar].filter(Boolean).join(" · ");
 
+  // The governorate alone is enough: district and area only narrow the same list.
   useEffect(() => {
-    if (!area) { setList(null); return; }
+    if (!gov) { setList(null); setListErr(""); return; }
     let live = true;
     setListErr("");
     setList(null);
-    getRestaurants({ area_id: area })
+    const q = { governorate_id: gov };
+    if (dist) q.district_id = dist;
+    if (area) q.area_id = area;
+    getRestaurants(q)
       .then((r) => { if (live) setList(r.restaurants || []); })
       .catch((e) => { if (live) { setList([]); setListErr(t(e.code) !== e.code ? t(e.code) : t("err")); } });
     try { store.set("menue:place", JSON.stringify({ gov, dist, area })); } catch {}
     return () => { live = false; };
-  }, [area]);
+  }, [gov, dist, area]);
 
   return (
     <main className="app" style={{ paddingBottom: 24 }}>
@@ -67,7 +73,7 @@ export default function Home() {
           </div>
           {govObj && (
             <div className="field">
-              <label>{t("district")}</label>
+              <label>{t("district")} <span className="mute">({t("optional")})</span></label>
               <select className="input" value={dist} onChange={(e) => { setDist(e.target.value); setArea(""); }}>
                 <option value="">{t("pick_district")}</option>
                 {(govObj.districts || []).map((d) => <option key={d.id} value={d.id}>{d.name_ar}</option>)}
@@ -76,7 +82,7 @@ export default function Home() {
           )}
           {distObj && (
             <div className="field" style={{ marginBottom: 0 }}>
-              <label>{t("area")}</label>
+              <label>{t("area")} <span className="mute">({t("optional")})</span></label>
               <select className="input" value={area} onChange={(e) => setArea(e.target.value)}>
                 <option value="">{t("pick_area")}</option>
                 {areas.map((a) => <option key={a.id} value={a.id}>{a.name_ar}</option>)}
@@ -87,9 +93,11 @@ export default function Home() {
 
         {err && <div className="err" style={{ marginTop: 12 }}>{err}</div>}
 
-        {area && (
+        {gov && (
           <section className="section" style={{ paddingTop: 18 }}>
             <div className="sec-head"><h2>{t("nearby")}</h2><span className="cnt">{list ? list.length : ""}</span></div>
+            {place && <div className="mute" style={{ fontSize: 13, marginTop: -6, marginBottom: 8 }}>📍 {place}</div>}
+            {!area && <div className="note" style={{ marginBottom: 10 }}>{t("fee_note")}</div>}
             {listErr && <div className="err">{listErr}</div>}
             {!list && !listErr && <div className="skel" style={{ height: 92, borderRadius: 18 }} />}
             {list && list.length === 0 && !listErr && <div className="note">{t("no_restaurants")}</div>}
@@ -99,7 +107,11 @@ export default function Home() {
                   <h3>{r.name}</h3>
                   <div className="desc">{[r.district_name, r.area_name, r.address].filter(Boolean).join(" · ")}</div>
                   <div className="between" style={{ marginTop: 6 }}>
-                    <div className="price">{t("delivery")} {money(r.delivery_fee, t)}</div>
+                    <div className="price">
+                      {r.delivery_fee != null ? `${t("delivery")} ${money(r.delivery_fee, t)}`
+                        : r.delivery_fee_from != null ? `${t("delivery_from")} ${money(r.delivery_fee_from, t)}`
+                        : ""}
+                    </div>
                     <span className={"tag " + (r.is_open_for_orders ? "ok" : "bad")}>{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
                   </div>
                 </div>

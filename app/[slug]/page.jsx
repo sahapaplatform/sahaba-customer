@@ -286,7 +286,14 @@ function Checkout({ slug, menu, cart, subtotal, onClose, t, lang }) {
   const [type, setType] = useState(zones.length ? "delivery" : "pickup");
   const [pay, setPay] = useState(ordered[0] || "cash");
   const [f, setF] = useState({ customer_name: "", customer_phone: "", delivery_address: "", address_landmark: "", building_number: "", floor_number: "", apartment_number: "", customer_notes: "", coupon_code: "" });
-  const [zone, setZone] = useState("");
+  // the area picked on the home page becomes the delivery zone checkout charges for
+  const [zone, setZone] = useState(() => {
+    try {
+      const p = JSON.parse(store.get("menue:place", "null"));
+      const zz = p && p.area ? zones.find((x) => String(x.area_id) === String(p.area)) : null;
+      return zz ? zz.id : "";
+    } catch { return ""; }
+  });
   const [token, setToken] = useState("");
   const [ts, setTs] = useState(SITE_KEY ? "loading" : "off"); // loading | ok | error | off
   const [tsMsg, setTsMsg] = useState("");
