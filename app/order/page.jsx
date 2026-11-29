@@ -14,6 +14,7 @@ function View() {
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [walletWait, setWalletWait] = useState(false);
   const [slug, setSlug] = useState("");
   const [at, setAt] = useState("");
   const timer = useRef(null);
@@ -43,8 +44,8 @@ function View() {
   const retry = async () => {
     if (busy) return;
     setBusy(true);
-    try { const r = await payOrder(id, token, location.origin + "/return"); if (r.payment && r.payment.checkout_url) location.href = r.payment.checkout_url; else setErr(t("err")); }
-    catch (e) { setErr(t(e.code) !== e.code ? t(e.code) : t("err")); }
+    try { const r = await payOrder(id, token, location.origin + "/return"); if (r.payment && r.payment.checkout_url) location.href = r.payment.checkout_url; else if (r.payment && r.payment.wallet_pending) { setErr(""); setWalletWait(true); } else setErr(t("err")); }
+    catch (e) { setWalletWait(false); setErr(t(e.code) !== e.code ? t(e.code) : t("err")); }
     setBusy(false);
   };
 
@@ -94,6 +95,7 @@ function View() {
           <div className="card">
             <div className="between"><span style={{ fontWeight: 800 }}>{t("payment_state")}</span><span className="pill warn">{o.payment_status === "failed" ? t("failed") : t("pending")}</span></div>
             <button className="btn" style={{ marginTop: 12 }} disabled={busy} onClick={retry}>{o.payment_status === "failed" ? t("retry_pay") : t("pay_now")} · {money(o.total, t)}</button>
+            {walletWait && <div className="mute" style={{ marginTop: 10 }}>{t("wallet_wait")}</div>}
           </div>
         </div>
       )}
