@@ -4,6 +4,8 @@ import { usePathname } from "next/navigation";
 import { getOrder, activeOrders, removeActiveOrder, isFinished } from "../lib/api";
 import { useLang } from "../lib/i18n";
 
+const STATUS_COLOR = { new: "#2563EB", confirmed: "#7C3AED", preparing: "#B45309", ready: "#16A34A", out_for_delivery: "#0E7490" };
+
 // Shows the customer's undelivered orders on every page until they are delivered or cancelled.
 export default function ActiveOrders() {
   const path = usePathname();
@@ -13,19 +15,38 @@ export default function ActiveOrders() {
   const barRef = useRef(null);
   const titleRef = useRef({ orig: null, timer: null, stop: null });
 
-  // Strong attention cue for ~10s after a status change: flash, vibrate, blinking tab title.
-  const notify = useCallback((ids, label) => {
-    setAlertIds(ids);
-    try { if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 500]); } catch (e) {}
-    const T = titleRef.current;
-    if (T.orig === null) T.orig = document.title;
-    if (T.timer) clearInterval(T.timer);
-    let on = false;
-    T.timer = setInterval(() => { on = !on; document.title = on ? "🔔 " + label : T.orig; }, 1000);
-    const end = () => { if (T.timer) clearInterval(T.timer); T.timer = null; document.title = T.orig; T.orig = null; setAlertIds([]); };
-    if (T.stop) clearTimeout(T.stop);
-    T.stop = setTimeout(end, 12000);
+  const readUn = () => { try { return JSON.parse(localStorage.getItem("menue:unack") || "{}"); } catch (e) { return {}; } };
+  const writeUn = (u) => { try { localStorage.setItem("menue:unack", JSON.stringify(u)); } catch (e) {} };
+
+  // Attention stays on (pulse + shake in the status colour) until the customer taps the bar.
+  const notify = useCallback((ids, vibrate) => {
+    const u = readUn();
+    ids.forEach((id) => { u[id] = 1; });
+    writeUn(u);
+    setAlertIds(Object.keys(u));
+    if (vibrate) { try { if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 500]); } catch (e) {} }
   }, []);
+
+  const ack = useCallback((id) => {
+    const u = readUn();
+    delete u[id];
+    writeUn(u);
+    setAlertIds(Object.keys(u));
+  }, []);
+
+  // Blinking tab title while any status change is unacknowledged.
+  useEffect(() => {
+    const T = titleRef.current;
+    if (!alertIds.length) {
+      if (T.timer) { clearInterval(T.timer); T.timer = null; }
+      if (T.orig !== null) { document.title = T.orig; T.orig = null; }
+      return;
+    }
+    if (T.timer) return;
+    if (T.orig === null) T.orig = document.title;
+    let on = false;
+    T.timer = setInterval(() => { on = !on; document.title = on ? "🔔 " + t("my_order") : T.orig; }, 1000);
+  }, [alertIds, t]);
 
   const refresh = useCallback(async () => {
     if (typeof document !== "undefined" && document.hidden) return;
@@ -49,7 +70,11 @@ export default function ActiveOrders() {
     final.forEach((r) => { if (r.st) seen[r.id] = r.st; });
     try { localStorage.setItem("menue:seen", JSON.stringify(seen)); } catch (e) {}
     setRows(final);
-    if (changed.length) notify(changed.map((r) => r.id), t("s_" + changed[0].st));
+    const un = readUn();
+    Object.keys(un).forEach((id) => { if (!final.find((r) => r.id === id)) delete un[id]; });
+    writeUn(un);
+    if (changed.length) notify(changed.map((r) => r.id), true);
+    else setAlertIds(Object.keys(un));
   }, [notify, t]);
 
   // Keep page headers below the fixed order bar.
@@ -68,18 +93,20 @@ export default function ActiveOrders() {
     return () => { clearInterval(iv); document.removeEventListener("visibilitychange", vis); };
   }, [refresh, path]);
 
+  useEffect(() => { if (path === "/order") { writeUn({}); setAlertIds([]); } }, [path]);
+
   if (path === "/order" || !rows.length) return null;
   return (
     <div ref={barRef} data-testid="active-orders" className="ao-wrap">
       {rows.map((r) => (
-        <a key={r.id} className={"ao-bar" + (alertIds.includes(r.id) ? " ao-alert" : "")} data-alert={alertIds.includes(r.id) ? "1" : "0"} href={"/order?id=" + r.id + "&token=" + encodeURIComponent(r.token)}
-           onClick={() => setAlertIds([])}>
+        <a key={r.id} style={{ "--c": STATUS_COLOR[r.st] || "#E4570F" }} data-status={r.st} className={"ao-bar" + (alertIds.includes(r.id) ? " ao-alert" : "")} data-alert={alertIds.includes(r.id) ? "1" : "0"} href={"/order?id=" + r.id + "&token=" + encodeURIComponent(r.token)}
+           onClick={() => ack(r.id)}>
           <span style={{ fontSize: 20 }}>🧾</span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: "block", fontWeight: 800, fontSize: 14 }}>{t("my_order")}{r.n ? " #" + r.n : ""}</span>
             <span style={{ display: "block", fontSize: 12.5, opacity: 0.8 }}>{r.st ? t("s_" + r.st) : ""}</span>
           </span>
-          <span style={{ background: "#E4570F", borderRadius: 999, padding: "6px 12px", fontWeight: 800, fontSize: 13 }}>{t("track")}</span>
+          <span style={{ background: "#fff", color: "var(--c)", borderRadius: 999, padding: "6px 12px", fontWeight: 800, fontSize: 13 }}>{t("track")}</span>
         </a>
       ))}
     </div>

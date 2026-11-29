@@ -114,7 +114,7 @@ function View() {
         <div className="pad">
           <div className="card">
             <div className="mute" style={{ marginBottom: 10 }}>{t("received_ask")}</div>
-            <button className="btn" data-testid="received" disabled={busy} onClick={confirmReceived}>🎉 {t("received_btn")}</button>
+            <button className="btn btn-pulse" data-testid="received" disabled={busy} onClick={confirmReceived}>🎉 {t("received_btn")}</button>
           </div>
         </div>
       )}
