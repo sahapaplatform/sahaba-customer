@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Scrim from "../menu/Scrim";
 import { CatItem, catName } from "./FoodCats";
 
@@ -8,7 +9,8 @@ export default function FoodCatsSheet({ open, cats, lang, t, picked, onApply, on
   const [sel, setSel] = useState(picked || "");
   useEffect(() => { if (open) setSel(picked || ""); }, [open, picked]);
   if (!open) return null;
-  return (
+  // portal لجسم الصفحة: أنيميشن الدخول بتاع main.app بيحوّل الـ fixed positioning للصفحة بدل الشاشة
+  const node = (
     <Scrim onClose={onClose}>
       <div className="sheet fc-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={t("cats_title")}>
         <div className="grab" />
@@ -32,4 +34,5 @@ export default function FoodCatsSheet({ open, cats, lang, t, picked, onApply, on
       </div>
     </Scrim>
   );
+  return typeof document === "undefined" ? node : createPortal(node, document.body);
 }
