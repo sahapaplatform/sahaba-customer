@@ -52,7 +52,6 @@ export default function Page() {
       return [...c, { ...line, key: k }];
     });
     setPick(null);
-    setShowCart(true);
   };
   const hasOptions = (it) => (it.pricing_mode === "variants" && (it.variants || []).length > 0) || (it.modifier_groups || []).length > 0;
   // card stepper: simple items add straight to the cart; items with sizes/extras go through the detail sheet.

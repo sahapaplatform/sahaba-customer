@@ -15,7 +15,13 @@ export default function MenuItemCard({ it, emoji, isOpen, t, qty = 0, onPick, on
     timer.current = setTimeout(() => setOpen(false), 2000);
   };
   useEffect(() => () => clearTimeout(timer.current), []);
-  useEffect(() => { if (qty === 0) { clearTimeout(timer.current); setOpen(false); } }, [qty]);
+  // every path that raises the count (simple add, stepper, or the options sheet) opens the stepper, then it collapses
+  const prev = useRef(qty);
+  useEffect(() => {
+    if (qty === 0) { clearTimeout(timer.current); setOpen(false); }
+    else if (qty > prev.current) { setOpen(true); arm(); }
+    prev.current = qty;
+  }, [qty]);
   // the "+" while nothing is in the cart: items with sizes/extras open the detail sheet, simple items add one
   const first = (e) => { e.stopPropagation(); if (!isOpen) return; if (onInc(it, true)) { setOpen(true); arm(); } };
   const inc = (e) => { e.stopPropagation(); onInc(it, false); arm(); };
@@ -23,7 +29,7 @@ export default function MenuItemCard({ it, emoji, isOpen, t, qty = 0, onPick, on
   const badge = (e) => { e.stopPropagation(); setOpen(true); arm(); };
   const mode = qty === 0 ? "plus" : open ? "open" : "badge";
   return (
-    <article className={"item" + (off ? " off" : "")} style={off ? undefined : { cursor: "pointer" }} onClick={() => { if (!off) onPick(it); }}>
+    <article className={"item mi" + (off ? " off" : "")} style={off ? undefined : { cursor: "pointer" }} onClick={() => { if (!off) onPick(it); }}>
       <div className="body">
         <h3>{it.name}</h3>
         {it.description ? <div className="desc">{it.description}</div> : null}
