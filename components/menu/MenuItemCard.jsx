@@ -1,25 +1,46 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
 
-// One menu item row: name, description, price, add button and thumbnail.
-export default function MenuItemCard({ it, emoji, isOpen, t, onPick }) {
+// One menu item row: name, description, price, and the thumbnail with the quantity control on it.
+// Control states: round "+" (nothing in cart) -> pill stepper (just touched) -> round count badge (after 2s idle).
+export default function MenuItemCard({ it, emoji, isOpen, t, qty = 0, onPick, onInc, onDec }) {
   const minPrice = it.pricing_mode === "variants" && it.variants?.length ? Math.min(...it.variants.map((v) => Number(v.price))) : Number(it.base_price || 0);
   const off = it.is_available === false;
+  const [open, setOpen] = useState(false);
+  const timer = useRef(null);
+  const arm = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setOpen(false), 2000);
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => { if (qty === 0) { clearTimeout(timer.current); setOpen(false); } }, [qty]);
+  // the "+" while nothing is in the cart: items with sizes/extras open the detail sheet, simple items add one
+  const first = (e) => { e.stopPropagation(); if (!isOpen) return; if (onInc(it, true)) { setOpen(true); arm(); } };
+  const inc = (e) => { e.stopPropagation(); onInc(it, false); arm(); };
+  const dec = (e) => { e.stopPropagation(); onDec(it); arm(); };
+  const badge = (e) => { e.stopPropagation(); setOpen(true); arm(); };
+  const mode = qty === 0 ? "plus" : open ? "open" : "badge";
   return (
     <article className={"item" + (off ? " off" : "")} style={off ? undefined : { cursor: "pointer" }} onClick={() => { if (!off) onPick(it); }}>
       <div className="body">
         <h3>{it.name}</h3>
         {it.description ? <div className="desc">{it.description}</div> : null}
-        <div className="between" style={{ marginTop: "var(--sp-2)" }}>
-          <div className="price">{it.pricing_mode === "variants" ? t("from") + " " + money(minPrice, t) : money(minPrice, t)}</div>
-          {off ? <span className="soldout">{t("sold_out")}</span> : !isOpen ? null : (
-            <button className="addbtn" aria-label={t("add")} disabled={!isOpen} onClick={(e) => { e.stopPropagation(); onPick(it); }}>+</button>
-          )}
-        </div>
+        <div className="price">{it.pricing_mode === "variants" ? t("from") + " " + money(minPrice, t) : money(minPrice, t)}</div>
       </div>
-      {it.image_url ? <img className="thumb" src={img(it.image_url, 300)} alt="" loading="lazy" />
-        : <div className="thumb ph">{emoji}</div>}
+      <div className="thumbwrap">
+        {it.image_url ? <img className="thumb" src={img(it.image_url, 400)} alt="" loading="lazy" />
+          : <div className="thumb ph">{emoji}</div>}
+        {off ? <span className="soldout thumb-sold">{t("sold_out")}</span> : !isOpen ? null : (
+          <div className={"qc " + mode} onClick={(e) => e.stopPropagation()}>
+            <button className="qc-btn qc-minus" aria-label="-" tabIndex={mode === "open" ? 0 : -1} onClick={dec}>−</button>
+            <button className="qc-num" aria-label={String(qty)} onClick={mode === "badge" ? badge : (e) => e.stopPropagation()}>{qty > 0 ? qty : "+"}</button>
+            <button className="qc-btn qc-plus" aria-label={t("add")} tabIndex={mode === "open" ? 0 : -1} onClick={inc}>+</button>
+            {mode === "plus" ? <button className="qc-hit" aria-label={t("add")} onClick={first} /> : null}
+          </div>
+        )}
+      </div>
     </article>
   );
 }

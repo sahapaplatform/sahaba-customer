@@ -54,6 +54,22 @@ export default function Page() {
     setPick(null);
     setShowCart(true);
   };
+  const hasOptions = (it) => (it.pricing_mode === "variants" && (it.variants || []).length > 0) || (it.modifier_groups || []).length > 0;
+  // card stepper: simple items add straight to the cart; items with sizes/extras go through the detail sheet.
+  // returns true when the stepper should open (a line was added), false when the sheet opened instead.
+  const quickInc = (it, firstTap) => {
+    if (hasOptions(it)) {
+      const last = cart.filter((l) => l.item_id === it.id).slice(-1)[0];
+      if (last && !firstTap) { setCart((c) => c.map((x) => (x.key === last.key ? { ...x, qty: x.qty + 1 } : x))); return true; }
+      setPick(it);
+      return false;
+    }
+    const line = { item_id: it.id, name: it.name, variant_id: null, mods: [], mod_names: [], unit: Number(it.base_price || 0), qty: 1, notes: "" };
+    const k = it.id + "|||";
+    setCart((c) => (c.some((x) => x.key === k) ? c.map((x) => (x.key === k ? { ...x, qty: x.qty + 1 } : x)) : [...c, { ...line, key: k }]));
+    return true;
+  };
+  const quickDec = (it) => { const last = cart.filter((l) => l.item_id === it.id).slice(-1)[0]; if (last) setQty(last.key, -1); };
   const setQty = (key, d) => setCart((c) => c.flatMap((x) => (x.key === key ? (x.qty + d > 0 ? [{ ...x, qty: x.qty + d }] : []) : [x])));
 
   if (error) return (
@@ -98,7 +114,7 @@ export default function Page() {
           <div className="sec-head"><h2>{c.name}</h2><span className="cnt">{c.items.length} {t("items")}</span></div>
           {c.description ? <p className="mute" style={{ marginBottom: "var(--sp-2)" }}>{c.description}</p> : null}
           {c.items.map((it, ii) => (
-            <MenuItemCard key={it.id} it={it} emoji={EMOJI[(ci + ii) % EMOJI.length]} isOpen={r.is_open_for_orders} t={t} onPick={setPick} />
+            <MenuItemCard key={it.id} it={it} emoji={EMOJI[(ci + ii) % EMOJI.length]} isOpen={r.is_open_for_orders} t={t} qty={cart.filter((l) => l.item_id === it.id).reduce((n, l) => n + l.qty, 0)} onPick={setPick} onInc={quickInc} onDec={quickDec} />
           ))}
         </section>
       ))}
