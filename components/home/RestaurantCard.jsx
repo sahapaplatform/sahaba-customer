@@ -2,25 +2,57 @@
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
 
-// One restaurant row in the home list: name, type/cuisine, place, fee and open tag.
-export default function RestaurantCard({ r, t }) {
+// One restaurant card in the home list: cover tile with the logo on it, then the name (+ badge)
+// and one aligned row of details. Only fields that exist in the data are shown.
+function badgeOf(r, t, lang) {
+  const customText = (lang === "ar" ? (r.badge_text_ar || r.badge_text_en) : (r.badge_text_en || r.badge_text_ar)) || "";
+  if (!customText && !r.is_new) return null;
+  const bg = /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(r.badge_color || "") ? r.badge_color : null;
+  let style;
+  if (bg) {
+    const [R, G, B] = [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16));
+    const a = bg.length === 9 ? parseInt(bg.slice(7, 9), 16) / 255 : 1;
+    const [bR, bG, bB] = [R, G, B].map((c) => c * a + 255 * (1 - a));
+    style = { background: `rgba(${R},${G},${B},${a.toFixed(3)})`, color: (bR * 299 + bG * 587 + bB * 114) / 1000 > 160 ? "#222" : "#fff" };
+  }
+  return { text: customText || t("new_badge"), style };
+}
+
+export default function RestaurantCard({ r, t, lang }) {
+  const badge = badgeOf(r, t, lang || "ar");
+  const cuisines = String(r.cuisine || "").split(/[,،]/).map((x) => x.trim()).filter(Boolean);
+  const kind = cuisines.length ? cuisines.join("، ") : (r.store_type || "");
+  const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
+  const hasTime = r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;
+  const fee = r.delivery_fee != null ? money(r.delivery_fee, t)
+    : r.delivery_fee_from != null ? `${t("delivery_from")} ${money(r.delivery_fee_from, t)}` : "";
+  const place = [r.area_name || r.district_name, r.governorate_name].filter(Boolean).join(" · ");
+  const cover = r.cover_url || null;
+  const details = [
+    kind ? <span key="k">{kind}</span> : null,
+    hasTime ? <span key="t">{dMin === dMax ? dMin : dMin + "-" + dMax} {t("mins")}</span> : null,
+    fee ? <span key="f">{fee}</span> : null,
+  ].filter(Boolean);
   return (
-    <article className="item" style={{ cursor: "pointer" }} onClick={() => (location.href = "/" + r.slug)}>
-      <div className="body">
-        <h3>{r.name}</h3>
-        {(r.store_type || r.cuisine) && <div className="kind">{[r.store_type, r.cuisine].filter(Boolean).join(" · ")}</div>}
-        <div className="desc">{[r.district_name, r.area_name, r.address].filter(Boolean).join(" · ")}</div>
-        <div className="between" style={{ marginTop: "var(--sp-2)", flexWrap: "wrap", gap: "var(--sp-2)" }}>
-          <div className="price" style={{ whiteSpace: "nowrap" }}>
-            {r.delivery_fee != null ? `${t("delivery")} ${money(r.delivery_fee, t)}`
-              : r.delivery_fee_from != null ? `${t("delivery_from")} ${money(r.delivery_fee_from, t)}`
-              : ""}
-          </div>
-          <span className={"tag " + (r.is_open_for_orders ? "ok" : "bad")}>{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
-        </div>
+    <article className={"rc" + (r.is_open_for_orders ? "" : " rc-off")} onClick={() => (location.href = "/" + r.slug)}>
+      <div className="rc-cover">
+        {cover ? <img src={img(cover, 700)} alt="" loading="lazy" /> : <div className="rc-ph" aria-hidden="true" />}
+        <span className={"rc-open " + (r.is_open_for_orders ? "ok" : "bad")}>{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
+        <div className="rc-logo">{r.logo_url ? <img src={img(r.logo_url, 200)} alt="" loading="lazy" /> : <span>{r.name.slice(0, 1)}</span>}</div>
       </div>
-      {r.logo_url ? <img className="thumb" src={img(r.logo_url, 300)} alt="" loading="lazy" />
-        : <div className="thumb ph">🍽️</div>}
+      <div className="rc-body">
+        <h3 className="rc-name">
+          <span className="rc-nm">{r.name}</span>
+          {badge ? <span className="rc-badge" style={badge.style}>{badge.text}</span> : null}
+        </h3>
+        {details.length ? <div className="rc-row">{details.map((d, i) => <span className="rc-it" key={i}>{i > 0 ? <i className="rc-dot" /> : null}{d}</span>)}</div> : null}
+        {(r.branch_name || place) ? (
+          <div className="rc-row rc-sub">
+            {r.branch_name ? <span className="rc-branch">{r.branch_name}</span> : null}
+            {place ? <span className="rc-place">{place}</span> : null}
+          </div>
+        ) : null}
+      </div>
     </article>
   );
 }

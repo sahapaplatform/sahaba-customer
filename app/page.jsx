@@ -12,7 +12,7 @@ const catsOf = (r) => { const seen = new Set(); const out = []; String(r.cuisine
 const typeOf = (r) => { const l = String(r.store_type || "").replace(/\s+/g, " ").trim(); return l ? { k: catKey(l), label: l } : null; };
 
 export default function Home() {
-  const { t, toggle } = useLang();
+  const { t, lang, toggle } = useLang();
   const [locs, setLocs] = useState(null);
   const [err, setErr] = useState("");
   const [gov, setGov] = useState("");
@@ -117,7 +117,7 @@ export default function Home() {
             {listErr && <div className="err">{listErr}</div>}
             {!list && !listErr && <div className="skel" style={{ height: 92, borderRadius: 18 }} />}
             {list && list.length === 0 && !listErr && <div className="note">{t("no_restaurants")}</div>}
-            {shown.map((r) => <RestaurantCard key={r.id} r={r} t={t} />)}
+            {shown.map((r) => <RestaurantCard key={r.id} r={r} t={t} lang={lang} />)}
           </section>
         )}
 
