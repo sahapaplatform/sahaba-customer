@@ -5,6 +5,7 @@ import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import { nameParts } from "../../lib/nameparts";
 import { splitCats } from "../../lib/cats";
+import { branchChip } from "../../lib/chip";
 
 // One restaurant row in the home list (RTL): a rounded square cover tile on the right with the logo
 // as a small white box on its top corner, the badge in its own slot between the tile and the text,
@@ -40,6 +41,7 @@ export default function RestaurantCard({ r, t, lang }) {
   const fee = r.delivery_fee != null ? money(r.delivery_fee, t)
     : r.delivery_fee_from != null ? money(r.delivery_fee_from, t) : "";
   const place = [r.area_name || r.district_name, r.governorate_name].filter(Boolean).join(" · ");
+  const chip = branchChip(r, lang || "ar");
   const parts = nameParts(r.name);
   const cover = r.cover_url || null;
   const open = !!r.is_open_for_orders;
@@ -65,9 +67,9 @@ export default function RestaurantCard({ r, t, lang }) {
         ) : null}
         {kind ? <div className="rc-row rc-kind"><span className="rc-it">{kind}</span></div> : null}
         {discs.length ? <div className={"rc-disc" + (discs.length > 1 ? " multi" : "")}>{discs.map((x, i) => <span key={i} title={x.text} style={discStyle(x.d)}>{x.text}</span>)}</div> : null}
-        {(r.branch_name || place) ? (
+        {(chip.text || place) ? (
           <div className="rc-row rc-sub">
-            {r.branch_name ? <span className="rc-branch">{r.branch_name}</span> : null}
+            {chip.text ? <span className="rc-branch" style={chip.style}>{chip.text}</span> : null}
             {place ? <span className="rc-place">{place}</span> : null}
           </div>
         ) : null}

@@ -1,5 +1,6 @@
 "use client";
 import { discStyle } from "../../lib/price";
+import { branchChip } from "../../lib/chip";
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import { nameParts } from "../../lib/nameparts";
@@ -8,6 +9,7 @@ import { splitCats } from "../../lib/cats";
 // Cover + header card of a restaurant page: name, badge, cuisines, address,
 // open pill (with optional branch), delivery-by, time and fee.
 export default function RestaurantHeader({ r, zones0, t, lang }) {
+  const chip = branchChip(r, lang || "ar");
   const customText = (lang === "ar" ? (r.badge_text_ar || r.badge_text_en) : (r.badge_text_en || r.badge_text_ar)) || "";
   let badge = null;
   if (customText || r.is_new) {
@@ -34,7 +36,7 @@ export default function RestaurantHeader({ r, zones0, t, lang }) {
         <div className="rh-top">
           <div className="rh-logobox">
             <div className="rh-logo">{r.logo_url ? <img src={img(r.logo_url, 300)} alt="" /> : <span>{r.name.slice(0, 1)}</span>}</div>
-            {r.branch_name ? <span className="rh-branch" title={r.branch_name}>{r.branch_name}</span> : null}
+            {chip.text ? <span className="rh-branch" title={chip.text} style={chip.style}>{chip.text}</span> : null}
           </div>
           <div className="rh-info">
             <h1 className="rh-title">{badge ? <span className="rh-new" style={badge.style}>{badge.text}</span> : null}<span className="rh-nm">{nameParts(r.name).map((x, i) => <span key={i}>{i > 0 ? " &\u00A0" : null}<bdi>{x}</bdi></span>)}</span></h1>
