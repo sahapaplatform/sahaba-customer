@@ -22,8 +22,12 @@ export default function Home() {
     getLocations()
       .then((r) => {
         setLocs(r.governorates || []);
-        if (saved && (r.governorates || []).some((g) => String(g.id) === String(saved.gov))) {
-          setGov(String(saved.gov)); setDist(saved.dist || ""); setArea(saved.area || "");
+        // a saved district/area may have been deleted since: keep only what still exists
+        const g = saved ? (r.governorates || []).find((x) => String(x.id) === String(saved.gov)) : null;
+        if (g) {
+          const d = (g.districts || []).find((x) => String(x.id) === String(saved.dist));
+          const a = d ? (d.areas || []).find((x) => String(x.id) === String(saved.area)) : null;
+          setGov(String(g.id)); setDist(d ? String(d.id) : ""); setArea(a ? String(a.id) : "");
         }
       })
       .catch((e) => setErr(t(e.code) !== e.code ? t(e.code) : t("err")));
