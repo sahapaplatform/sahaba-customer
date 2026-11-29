@@ -106,8 +106,8 @@ export default function Home() {
                 <div className="body">
                   <h3>{r.name}</h3>
                   <div className="desc">{[r.district_name, r.area_name, r.address].filter(Boolean).join(" · ")}</div>
-                  <div className="between" style={{ marginTop: 6 }}>
-                    <div className="price">
+                  <div className="between" style={{ marginTop: 6, flexWrap: "wrap", gap: 6 }}>
+                    <div className="price" style={{ whiteSpace: "nowrap" }}>
                       {r.delivery_fee != null ? `${t("delivery")} ${money(r.delivery_fee, t)}`
                         : r.delivery_fee_from != null ? `${t("delivery_from")} ${money(r.delivery_fee_from, t)}`
                         : ""}
