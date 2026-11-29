@@ -93,7 +93,7 @@ export default function Page() {
         </div>
       </section>
 
-      {!r.is_open_for_orders && <div className="pad" style={{ marginTop: 12 }}><div className="note">{t("closed")}</div></div>}
+      {!r.is_open_for_orders && <div className="pad" style={{ marginTop: 12 }}><div className="note" role="status">⚠️ {t("closed")}</div></div>}
 
       {cats.length > 1 && (
         <nav className="cats"><div className="scroll">
@@ -117,7 +117,7 @@ export default function Page() {
                   {it.description ? <div className="desc">{it.description}</div> : null}
                   <div className="between" style={{ marginTop: 6 }}>
                     <div className="price">{it.pricing_mode === "variants" ? t("from") + " " + money(minPrice, t) : money(minPrice, t)}</div>
-                    {off ? <span className="soldout">{t("sold_out")}</span> : (
+                    {off ? <span className="soldout">{t("sold_out")}</span> : !r.is_open_for_orders ? null : (
                       <button className="addbtn" aria-label={t("add")} disabled={!r.is_open_for_orders} onClick={(e) => { e.stopPropagation(); setPick(it); }}>+</button>
                     )}
                   </div>
