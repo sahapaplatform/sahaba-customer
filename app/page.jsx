@@ -1,7 +1,15 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { useLang, money } from "../lib/i18n";
-import { getLocations, getRestaurants, img, store } from "../lib/api";
+import { useLang } from "../lib/i18n";
+import { getLocations, getRestaurants, store } from "../lib/api";
+import PlacePicker from "../components/home/PlacePicker";
+import RestaurantCard from "../components/home/RestaurantCard";
+
+// categories come from the restaurants themselves: only ones that exist, spelling merged
+const catKey = (x) => x.normalize("NFKC").replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/\s+/g, " ").trim().toLowerCase();
+const catsOf = (r) => { const seen = new Set(); const out = []; String(r.cuisine || "").split(/[,،;؛]/).map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean).forEach((x) => { const k = catKey(x); if (!seen.has(k)) { seen.add(k); out.push({ k, label: x }); } }); return out; };
+// store types (restaurants, cafes, supermarkets...) are typed in the admin: only types that exist show up
+const typeOf = (r) => { const l = String(r.store_type || "").replace(/\s+/g, " ").trim(); return l ? { k: catKey(l), label: l } : null; };
 
 export default function Home() {
   const { t, toggle } = useLang();
@@ -58,11 +66,6 @@ export default function Home() {
     return () => { live = false; };
   }, [gov, dist, area]);
 
-  // categories come from the restaurants themselves: only ones that exist, spelling merged
-  const catKey = (x) => x.normalize("NFKC").replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/\s+/g, " ").trim().toLowerCase();
-  const catsOf = (r) => { const seen = new Set(); const out = []; String(r.cuisine || "").split(/[,،;؛]/).map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean).forEach((x) => { const k = catKey(x); if (!seen.has(k)) { seen.add(k); out.push({ k, label: x }); } }); return out; };
-  // store types (restaurants, cafes, supermarkets...) are typed in the admin: only types that exist show up
-  const typeOf = (r) => { const l = String(r.store_type || "").replace(/\s+/g, " ").trim(); return l ? { k: catKey(l), label: l } : null; };
   const types = useMemo(() => { const m = new Map(); (list || []).forEach((r) => { const t0 = typeOf(r); if (t0 && !m.has(t0.k)) m.set(t0.k, t0.label); }); return [...m].map(([k, label]) => ({ k, label })); }, [list]);
   const activeType = types.some((x) => x.k === type) ? type : "";
   const inType = (list || []).filter((r) => !activeType || (typeOf(r) && typeOf(r).k === activeType));
@@ -82,44 +85,15 @@ export default function Home() {
         <h1 className="home-h1">{t("home_title")}</h1>
         <p className="mute home-sub">{t("area_hint")}</p>
 
-        {collapsed && gov ? (
-          <div className="placebar">
-            <span className="pin">📍</span>
-            <span className="txt">{place}</span>
-            <button className="btn sm ghost" onClick={() => setCollapsed(false)}>{t("change")}</button>
-          </div>
-        ) : (
-        <div className="card picker">
-          <div className="field first">
-            <label>{t("governorate")}</label>
-            <select className="input" value={gov} onChange={(e) => { setGov(e.target.value); setDist(""); setArea(""); }}>
-              <option value="">{t("pick_gov")}</option>
-              {(locs || []).map((g) => <option key={g.id} value={g.id}>{g.name_ar}</option>)}
-            </select>
-          </div>
-          {govObj && (
-            <div className="grid2 picker-row">
-              <div className="field">
-                <label>{t("district")} <span className="mute">({t("optional")})</span></label>
-                <select className="input" value={dist} onChange={(e) => { setDist(e.target.value); setArea(""); }}>
-                  <option value="">{t("pick_district")}</option>
-                  {(govObj.districts || []).map((d) => <option key={d.id} value={d.id}>{d.name_ar}</option>)}
-                </select>
-              </div>
-              {distObj && (
-                <div className="field">
-                  <label>{t("area")} <span className="mute">({t("optional")})</span></label>
-                  <select className="input" value={area} onChange={(e) => setArea(e.target.value)}>
-                    <option value="">{t("pick_area")}</option>
-                    {areas.map((a) => <option key={a.id} value={a.id}>{a.name_ar}</option>)}
-                  </select>
-                </div>
-              )}
-            </div>
-          )}
-          {gov && <button className="btn sm dark done" onClick={() => setCollapsed(true)}>{t("done")}</button>}
-        </div>
-        )}
+        <PlacePicker
+          collapsed={collapsed} gov={gov} dist={dist} area={area}
+          locs={locs} govObj={govObj} distObj={distObj} areas={areas} place={place} t={t}
+          onGov={(v) => { setGov(v); setDist(""); setArea(""); }}
+          onDist={(v) => { setDist(v); setArea(""); }}
+          onArea={setArea}
+          onExpand={() => setCollapsed(false)}
+          onCollapse={() => setCollapsed(true)}
+        />
 
         {err && <div className="err" style={{ marginTop: "var(--sp-3)" }}>{err}</div>}
 
@@ -143,25 +117,7 @@ export default function Home() {
             {listErr && <div className="err">{listErr}</div>}
             {!list && !listErr && <div className="skel" style={{ height: 92, borderRadius: 18 }} />}
             {list && list.length === 0 && !listErr && <div className="note">{t("no_restaurants")}</div>}
-            {shown.map((r) => (
-              <article key={r.id} className="item" style={{ cursor: "pointer" }} onClick={() => (location.href = "/" + r.slug)}>
-                <div className="body">
-                  <h3>{r.name}</h3>
-                  {(r.store_type || r.cuisine) && <div className="kind">{[r.store_type, r.cuisine].filter(Boolean).join(" · ")}</div>}
-                  <div className="desc">{[r.district_name, r.area_name, r.address].filter(Boolean).join(" · ")}</div>
-                  <div className="between" style={{ marginTop: "var(--sp-2)", flexWrap: "wrap", gap: "var(--sp-2)" }}>
-                    <div className="price" style={{ whiteSpace: "nowrap" }}>
-                      {r.delivery_fee != null ? `${t("delivery")} ${money(r.delivery_fee, t)}`
-                        : r.delivery_fee_from != null ? `${t("delivery_from")} ${money(r.delivery_fee_from, t)}`
-                        : ""}
-                    </div>
-                    <span className={"tag " + (r.is_open_for_orders ? "ok" : "bad")}>{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
-                  </div>
-                </div>
-                {r.logo_url ? <img className="thumb" src={img(r.logo_url, 300)} alt="" loading="lazy" />
-                  : <div className="thumb ph">🍽️</div>}
-              </article>
-            ))}
+            {shown.map((r) => <RestaurantCard key={r.id} r={r} t={t} />)}
           </section>
         )}
 

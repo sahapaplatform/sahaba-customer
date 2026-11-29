@@ -4,7 +4,7 @@ import { Cairo, Inter } from "next/font/google";
 const cairo = Cairo({ subsets: ["arabic", "latin"], weight: ["400", "600", "700", "800"], display: "swap", variable: "--font-cairo" });
 const inter = Inter({ subsets: ["latin"], weight: ["400", "600", "700", "800"], display: "swap", variable: "--font-inter" });
 import { LangProvider } from "../lib/i18n";
-import ActiveOrders from "./ActiveOrders";
+import ActiveOrders from "../components/ActiveOrders";
 
 export const metadata = {
   title: "سحابة | Sahaba",
