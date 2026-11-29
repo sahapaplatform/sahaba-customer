@@ -12,5 +12,5 @@ export default function Return() {
     } catch {}
     setNone(true);
   }, []);
-  return <main className="app"><div className="pad" style={{ paddingTop: 24 }}>{none ? <a href="/">{t("back")}</a> : <p className="mute">{t("loading")}</p>}</div></main>;
+  return <main className="app"><div className="pad" style={{ paddingTop: "var(--sp-5)" }}>{none ? <a href="/">{t("back")}</a> : <p className="mute">{t("loading")}</p>}</div></main>;
 }

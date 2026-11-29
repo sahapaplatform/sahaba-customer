@@ -53,14 +53,14 @@ export default function Page() {
 
   if (error) return (
     <main className="app"><div className="topbar"><div className="in"><div className="brand"><div className="ava">M</div><div className="nm">Menue</div></div><div style={{ flex: 1 }} /><button className="iconbtn" onClick={toggle}>{t("lang")}</button></div></div>
-      <div className="pad" style={{ paddingTop: 40 }}><div className="err">{error}</div><a className="btn ghost" style={{ marginTop: 12 }} href="/">{t("back")}</a></div></main>
+      <div className="pad" style={{ paddingTop: "var(--sp-6)" }}><div className="err">{error}</div><a className="btn ghost" style={{ marginTop: "var(--sp-3)" }} href="/">{t("back")}</a></div></main>
   );
   if (!menu) return (
-    <main className="app"><div className="pad" style={{ paddingTop: 24 }}>
+    <main className="app"><div className="pad" style={{ paddingTop: "var(--sp-5)" }}>
       <div className="skel" style={{ height: 132, borderRadius: 22 }} />
-      <div className="skel" style={{ marginTop: 16, width: "50%" }} />
-      <div className="skel" style={{ marginTop: 12, height: 92, borderRadius: 18 }} />
-      <div className="skel" style={{ marginTop: 10, height: 92, borderRadius: 18 }} />
+      <div className="skel" style={{ marginTop: "var(--sp-4)", width: "50%" }} />
+      <div className="skel" style={{ marginTop: "var(--sp-3)", height: 92, borderRadius: 18 }} />
+      <div className="skel" style={{ marginTop: "var(--sp-3)", height: 92, borderRadius: 18 }} />
     </div></main>
   );
 
@@ -116,7 +116,7 @@ export default function Page() {
         </div>
       </section>
 
-      {!r.is_open_for_orders && <div className="pad" style={{ marginTop: 12 }}><div className="note" role="status">⚠️ {t("closed")}</div></div>}
+      {!r.is_open_for_orders && <div className="pad" style={{ marginTop: "var(--sp-3)" }}><div className="note" role="status">⚠️ {t("closed")}</div></div>}
 
       {cats.length > 1 && (
         <nav className="cats"><div className="scroll">
@@ -129,7 +129,7 @@ export default function Page() {
       {cats.map((c, ci) => (
         <section key={c.id} className="section" ref={(el) => (secs.current[c.id] = el)}>
           <div className="sec-head"><h2>{c.name}</h2><span className="cnt">{c.items.length} {t("items")}</span></div>
-          {c.description ? <p className="mute" style={{ marginBottom: 8 }}>{c.description}</p> : null}
+          {c.description ? <p className="mute" style={{ marginBottom: "var(--sp-2)" }}>{c.description}</p> : null}
           {c.items.map((it, ii) => {
             const minPrice = it.pricing_mode === "variants" && it.variants?.length ? Math.min(...it.variants.map((v) => Number(v.price))) : Number(it.base_price || 0);
             const off = it.is_available === false;
@@ -138,7 +138,7 @@ export default function Page() {
                 <div className="body">
                   <h3>{it.name}</h3>
                   {it.description ? <div className="desc">{it.description}</div> : null}
-                  <div className="between" style={{ marginTop: 6 }}>
+                  <div className="between" style={{ marginTop: "var(--sp-2)" }}>
                     <div className="price">{it.pricing_mode === "variants" ? t("from") + " " + money(minPrice, t) : money(minPrice, t)}</div>
                     {off ? <span className="soldout">{t("sold_out")}</span> : !r.is_open_for_orders ? null : (
                       <button className="addbtn" aria-label={t("add")} disabled={!r.is_open_for_orders} onClick={(e) => { e.stopPropagation(); setPick(it); }}>+</button>
@@ -175,9 +175,9 @@ export default function Page() {
               {cart.length === 0 ? (
                 <div className="center" style={{ padding: "24px 0" }}>
                   <div style={{ fontSize: 40 }}>🛒</div>
-                  <p style={{ fontWeight: 800, marginTop: 8 }}>{t("empty")}</p>
+                  <p style={{ fontWeight: 800, marginTop: "var(--sp-2)" }}>{t("empty")}</p>
                   <p className="mute">{t("empty_hint")}</p>
-                  <button className="btn ghost" style={{ marginTop: 14 }} onClick={() => setShowCart(false)}>{t("browse")}</button>
+                  <button className="btn ghost" style={{ marginTop: "var(--sp-4)" }} onClick={() => setShowCart(false)}>{t("browse")}</button>
                 </div>
               ) : cart.map((l) => (
                 <div key={l.key} className="line">
@@ -188,7 +188,7 @@ export default function Page() {
                   </div>
                   <div style={{ textAlign: "center" }}>
                     <div className="pr">{money(l.unit * l.qty, t)}</div>
-                    <div className="qty" style={{ marginTop: 6, gap: 8 }}>
+                    <div className="qty" style={{ marginTop: "var(--sp-2)", gap: "var(--sp-2)" }}>
                       <button onClick={() => setQty(l.key, -1)}>−</button><span className="n">{l.qty}</span><button onClick={() => setQty(l.key, 1)}>+</button>
                     </div>
                   </div>
@@ -197,9 +197,9 @@ export default function Page() {
             </div>
             {cart.length > 0 && (
               <div className="foot">
-                <div className="between" style={{ marginBottom: 10 }}><span className="mute">{t("subtotal")}</span><b>{money(subtotal, t)}</b></div>
+                <div className="between" style={{ marginBottom: "var(--sp-3)" }}><span className="mute">{t("subtotal")}</span><b>{money(subtotal, t)}</b></div>
                 <button className="btn" disabled={!r.is_open_for_orders} onClick={() => { setShowCart(false); setShowCheckout(true); }}>{t("checkout")} · {money(subtotal, t)}</button>
-                <button className="btn ghost" style={{ marginTop: 8, padding: 10, fontSize: 14 }} onClick={() => setCart([])}>{t("clear")}</button>
+                <button className="btn ghost" style={{ marginTop: "var(--sp-2)", padding: "var(--sp-3)", fontSize: "var(--fs-sm)" }} onClick={() => setCart([])}>{t("clear")}</button>
               </div>
             )}
           </div>
@@ -288,7 +288,7 @@ function ItemSheet({ item, onClose, onAdd, t, readOnly }) {
         </div>
         {readOnly ? <div className="pbar"><div className="phint">{t("closed")}</div></div> : <div className="pbar">
           {!ready && <div className="phint">{t("complete_choices")}</div>}
-          <div className="row" style={{ gap: 10 }}>
+          <div className="row" style={{ gap: "var(--sp-3)" }}>
             <div className="qty big"><button onClick={() => setQty(qty + 1)}>+</button><span className="n">{qty}</span><button onClick={() => setQty(Math.max(1, qty - 1))}>−</button></div>
             <button className="btn" style={{ flex: 1 }} disabled={!ready}
               onClick={() => onAdd({ item_id: item.id, name: item.name, variant_id: vid, variant_name: v?.name, mods, mod_names: mods.map((id) => optMap[id].name), unit, qty, notes })}>
@@ -459,7 +459,7 @@ function Checkout({ slug, menu, cart, subtotal, onClose, t, lang }) {
         <div className="grab" />
         <div className="head"><div><h2>{t("checkout")}</h2><div className="mute">{cart.reduce((s, l) => s + l.qty, 0)} {t("items")} · {money(total, t)}</div></div><button className="close" onClick={onClose} disabled={busy}>✕</button></div>
         <div className="body">
-          <div className="block" style={{ marginTop: 4 }}>
+          <div className="block" style={{ marginTop: "var(--sp-1)" }}>
             <div className="lbl">{t("order_type")}</div>
             <div className="grid2">
               {zones.length > 0 && (
@@ -493,10 +493,10 @@ function Checkout({ slug, menu, cart, subtotal, onClose, t, lang }) {
               </div>
               <div className="field"><label>{t("address")}</label><input className="input" value={f.delivery_address} onChange={set("delivery_address")} placeholder={t("address_ph")} /></div>
               <div className="field"><label>{t("landmark")}</label><input className="input" value={f.address_landmark} onChange={set("address_landmark")} /></div>
-              <div className="grid3" style={{ marginTop: 12 }}>
-                <div><label style={{ fontSize: 13, fontWeight: 800, color: "#4A4038" }}>{t("building")}</label><input className="input" value={f.building_number} onChange={set("building_number")} /></div>
-                <div><label style={{ fontSize: 13, fontWeight: 800, color: "#4A4038" }}>{t("floor")}</label><input className="input" value={f.floor_number} onChange={set("floor_number")} /></div>
-                <div><label style={{ fontSize: 13, fontWeight: 800, color: "#4A4038" }}>{t("apt")}</label><input className="input" value={f.apartment_number} onChange={set("apartment_number")} /></div>
+              <div className="grid3" style={{ marginTop: "var(--sp-3)" }}>
+                <div><label style={{ fontSize: "var(--fs-sm)", fontWeight: 800, color: "#4A4038" }}>{t("building")}</label><input className="input" value={f.building_number} onChange={set("building_number")} /></div>
+                <div><label style={{ fontSize: "var(--fs-sm)", fontWeight: 800, color: "#4A4038" }}>{t("floor")}</label><input className="input" value={f.floor_number} onChange={set("floor_number")} /></div>
+                <div><label style={{ fontSize: "var(--fs-sm)", fontWeight: 800, color: "#4A4038" }}>{t("apt")}</label><input className="input" value={f.apartment_number} onChange={set("apartment_number")} /></div>
               </div>
             </div>
           )}
@@ -517,7 +517,7 @@ function Checkout({ slug, menu, cart, subtotal, onClose, t, lang }) {
 
           <div className="block">
             <div className="lbl">{t("coupon")}</div>
-            <div style={{ display: "flex", gap: 8 }}>
+            <div style={{ display: "flex", gap: "var(--sp-2)" }}>
               <input className="input" style={{ flex: 1 }} value={f.coupon_code} dir="ltr" placeholder={t("coupon_ph")}
                 onChange={(e) => { setF({ ...f, coupon_code: e.target.value }); if (!e.target.value.trim()) setApplied(""); }}
                 onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(); } }} />
@@ -525,16 +525,16 @@ function Checkout({ slug, menu, cart, subtotal, onClose, t, lang }) {
                 {couponBusy ? t("coupon_checking") : t("coupon_apply")}
               </button>
             </div>
-            {!f.coupon_code.trim() && <div className="mute" style={{ fontSize: 12, marginTop: 6 }}>{t("coupon_hint")}</div>}
-            {couponBusy && <div className="mute" style={{ fontSize: 12, marginTop: 6 }}>{t("coupon_checking")}</div>}
+            {!f.coupon_code.trim() && <div className="mute" style={{ fontSize: "var(--fs-xs)", marginTop: "var(--sp-2)" }}>{t("coupon_hint")}</div>}
+            {couponBusy && <div className="mute" style={{ fontSize: "var(--fs-xs)", marginTop: "var(--sp-2)" }}>{t("coupon_checking")}</div>}
             {couponChecked && coupon && coupon.ok && (
-              <div style={{ marginTop: 6, color: "#1B7F3B", fontWeight: 700 }}>✅ {t("coupon_ok")} {money(coupon.discount, t)}</div>
+              <div style={{ marginTop: "var(--sp-2)", color: "#1B7F3B", fontWeight: 700 }}>✅ {t("coupon_ok")} {money(coupon.discount, t)}</div>
             )}
             {couponChecked && coupon && !coupon.ok && (
-              <div className="err" style={{ marginTop: 6 }}>❌ {t(coupon.error) !== coupon.error ? t(coupon.error) : t("INVALID_COUPON")}</div>
+              <div className="err" style={{ marginTop: "var(--sp-2)" }}>❌ {t(coupon.error) !== coupon.error ? t(coupon.error) : t("INVALID_COUPON")}</div>
             )}
-            {qErr && <div className="err" style={{ marginTop: 6 }}>{qErr}</div>}
-            <div className="lbl" style={{ marginTop: 12 }}>{t("notes_order")}</div>
+            {qErr && <div className="err" style={{ marginTop: "var(--sp-2)" }}>{qErr}</div>}
+            <div className="lbl" style={{ marginTop: "var(--sp-3)" }}>{t("notes_order")}</div>
             <textarea className="input" rows={2} value={f.customer_notes} onChange={set("customer_notes")} placeholder={t("notes_order_ph")} />
           </div>
 
@@ -544,22 +544,22 @@ function Checkout({ slug, menu, cart, subtotal, onClose, t, lang }) {
             {type === "delivery" && <div className="r"><span>{t("delivery")}</span><span>{q ? money(q.delivery_fee, t) : z ? money(delivery, t) : "—"}</span></div>}
             {q && Number(q.discount) > 0 && <div className="r" style={{ color: "#1B7F3B", fontWeight: 800 }}><span>{t("discount")}</span><span>− {money(q.discount, t)}</span></div>}
             <div className="r total"><span>{t("total")}</span><span>{money(total, t)}</span></div>
-            {pay === "cash" && <div className="note" style={{ marginTop: 8 }}>💵 {cashLabel} — {cashDesc}</div>}
+            {pay === "cash" && <div className="note" style={{ marginTop: "var(--sp-2)" }}>💵 {cashLabel} — {cashDesc}</div>}
           </div>
 
-          <div ref={widget} style={{ marginTop: 12 }} />
-          {SITE_KEY && ts === "loading" && <div className="mute" style={{ fontSize: 12, marginTop: 6 }}>{t("captcha_wait")}</div>}
+          <div ref={widget} style={{ marginTop: "var(--sp-3)" }} />
+          {SITE_KEY && ts === "loading" && <div className="mute" style={{ fontSize: "var(--fs-xs)", marginTop: "var(--sp-2)" }}>{t("captcha_wait")}</div>}
           {SITE_KEY && ts === "error" && (
-            <div className="err" style={{ marginTop: 6, display: "flex", gap: 10, alignItems: "center", justifyContent: "space-between" }}>
+            <div className="err" style={{ marginTop: "var(--sp-2)", display: "flex", gap: "var(--sp-3)", alignItems: "center", justifyContent: "space-between" }}>
               <span>{tsMsg || t("captcha_failed")}</span>
               <button className="btn ghost" style={{ width: "auto", padding: "6px 14px", flex: "0 0 auto" }} onClick={renderWidget}>{t("retry")}</button>
             </div>
           )}
           {err && <div className="err">{err}</div>}
-          <button className="btn" style={{ marginTop: 12 }} disabled={busy} onClick={submit}>
+          <button className="btn" style={{ marginTop: "var(--sp-3)" }} disabled={busy} onClick={submit}>
             {busy ? t("working") : pay === "cash" ? t("place") + " · " + money(total, t) : t("place_pay") + " · " + money(total, t)}
           </button>
-          <p className="mute center" style={{ marginTop: 8, fontSize: 12 }}>🔒 {t("secure")}</p>
+          <p className="mute center" style={{ marginTop: "var(--sp-2)", fontSize: "var(--fs-xs)" }}>🔒 {t("secure")}</p>
         </div>
       </div>
     </Scrim>

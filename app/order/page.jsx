@@ -59,10 +59,10 @@ function View() {
     setBusy(false);
   };
 
-  if (!id || !token) return <main className="app"><div className="pad" style={{ paddingTop: 24 }}><a className="btn ghost" href="/">{t("back")}</a></div></main>;
+  if (!id || !token) return <main className="app"><div className="pad" style={{ paddingTop: "var(--sp-5)" }}><a className="btn ghost" href="/">{t("back")}</a></div></main>;
   if (!o) return (
-    <main className="app"><div className="pad" style={{ paddingTop: 24 }}>
-      {err ? <div className="err">{err}</div> : <><div className="skel" style={{ height: 110, borderRadius: 22 }} /><div className="skel" style={{ marginTop: 14, height: 120, borderRadius: 18 }} /></>}
+    <main className="app"><div className="pad" style={{ paddingTop: "var(--sp-5)" }}>
+      {err ? <div className="err">{err}</div> : <><div className="skel" style={{ height: 110, borderRadius: 22 }} /><div className="skel" style={{ marginTop: "var(--sp-4)", height: 120, borderRadius: 18 }} /></>}
     </div></main>
   );
 
@@ -83,8 +83,8 @@ function View() {
       <section className="status-hero">
         <div className="num">{o.order_type === "pickup" ? "🏬 " + t("pickup") : "🛵 " + t("delivery_t")}</div>
         <h1>{t("s_" + o.status)}</h1>
-        <p style={{ opacity: 0.82, marginTop: 4, fontSize: 14 }}>{t("d_" + o.status)}</p>
-        <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <p style={{ opacity: 0.82, marginTop: "var(--sp-1)", fontSize: "var(--fs-sm)" }}>{t("d_" + o.status)}</p>
+        <div style={{ marginTop: "var(--sp-3)", display: "flex", gap: "var(--sp-2)", flexWrap: "wrap" }}>
           {o.status === "cancelled" ? <span className="pill bad">{t("s_cancelled")}</span> : <span className="pill live">● {t("live")}</span>}
           {cash && !paid ? <span className="pill warn">💵 {o.order_type === "delivery" ? t("cash_due_d") : t("cash_due")}</span> : paid ? <span className="pill ok">✓ {t("paid")}</span> : null}
         </div>
@@ -104,8 +104,8 @@ function View() {
         <div className="pad">
           <div className="card">
             <div className="between"><span style={{ fontWeight: 800 }}>{t("payment_state")}</span><span className="pill warn">{o.payment_status === "failed" ? t("failed") : t("pending")}</span></div>
-            <button className="btn" style={{ marginTop: 12 }} disabled={busy} onClick={retry}>{o.payment_status === "failed" ? t("retry_pay") : t("pay_now")} · {money(o.total, t)}</button>
-            {walletWait && <div className="mute" style={{ marginTop: 10 }}>{t("wallet_wait")}</div>}
+            <button className="btn" style={{ marginTop: "var(--sp-3)" }} disabled={busy} onClick={retry}>{o.payment_status === "failed" ? t("retry_pay") : t("pay_now")} · {money(o.total, t)}</button>
+            {walletWait && <div className="mute" style={{ marginTop: "var(--sp-3)" }}>{t("wallet_wait")}</div>}
           </div>
         </div>
       )}
@@ -113,7 +113,7 @@ function View() {
       {(o.order_type === "pickup" ? o.status === "ready" : o.status === "out_for_delivery") && (
         <div className="pad">
           <div className="card">
-            <div className="mute" style={{ marginBottom: 10 }}>{t("received_ask")}</div>
+            <div className="mute" style={{ marginBottom: "var(--sp-3)" }}>{t("received_ask")}</div>
             <button className="btn btn-pulse" data-testid="received" disabled={busy} onClick={confirmReceived}>🎉 {t("received_btn")}</button>
           </div>
         </div>
@@ -140,10 +140,10 @@ function View() {
 
       <div className="pad">
         <div className="card">
-          <h3 style={{ fontSize: 16, marginBottom: 6 }}>{t("items")}</h3>
+          <h3 style={{ fontSize: "var(--fs-md)", marginBottom: "var(--sp-2)" }}>{t("items")}</h3>
           {(data.items || []).map((it, i) => (
             <div key={i} className="line">
-              <span className="qty" style={{ padding: "2px 8px", fontSize: 13, fontWeight: 800 }}>{it.quantity}×</span>
+              <span className="qty" style={{ padding: "2px 8px", fontSize: "var(--fs-sm)", fontWeight: 800 }}>{it.quantity}×</span>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="nm">{it.name}</div>
                 {it.variant ? <div className="meta">{it.variant}</div> : null}
@@ -153,19 +153,19 @@ function View() {
               <span className="pr">{money(it.total_price ?? 0, t)}</span>
             </div>
           ))}
-          <div className="sum" style={{ marginTop: 10, border: 0, padding: 0 }}>
+          <div className="sum" style={{ marginTop: "var(--sp-3)", border: 0, padding: 0 }}>
             {o.subtotal != null && <div className="r"><span>{t("subtotal")}</span><span>{money(o.subtotal, t)}</span></div>}
             {o.service_fee != null && <div className="r"><span>{t("service_fee")}</span><span>{money(o.service_fee, t)}</span></div>}
             {Number(o.delivery_fee) > 0 && <div className="r"><span>{t("delivery")}</span><span>{money(o.delivery_fee, t)}</span></div>}
             {Number(o.coupon_discount) > 0 && <div className="r"><span>{t("discount")}</span><span>−{money(o.coupon_discount, t)}</span></div>}
             <div className="r total"><span>{t("total")}</span><span data-testid="total">{money(o.total, t)}</span></div>
           </div>
-          <div className="between" style={{ marginTop: 8 }}>
+          <div className="between" style={{ marginTop: "var(--sp-2)" }}>
             <span className="mute">{t("payment_state")}</span>
             <span className={paid ? "pill ok" : "pill warn"} data-testid="pay">{paid ? t("paid") : cash ? (o.order_type === "delivery" ? t("cash_due_d") : t("cash_due")) : t("pending")}</span>
           </div>
         </div>
-        <a className="btn ghost" style={{ marginTop: 12 }} href={slug ? "/" + slug : "/"}>{t("back")}</a>
+        <a className="btn ghost" style={{ marginTop: "var(--sp-3)" }} href={slug ? "/" + slug : "/"}>{t("back")}</a>
       </div>
       {err && <div className="pad"><div className="err">{err}</div></div>}
     </main>

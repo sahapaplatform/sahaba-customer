@@ -101,12 +101,12 @@ export default function ActiveOrders() {
       {rows.map((r) => (
         <a key={r.id} style={{ "--c": STATUS_COLOR[r.st] || "#E4570F" }} data-status={r.st} className={"ao-bar" + (alertIds.includes(r.id) ? " ao-alert" : "")} data-alert={alertIds.includes(r.id) ? "1" : "0"} href={"/order?id=" + r.id + "&token=" + encodeURIComponent(r.token)}
            onClick={() => ack(r.id)}>
-          <span style={{ fontSize: 20 }}>🧾</span>
+          <span style={{ fontSize: "var(--fs-lg)" }}>🧾</span>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: "block", fontWeight: 800, fontSize: 14 }}>{t("my_order")}{r.n ? " #" + r.n : ""}</span>
-            <span style={{ display: "block", fontSize: 12.5, opacity: 0.8 }}>{r.st ? t("s_" + r.st) : ""}</span>
+            <span style={{ display: "block", fontWeight: 800, fontSize: "var(--fs-sm)" }}>{t("my_order")}{r.n ? " #" + r.n : ""}</span>
+            <span style={{ display: "block", fontSize: "var(--fs-xs)", opacity: 0.8 }}>{r.st ? t("s_" + r.st) : ""}</span>
           </span>
-          <span style={{ background: "#fff", color: "var(--c)", borderRadius: 999, padding: "6px 12px", fontWeight: 800, fontSize: 13 }}>{t("track")}</span>
+          <span style={{ background: "#fff", color: "var(--c)", borderRadius: 999, padding: "6px 12px", fontWeight: 800, fontSize: "var(--fs-sm)" }}>{t("track")}</span>
         </a>
       ))}
     </div>

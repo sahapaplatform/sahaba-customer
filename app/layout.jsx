@@ -1,4 +1,8 @@
 import "./globals.css";
+import { Cairo, Inter } from "next/font/google";
+
+const cairo = Cairo({ subsets: ["arabic", "latin"], weight: ["400", "600", "700", "800"], display: "swap", variable: "--font-cairo" });
+const inter = Inter({ subsets: ["latin"], weight: ["400", "600", "700", "800"], display: "swap", variable: "--font-inter" });
 import { LangProvider } from "../lib/i18n";
 import ActiveOrders from "./ActiveOrders";
 
@@ -10,12 +14,7 @@ export const viewport = { width: "device-width", initialScale: 1, themeColor: "#
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ar" dir="rtl">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
-      </head>
+    <html lang="ar" dir="rtl" className={`${cairo.variable} ${inter.variable}`}>
       <body><LangProvider><ActiveOrders />{children}</LangProvider></body>
     </html>
   );

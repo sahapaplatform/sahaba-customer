@@ -64,18 +64,18 @@ export default function Home() {
   const shown = (list || []).filter((r) => !activeCat || catsOf(r).some((c) => c.k === activeCat));
 
   return (
-    <main className="app" style={{ paddingBottom: 24 }}>
+    <main className="app" style={{ paddingBottom: "var(--sp-5)" }}>
       <div className="topbar"><div className="in">
         <div className="brand"><div className="ava">M</div><div><div className="nm">Menue</div><div className="sub">{t("home_sub")}</div></div></div>
         <div style={{ flex: 1 }} />
         <button className="iconbtn" onClick={toggle}>{t("lang")}</button>
       </div></div>
 
-      <div className="pad" style={{ paddingTop: 18 }}>
-        <h1 style={{ fontSize: 24 }}>{t("home_title")}</h1>
-        <p className="mute" style={{ marginTop: 6, fontSize: 14 }}>{t("area_hint")}</p>
+      <div className="pad" style={{ paddingTop: "var(--sp-4)" }}>
+        <h1 style={{ fontSize: "var(--fs-2xl)" }}>{t("home_title")}</h1>
+        <p className="mute" style={{ marginTop: "var(--sp-2)", fontSize: "var(--fs-sm)" }}>{t("area_hint")}</p>
 
-        <div className="card" style={{ marginTop: 14, padding: 14 }}>
+        <div className="card" style={{ marginTop: "var(--sp-4)", padding: "var(--sp-4)" }}>
           <div className="field" style={{ marginTop: 0 }}>
             <label>{t("governorate")}</label>
             <select className="input" value={gov} onChange={(e) => { setGov(e.target.value); setDist(""); setArea(""); }}>
@@ -103,15 +103,15 @@ export default function Home() {
           )}
         </div>
 
-        {err && <div className="err" style={{ marginTop: 12 }}>{err}</div>}
+        {err && <div className="err" style={{ marginTop: "var(--sp-3)" }}>{err}</div>}
 
         {gov && (
-          <section className="section" style={{ paddingTop: 18 }}>
+          <section className="section" style={{ paddingTop: "var(--sp-4)" }}>
             <div className="sec-head"><h2>{t("nearby")}</h2><span className="cnt">{list ? shown.length : ""}</span></div>
-            {place && <div className="mute" style={{ fontSize: 13, marginTop: -6, marginBottom: 8 }}>📍 {place}</div>}
-            {!area && <div className="note" style={{ marginBottom: 10 }}>{t("fee_note")}</div>}
+            {place && <div className="mute" style={{ fontSize: "var(--fs-sm)", marginTop: -6, marginBottom: "var(--sp-2)" }}>📍 {place}</div>}
+            {!area && <div className="note" style={{ marginBottom: "var(--sp-3)" }}>{t("fee_note")}</div>}
             {cats.length > 0 && (
-              <div style={{ display: "flex", gap: 8, overflowX: "auto", scrollbarWidth: "none", paddingBottom: 10, marginBottom: 4 }}>
+              <div style={{ display: "flex", gap: "var(--sp-2)", overflowX: "auto", scrollbarWidth: "none", paddingBottom: "var(--sp-3)", marginBottom: "var(--sp-1)" }}>
                 <button className={"chip" + (!activeCat ? " on" : "")} onClick={() => setCat("")}>{t("all")}</button>
                 {cats.map((c) => <button key={c.k} className={"chip" + (activeCat === c.k ? " on" : "")} onClick={() => setCat(c.k)}>{c.label}</button>)}
               </div>
@@ -124,7 +124,7 @@ export default function Home() {
                 <div className="body">
                   <h3>{r.name}</h3>
                   <div className="desc">{[r.district_name, r.area_name, r.address].filter(Boolean).join(" · ")}</div>
-                  <div className="between" style={{ marginTop: 6, flexWrap: "wrap", gap: 6 }}>
+                  <div className="between" style={{ marginTop: "var(--sp-2)", flexWrap: "wrap", gap: "var(--sp-2)" }}>
                     <div className="price" style={{ whiteSpace: "nowrap" }}>
                       {r.delivery_fee != null ? `${t("delivery")} ${money(r.delivery_fee, t)}`
                         : r.delivery_fee_from != null ? `${t("delivery_from")} ${money(r.delivery_fee_from, t)}`
@@ -140,9 +140,9 @@ export default function Home() {
           </section>
         )}
 
-        <div style={{ marginTop: 22 }}>
+        <div style={{ marginTop: "var(--sp-5)" }}>
           {!showCode ? (
-            <button className="btn ghost" style={{ padding: 10, fontSize: 14 }} onClick={() => setShowCode(true)}>{t("or_search")}</button>
+            <button className="btn ghost" style={{ padding: "var(--sp-3)", fontSize: "var(--fs-sm)" }} onClick={() => setShowCode(true)}>{t("or_search")}</button>
           ) : (
             <div className="field" style={{ marginTop: 0 }}>
               <label>{t("open_orders")}</label>
