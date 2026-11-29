@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import { getMenu, createOrder, quote, uuid, SITE_KEY, img } from "../../lib/api";
+import { getMenu, createOrder, quote, uuid, SITE_KEY, img, store } from "../../lib/api";
 import { useLang, money, num } from "../../lib/i18n";
 
 const SERVICE = (s) => Math.round((s * 0.02 + 3) * 100) / 100;
@@ -21,9 +21,14 @@ export default function Page() {
 
   useEffect(() => {
     getMenu(slug).then(setMenu).catch((e) => setError(e.status === 404 ? t("notfound") : t(e.code) !== e.code ? t(e.code) : t("err")));
-    try { setCart(JSON.parse(localStorage.getItem("menue:cart:" + slug) || "[]")); } catch {}
+    try {
+      const raw = JSON.parse(store.get("menue:cart:" + slug, "[]"));
+      // only keep well-formed lines so a corrupt saved cart can never crash the page
+      const ok = Array.isArray(raw) ? raw.filter((l) => l && typeof l.key === "string" && typeof l.item_id === "string" && Number.isFinite(Number(l.unit)) && Number.isInteger(l.qty) && l.qty > 0 && l.qty < 100 && Array.isArray(l.mods)) : [];
+      setCart(ok);
+    } catch {}
   }, [slug]);
-  useEffect(() => { localStorage.setItem("menue:cart:" + slug, JSON.stringify(cart)); }, [cart, slug]);
+  useEffect(() => { store.set("menue:cart:" + slug, JSON.stringify(cart)); }, [cart, slug]);
 
   const subtotal = useMemo(() => cart.reduce((s, l) => s + l.unit * l.qty, 0), [cart]);
   const count = cart.reduce((s, l) => s + l.qty, 0);
@@ -381,12 +386,15 @@ function Checkout({ slug, menu, cart, subtotal, onClose, t, lang }) {
   const coupon = q && q.coupon;
   const couponChecked = f.coupon_code.trim() && !couponBusy && q && (q.coupon ? true : applied === "");
 
+  const submitting = useRef(false);
   const submit = async () => {
+    if (submitting.current) return; // double tap: only the first tap goes through
     setErr("");
     if (!f.customer_name.trim()) return setErr(t("need_name"));
     if (!/^01\d{9}$/.test(f.customer_phone)) return setErr(t("bad_phone"));
     if (type === "delivery") { if (!zone) return setErr(t("need_zone")); if (!f.delivery_address.trim()) return setErr(t("need_addr")); }
     if (SITE_KEY && !token) return setErr(ts === "error" ? (tsMsg || t("captcha_failed")) : t("captcha_wait"));
+    submitting.current = true;
     setBusy(true);
     const body = {
       slug, order_type: type, payment_method: pay, customer_name: f.customer_name.trim(), customer_phone: f.customer_phone,
@@ -398,14 +406,18 @@ function Checkout({ slug, menu, cart, subtotal, onClose, t, lang }) {
     try {
       const res = await createOrder(body, key.current, token);
       const o = res.order;
-      localStorage.setItem("menue:last", JSON.stringify({ id: o.id, token: o.public_token, slug }));
-      localStorage.removeItem("menue:cart:" + slug);
+      store.set("menue:last", JSON.stringify({ id: o.id, token: o.public_token, slug }));
+      store.del("menue:cart:" + slug);
       const url = res.payment && res.payment.checkout_url;
       location.href = url ? url : "/order?id=" + o.id + "&token=" + encodeURIComponent(o.public_token);
     } catch (e) {
-      setErr(t(e.code) !== e.code ? t(e.code) : e.message || t("err"));
+      setErr(t(e.code) !== e.code ? t(e.code) : t("err"));
+      submitting.current = false;
       setBusy(false);
-      if (window.turnstile) { setToken(""); key.current = uuid(); renderWidget(); }
+      // Keep the same idempotency key when the answer never came back (network, timeout, server error):
+      // the order may have been created, and retrying with the same key can never create a second one.
+      if (!(e.network || (e.status && e.status >= 500))) key.current = uuid();
+      if (window.turnstile) { setToken(""); renderWidget(); }
     }
   };
 

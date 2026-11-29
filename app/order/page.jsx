@@ -1,7 +1,7 @@
 "use client";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { getOrder, payOrder } from "../../lib/api";
+import { getOrder, payOrder, store } from "../../lib/api";
 import { useLang, money } from "../../lib/i18n";
 
 const FLOW = ["new", "confirmed", "preparing", "ready", "out_for_delivery", "delivered"];
@@ -19,15 +19,16 @@ function View() {
   const timer = useRef(null);
 
   const load = useCallback(async () => {
+    if (typeof document !== "undefined" && document.hidden) return; // no polling from background tabs
     try {
       setData(await getOrder(id, token));
       setErr("");
       setAt(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
-    } catch (e) { setErr(e.message); }
+    } catch (e) { setErr(t(e.code) !== e.code ? t(e.code) : t("err")); }
   }, [id, token]);
 
   useEffect(() => {
-    try { const l = JSON.parse(localStorage.getItem("menue:last") || "null"); if (l && l.slug) setSlug(l.slug); } catch {}
+    try { const l = JSON.parse(store.get("menue:last", "null")); if (l && l.slug) setSlug(l.slug); } catch {}
   }, []);
   useEffect(() => {
     if (!id || !token) return;
@@ -40,9 +41,10 @@ function View() {
   useEffect(() => { if (o && (o.status === "delivered" || o.status === "cancelled")) clearInterval(timer.current); }, [o]);
 
   const retry = async () => {
+    if (busy) return;
     setBusy(true);
     try { const r = await payOrder(id, token, location.origin + "/return"); if (r.payment && r.payment.checkout_url) location.href = r.payment.checkout_url; else setErr(t("err")); }
-    catch (e) { setErr(t(e.code) !== e.code ? t(e.code) : e.message); }
+    catch (e) { setErr(t(e.code) !== e.code ? t(e.code) : t("err")); }
     setBusy(false);
   };
 
