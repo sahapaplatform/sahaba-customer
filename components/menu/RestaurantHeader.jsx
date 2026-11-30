@@ -6,10 +6,10 @@ import PayIcons from "../PayIcons";
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import { nameParts } from "../../lib/nameparts";
-import { splitCats } from "../../lib/cats";
+import { foodCatNames } from "../../lib/cats";
 
 // Cover + header card of a restaurant page. Fixed top-to-bottom order inside the info column:
-// name (one line, ellipsis), tags row (new/featured + the discount badges, wraps), cuisines,
+// name (one line, ellipsis), tags row (new/featured + the discount badges, wraps), food categories,
 // address, then the pills (open/closed, minimum order, "closes at" when it is about to).
 // Anything missing is simply not drawn, so nothing leaves a gap. Delivery-by, time, fee and the
 // payment methods follow.
@@ -19,7 +19,9 @@ export default function RestaurantHeader({ r, zones0, t, lang }) {
   const branch = branchLabel(r);
   // the branch name is part of the address line here (the chip above the logo is the admin's ad)
   const addr = [...new Set([branch, r.area_name, r.governorate_name, r.address].filter(Boolean).map((x) => x.trim()))].join(" · ");
-  const cuisines = splitCats(r.cuisine);
+  // نفس تصنيفات الأكل اللي على الكارت الخارجي بالظبط (من الأدمن، القاعدة في foodCatNames) -
+  // مش سطر الكوزين الحر ولا أقسام المنيو، فالعميل بيشوف نفس التصنيفات بره وجوه
+  const cuisines = foodCatNames(r, lang);
   // the same cap as the home card: three badges, then "+N"
   const { list: discs, more } = discountBadges(r, lang);
   const min = minOrder(r);

@@ -6,6 +6,7 @@ import { money } from "../../lib/i18n";
 import { nameParts } from "../../lib/nameparts";
 import { adChip, branchLabel, nameBadge } from "../../lib/chip";
 import { discountBadges } from "../../lib/card";
+import { foodCatNames } from "../../lib/cats";
 
 // One restaurant row in the home list (RTL): a rounded square cover tile on the right with the logo
 // as a small white box on its top corner, and the details stacked beside it. Every row starts at the
@@ -21,11 +22,9 @@ export default function RestaurantCard({ r, t, lang }) {
   // and keeps the single best one in "discount" for older screens
   // every discount, side by side in one row that scrolls sideways; no "+N" chip
   const { list: discs } = discountBadges(r, lang, Infinity);
-  // سطر النوع على الكارت = تصنيفات الأكل من الأدمن بس. مفيش رجوع لكوزين ولا لنوع المتجر
-  // (نوع المتجر مؤجل ومش بيتعرض للعميل، والكوزين سطر صفحة المنيو بس)، ولو مفيش تصنيفات مفيش سطر خالص
-  const fcats = Array.isArray(r.food_category_names) ? r.food_category_names : [];
-  const fcatNames = fcats.map((c) => (lang === "en" ? c.name_en || c.name_ar : c.name_ar || c.name_en)).filter(Boolean);
-  const kind = fcatNames.join("، ");
+  // سطر النوع على الكارت = تصنيفات الأكل من الأدمن بس (نفس السطر اللي في هيدر صفحة المطعم،
+  // القاعدة في foodCatNames). مفيش رجوع لكوزين ولا لنوع المتجر، ولو مفيش تصنيفات مفيش سطر خالص
+  const kind = foodCatNames(r, lang).join("، ");
   const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
   const hasTime = r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;
   const range = hasTime ? (dMin === dMax ? String(dMin) : dMin + "-" + dMax) : "";
