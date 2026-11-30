@@ -4,13 +4,14 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { getOrder, payOrder, markReceived, store, addActiveOrder, removeActiveOrder, isFinished } from "../../lib/api";
 import { useLang, money } from "../../lib/i18n";
+import PayScreen from "../../components/PayScreen";
 
 const FLOW = ["new", "confirmed", "preparing", "ready", "out_for_delivery", "delivered"];
 const ICON = { new: "🧾", confirmed: "✅", preparing: "👨‍🍳", ready: "🔔", out_for_delivery: "🛵", delivered: "🎉", cancelled: "✕" };
 
 function View() {
   const sp = useSearchParams();
-  const id = sp.get("id"), token = sp.get("token");
+  const id = sp.get("id"), token = sp.get("token"), fromPay = sp.get("from") === "pay";
   const { t, toggle } = useLang();
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
@@ -18,6 +19,7 @@ function View() {
   const [walletWait, setWalletWait] = useState(false);
   const [slug, setSlug] = useState("");
   const [at, setAt] = useState("");
+  const [gaveUp, setGaveUp] = useState(false); // stop "confirming" after a while if the payment never confirms
   const timer = useRef(null);
 
   const load = useCallback(async () => {
@@ -37,9 +39,10 @@ function View() {
   useEffect(() => {
     if (!id || !token) return;
     load();
-    timer.current = setInterval(load, 5000);
+    timer.current = setInterval(load, fromPay && !gaveUp ? 2500 : 5000);
     return () => clearInterval(timer.current);
-  }, [id, token, load]);
+  }, [id, token, load, fromPay, gaveUp]);
+  useEffect(() => { if (!fromPay) return; const x = setTimeout(() => setGaveUp(true), 30000); return () => clearTimeout(x); }, [fromPay]);
 
   const o = data && data.order;
   useEffect(() => { if (o && (o.status === "delivered" || o.status === "cancelled")) clearInterval(timer.current); }, [o]);
@@ -61,6 +64,7 @@ function View() {
   };
 
   if (!id || !token) return <main className="app"><div className="pad" style={{ paddingTop: "var(--sp-5)" }}><Link className="btn ghost" href="/">{t("back")}</Link></div></main>;
+  if (!o && fromPay && !err) return <PayScreen title={t("pay_chk_t")} sub={t("pay_chk_s")} secure={t("pay_secure")} brand={t("brand")} />;
   if (!o) return (
     <main className="app"><div className="pad" style={{ paddingTop: "var(--sp-5)" }}>
       {err ? <div className="err">{err}</div> : <><div className="skel" style={{ height: 110, borderRadius: 22 }} /><div className="skel" style={{ marginTop: "var(--sp-4)", height: 120, borderRadius: 18 }} /></>}
@@ -72,6 +76,8 @@ function View() {
   const steps = o.status === "cancelled" ? [] : flow.filter((s) => !(o.order_type === "pickup" && s === "out_for_delivery"));
   const cash = o.payment_method === "cash";
   const paid = o.payment_status === "paid";
+  const failedPay = o.payment_status === "failed";
+  const confirming = fromPay && !cash && !paid && !failedPay && o.status !== "cancelled" && !gaveUp;
 
   return (
     <main className="app">
@@ -101,7 +107,16 @@ function View() {
         </div>
       )}
 
-      {!cash && !paid && o.status !== "cancelled" && (
+      {fromPay && !cash && o.status !== "cancelled" && (
+        <div className="pad">
+          {paid ? <div className="paystate ok"><div className="ic">✓</div><div><h2>{t("pay_ok_t")}</h2><p>{t("pay_ok_s")}</p></div></div>
+            : confirming ? <div className="paystate chk"><div className="ic">⟳</div><div><h2>{t("pay_chk_t")}</h2><p>{t("pay_chk_s")}</p></div></div>
+            : failedPay ? <div className="paystate bad"><div className="ic">!</div><div><h2>{t("pay_bad_t")}</h2><p>{t("pay_bad_s")}</p></div></div>
+            : <div className="paystate wait"><div className="ic">…</div><div><h2>{t("pay_wait_t")}</h2><p>{t("pay_wait_s")}</p></div></div>}
+        </div>
+      )}
+
+      {!cash && !paid && !confirming && o.status !== "cancelled" && (
         <div className="pad">
           <div className="card">
             <div className="between"><span style={{ fontWeight: 800 }}>{t("payment_state")}</span><span className="pill warn">{o.payment_status === "failed" ? t("failed") : t("pending")}</span></div>

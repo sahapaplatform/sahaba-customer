@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createOrder, quote, uuid, SITE_KEY, store, addActiveOrder } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import Scrim from "./Scrim";
+import PayScreen from "../PayScreen";
 
 const SERVICE = (s) => Math.round((s * 0.02 + 3) * 100) / 100;
 
@@ -34,6 +35,8 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
   const [ts, setTs] = useState(SITE_KEY ? "loading" : "off"); // loading | ok | error | off
   const [tsMsg, setTsMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [go, setGo] = useState(false);              // handing the customer over to the payment page
+  useEffect(() => { const back = (e) => { if (e.persisted) { setGo(false); setBusy(false); submitting.current = false; } }; window.addEventListener("pageshow", back); return () => window.removeEventListener("pageshow", back); }, []);
   const [err, setErr] = useState("");
   const [applied, setApplied] = useState("");      // coupon code that the server accepted
   const [couponBusy, setCouponBusy] = useState(false);
@@ -154,6 +157,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
       addActiveOrder({ id: o.id, token: o.public_token, slug });
       store.del("menue:cart:" + slug);
       const url = res.payment && res.payment.checkout_url;
+      if (url) setGo(true);
       location.href = url ? url : "/order?id=" + o.id + "&token=" + encodeURIComponent(o.public_token);
     } catch (e) {
       setErr(t(e.code) !== e.code ? t(e.code) : t("err"));
@@ -166,6 +170,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
     }
   };
 
+  if (go) return <PayScreen title={t("pay_go_t")} sub={t("pay_go_s")} secure={t("pay_secure")} brand={t("brand")} />;
   return (
     <Scrim onClose={busy ? () => {} : onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>

@@ -449,3 +449,28 @@ a{-webkit-touch-callout:none}
 @keyframes listIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .rc-list.anim{animation:listIn .28s ease both}
 @media (prefers-reduced-motion:reduce){.rc-list.anim{animation:none}.fc-img{transition:none}}
+
+/* payment hand-off screens */
+.payscr{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:var(--sp-5);text-align:center;background:radial-gradient(120% 80% at 50% 0%,#E3F4EA 0%,var(--bg) 60%)}
+.payscr-in{max-width:360px;display:flex;flex-direction:column;align-items:center;gap:var(--sp-3)}
+.payscr h1{font-size:var(--fs-xl);color:#0B4F33}
+.payscr p{color:var(--mute);font-size:var(--fs-sm);line-height:var(--lh-body)}
+.payscr-sec{margin-top:var(--sp-3);font-size:var(--fs-xs);font-weight:700;color:var(--acc);background:var(--acc-soft);border-radius:999px;padding:var(--sp-1) var(--sp-3)}
+.payscr-ring{position:relative;width:104px;height:104px;display:grid;place-items:center;margin-bottom:var(--sp-2)}
+.payscr-ring::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--acc-soft);border-top-color:var(--acc);animation:payspin 1s linear infinite}
+.payscr-ring .logo-tile{width:72px;height:72px;border-radius:22px}
+.payscr-ring .logo-tile img{width:54px;height:54px}
+@keyframes payspin{to{transform:rotate(360deg)}}
+.paystate{border-radius:20px;padding:var(--sp-4);margin-top:var(--sp-3);display:flex;gap:var(--sp-3);align-items:flex-start;border:1px solid var(--line);background:#fff}
+.paystate .ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:800}
+.paystate h2{font-size:var(--fs-md)}
+.paystate p{color:var(--mute);font-size:var(--fs-sm);margin-top:2px;line-height:var(--lh-small)}
+.paystate.ok{background:linear-gradient(135deg,#F0FAF4,#DFF5E9);border-color:#B7E0C8}
+.paystate.ok .ic{background:var(--ok);color:#fff;animation:payPop .5s cubic-bezier(.2,1.4,.4,1)}
+.paystate.bad{background:var(--bad-soft);border-color:#F3C6C0}
+.paystate.bad .ic{background:var(--bad);color:#fff}
+.paystate.wait{background:#FFF8E8;border-color:#F6E2B4}
+.paystate.wait .ic{background:#F6E2B4;color:#7A5B12}
+.paystate.chk .ic{background:var(--acc-soft);color:var(--acc);animation:payspin 1.2s linear infinite}
+@keyframes payPop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.payscr-ring::before,.paystate .ic{animation:none}}
