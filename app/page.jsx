@@ -8,6 +8,7 @@ import { AllFace, CatItem, catName } from "../components/home/FoodCats";
 import FoodCatsSheet from "../components/home/FoodCatsSheet";
 import PlaceLine from "../components/home/PlaceLine";
 import PlaceSheet from "../components/home/PlaceSheet";
+import MyOrdersButton from "../components/MyOrdersButton";
 import { detectPlace } from "../lib/geo";
 
 
@@ -292,6 +293,9 @@ export default function Home() {
         onApply={(id) => { setCat(id || ""); setSheetCats(false); }}
         onClose={() => setSheetCats(false)}
       />
+
+      {/* السلة بتاعت العميل: طلباته من أي مطعم، عائمة على الشاشة */}
+      <div className="fab"><MyOrdersButton /></div>
     </main>
   );
 }

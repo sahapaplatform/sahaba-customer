@@ -12,6 +12,7 @@ import MenuItemCard from "../../components/menu/MenuItemCard";
 import ItemSheet from "../../components/menu/ItemSheet";
 import CartSheet from "../../components/menu/CartSheet";
 import CheckoutSheet from "../../components/menu/CheckoutSheet";
+import MyOrdersButton from "../../components/MyOrdersButton";
 import { eff, lineUnit } from "../../lib/price";
 
 const EMOJI = ["🍔", "🍗", "🍟", "🥤", "🍰", "🍕", "🥗", "🌮", "🍜", "☕"];
@@ -211,12 +212,17 @@ export default function Page() {
         </section>
       ))}
 
-      {count > 0 && !showCart && !showCheckout && (
-        <div className="fab"><button className="pill" onClick={() => setShowCart(true)}>
-          <span className="count">{count}</span>
-          <span className="t">{money(subtotal, t)}</span>
-          <span className="go">{t("view_cart")}</span>
-        </button></div>
+      {!showCart && !showCheckout && (
+        <div className="fab">
+          <MyOrdersButton />
+          {count > 0 && (
+            <button className="pill" onClick={() => setShowCart(true)}>
+              <span className="count">{count}</span>
+              <span className="t">{money(subtotal, t)}</span>
+              <span className="go">{t("view_cart")}</span>
+            </button>
+          )}
+        </div>
       )}
 
       {pick && <ItemSheet item={pick} t={t} readOnly={!r.is_open_for_orders} onClose={() => setPick(null)} onAdd={(l) => { if (r.is_open_for_orders) addLine(l); }} />}

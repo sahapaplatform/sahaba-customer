@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { getOrder, activeOrders, removeActiveOrder, isFinished } from "../lib/api";
+import { getOrder, activeOrders, removeActiveOrder, upsertDeviceOrder, isFinished } from "../lib/api";
 import { useLang } from "../lib/i18n";
 
 const STATUS_COLOR = { new: "#2563EB", confirmed: "#7C3AED", preparing: "#B45309", ready: "#16A34A", out_for_delivery: "#0E7490" };
@@ -57,7 +57,10 @@ export default function ActiveOrders() {
       try {
         const d = await getOrder(a.id, a.token);
         const o = d && d.order;
-        if (!o || isFinished(o.status)) { removeActiveOrder(a.id); return; }
+        if (!o) { removeActiveOrder(a.id); return; }
+        // the history list follows the live status, so "طلباتي" shows the same state as this bar
+        upsertDeviceOrder({ id: a.id, token: a.token, slug: a.slug, st: o.status, n: o.order_number, total: o.total, type: o.order_type });
+        if (isFinished(o.status)) { removeActiveOrder(a.id); return; }
         out.push({ ...a, n: o.order_number, st: o.status });
       } catch (e) {
         if (e.status === 404 || e.status === 403) removeActiveOrder(a.id);

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { getOrder, payOrder, cancelOrder, switchMethod, markReceived, store, addActiveOrder, removeActiveOrder, isFinished } from "../../lib/api";
+import { getOrder, payOrder, cancelOrder, switchMethod, markReceived, store, addActiveOrder, removeActiveOrder, upsertDeviceOrder, isFinished } from "../../lib/api";
 import { useLang, money } from "../../lib/i18n";
 import PayScreen from "../../components/PayScreen";
 
@@ -35,7 +35,11 @@ function View() {
     try {
       const d = await getOrder(id, token);
       setData(d);
-      if (d && d.order) { if (isFinished(d.order.status)) removeActiveOrder(id); else addActiveOrder({ id, token, slug: (() => { try { const l = JSON.parse(store.get("menue:last", "null")); return l && l.id === id ? l.slug : undefined; } catch {} })() }); }
+      if (d && d.order) {
+        upsertDeviceOrder({ id, token, st: d.order.status, n: d.order.order_number, total: d.order.total, type: d.order.order_type });
+        if (isFinished(d.order.status)) removeActiveOrder(id);
+        else addActiveOrder({ id, token, slug: (() => { try { const l = JSON.parse(store.get("menue:last", "null")); return l && l.id === id ? l.slug : undefined; } catch {} })() });
+      }
       setErr("");
       setAt(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
     } catch (e) { if (e.status === 404 || e.status === 403) removeActiveOrder(id); setErr(t(e.code) !== e.code ? t(e.code) : t("err")); }

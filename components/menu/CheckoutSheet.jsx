@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createOrder, quote, uuid, SITE_KEY, store, tab, addActiveOrder } from "../../lib/api";
+import { createOrder, quote, uuid, SITE_KEY, store, tab, addActiveOrder, getProfile, saveProfile } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import Scrim from "./Scrim";
 import PayScreen from "../PayScreen";
@@ -17,14 +17,25 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
   // reopens the checkout with the same name, phone, address, payment choice and coupon.
   const draftKey = "menue:checkout:" + slug;
   const draft = (() => { try { const d = JSON.parse(tab.get(draftKey, "null")); return d && typeof d === "object" ? d : {}; } catch { return {}; } })();
+  // The saved details from the last order on this device: they prefill anything the current tab has
+  // not typed yet. What was typed in this tab (the draft) always wins, even an emptied field.
+  const profile = getProfile();
   const FIELDS = { customer_name: "", customer_phone: "", delivery_address: "", address_landmark: "", building_number: "", floor_number: "", apartment_number: "", customer_notes: "", coupon_code: "" };
+  const PROFILE_FIELDS = ["customer_name", "customer_phone", "delivery_address", "address_landmark", "building_number", "floor_number", "apartment_number"];
   // A restaurant with no delivery zones can only be picked up: never open the sheet on a mode that cannot work.
-  const [type, setType] = useState(draft.type === "pickup" || !zones.length ? "pickup" : "delivery");
-  const [pay, setPay] = useState(ordered.includes(draft.pay) ? draft.pay : ordered[0] || "cash");
+  const [type, setType] = useState(() => {
+    if (draft.type === "pickup" || draft.type === "delivery") return draft.type === "delivery" && !zones.length ? "pickup" : draft.type;
+    if (!zones.length) return "pickup";
+    return profile.type === "pickup" ? "pickup" : "delivery";
+  });
+  const [pay, setPay] = useState(ordered.includes(draft.pay) ? draft.pay : ordered.includes(profile.pay) ? profile.pay : ordered[0] || "cash");
   const [f, setF] = useState(() => {
     const d = draft.f && typeof draft.f === "object" ? draft.f : {};
     const out = { ...FIELDS };
-    Object.keys(FIELDS).forEach((k) => { if (typeof d[k] === "string") out[k] = d[k]; });
+    Object.keys(FIELDS).forEach((k) => {
+      if (typeof d[k] === "string") out[k] = d[k];
+      else if (PROFILE_FIELDS.includes(k) && typeof profile[k] === "string") out[k] = profile[k];
+    });
     return out;
   });
   // المكان اللي العميل اختاره على الرئيسية: التحديد التلقائي بيحدد المحافظة بس، والمنطقة
@@ -39,6 +50,12 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
   // المنطقة اللي اتحددت على الرئيسية هي منطقة التوصيل اللي الشيك أوت بيحسب عليها
   const [zone, setZone] = useState(() => {
     if (draft.zone && zones.some((x) => x.id === draft.zone)) return draft.zone;
+    // the zone from the last order: same restaurant keeps the id, another restaurant matches by name
+    if (profile.zone_id && zones.some((x) => x.id === profile.zone_id)) return profile.zone_id;
+    if (profile.zone_name || profile.area_name) {
+      const m = zones.find((x) => (!profile.zone_name || x.zone_name === profile.zone_name) && (!profile.area_name || x.area_name === profile.area_name));
+      if (m) return m.id;
+    }
     const zz = saved.area ? zones.find((x) => String(x.area_id) === String(saved.area)) : null;
     return zz ? zz.id : "";
   });
@@ -172,7 +189,15 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
       const o = res.order;
       const orderPath = "/order?id=" + o.id + "&token=" + encodeURIComponent(o.public_token);
       store.set("menue:last", JSON.stringify({ id: o.id, token: o.public_token, slug }));
-      addActiveOrder({ id: o.id, token: o.public_token, slug });
+      addActiveOrder({ id: o.id, token: o.public_token, slug, name: menu.restaurant && menu.restaurant.name, n: o.order_number, total: o.total, type: o.order_type, st: o.status });
+      // the next checkout on this device starts from these details (all editable there)
+      saveProfile({
+        type, pay,
+        customer_name: f.customer_name.trim(), customer_phone: f.customer_phone,
+        delivery_address: f.delivery_address, address_landmark: f.address_landmark,
+        building_number: f.building_number, floor_number: f.floor_number, apartment_number: f.apartment_number,
+        zone_id: zone || "", area_name: (z && z.area_name) || "", zone_name: (z && z.zone_name) || "",
+      });
       store.del("menue:cart:" + slug);
       tab.del(draftKey);
       const url = res.payment && res.payment.checkout_url;

@@ -124,11 +124,27 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 .soldout{font-size:var(--fs-xs);font-weight:800;color:var(--bad);background:var(--bad-soft);border-radius:8px;padding:2px var(--sp-2);display:inline-block}
 
 /* floating cart */
-.fab{position:fixed;bottom:16px;inset-inline:0;z-index:30;display:flex;justify-content:center;pointer-events:none;padding:0 var(--sp-4)}
-.fab .pill{pointer-events:auto;width:100%;max-width:688px;background:var(--ink);color:#fff;border-radius:18px;padding:var(--sp-3) var(--sp-4);display:flex;align-items:center;gap:var(--sp-3);box-shadow:0 14px 30px rgba(23,19,16,.28)}
+.fab{position:fixed;bottom:16px;inset-inline:0;z-index:30;display:flex;justify-content:center;align-items:stretch;gap:var(--sp-2);pointer-events:none;padding:0 var(--sp-4)}
+.fab .pill{pointer-events:auto;flex:1;min-width:0;max-width:688px;background:var(--ink);color:#fff;border-radius:18px;padding:var(--sp-3) var(--sp-4);display:flex;align-items:center;gap:var(--sp-3);box-shadow:0 14px 30px rgba(23,19,16,.28)}
+.fab .pill:only-child{width:100%}
 .fab .count{background:var(--acc);border-radius:10px;min-width:30px;height:30px;display:grid;place-items:center;font-weight:800;font-size:var(--fs-sm)}
 .fab .t{flex:1;font-weight:800}
 .fab .go{background:#fff;color:var(--ink);border-radius:12px;padding:var(--sp-2) var(--sp-4);font-weight:800;font-size:var(--fs-sm)}
+/* الزرار العائم بتاع "طلباتي": جنب السلة في المنيو، ولوحده على الرئيسية */
+.mobtn{pointer-events:auto;display:flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0 var(--sp-4);font-weight:800;font-size:var(--fs-sm);box-shadow:0 14px 30px rgba(23,19,16,.18);text-decoration:none;white-space:nowrap}
+.mobtn:only-child{margin:0 auto;padding:var(--sp-3) var(--sp-5)}
+.mobtn .bdg{background:var(--acc);color:#fff;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:var(--fs-xs);font-weight:800}
+.mobtn.mo-alert{animation:btnPulse 2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.mobtn.mo-alert{animation:none}}
+/* صفحة طلباتي */
+.home .home-body{padding-bottom:96px}
+.oo-list{display:flex;flex-direction:column;gap:var(--sp-2)}
+.oo-row{display:flex;align-items:center;gap:var(--sp-3);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:var(--sp-3) var(--sp-4);text-decoration:none;box-shadow:var(--shadow)}
+.oo-row:active{transform:scale(.99)}
+.oo-ic{width:40px;height:40px;border-radius:12px;background:var(--acc-soft);display:grid;place-items:center;font-size:var(--fs-lg);flex:none}
+.oo-nm{display:block;font-weight:800;font-size:var(--fs-base);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oo-sub{display:block;font-size:var(--fs-xs);color:var(--mute);margin-top:2px}
+.oo-st{flex:none;background:#F0F2F1;background:color-mix(in srgb,var(--c,#6D7370) 12%,#fff);color:var(--c,#6D7370);border-radius:999px;padding:var(--sp-1) var(--sp-3);font-size:var(--fs-xs);font-weight:800}
 
 /* sheet */
 .scrim{position:fixed;inset:0;background:rgba(20,16,13,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
