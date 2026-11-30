@@ -1,13 +1,14 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLang } from "../lib/i18n";
-import { useRouter } from "next/navigation";
 import { fcatsKey, getFoodCategories, getLocations, getRestaurants, peek, restKey, store } from "../lib/api";
-import PlacePicker from "../components/home/PlacePicker";
 import { catKey, splitCats } from "../lib/cats";
 import RestaurantCard from "../components/home/RestaurantCard";
 import { AllFace, CatItem, catName } from "../components/home/FoodCats";
 import FoodCatsSheet from "../components/home/FoodCatsSheet";
+import PlaceLine from "../components/home/PlaceLine";
+import PlaceSheet from "../components/home/PlaceSheet";
+import { detectPlace } from "../lib/geo";
 
 
 // desktop: click-drag to scroll a chips/tabs row (touch and wheel/trackpad scroll natively, shift+wheel too)
@@ -26,13 +27,30 @@ const dragScroll = (el) => {
 // categories come from the restaurants themselves: only ones that exist, spelling merged
 const catsOf = (r) => { const seen = new Set(); const out = []; splitCats(r.cuisine).forEach((x) => { const k = catKey(x); if (!seen.has(k)) { seen.add(k); out.push({ k, label: x }); } }); return out; };
 
+// اسم المكان بالإنجليزي لو الأدمن كتبه إنجليزي فعلاً، وإلا العربي
+const pname = (o, lang) => (o ? ((lang === "en" && o.name_en && !/[\u0600-\u06FF]/.test(o.name_en)) ? o.name_en : o.name_ar) : "");
+
+// نفس القايمة؟ منع إعادة رسم كل الكروت كل ما الـ poll يرجع نفس البيانات
+const sameList = (a, b) => {
+  if (a === b) return true;
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+  try { return JSON.stringify(a) === JSON.stringify(b); } catch { return false; }
+};
+
 export default function Home() {
   const { t, lang, toggle } = useLang();
-  const router = useRouter();
   // remember the scroll position of the list so coming back lands exactly where the customer left
   useEffect(() => {
-    let tm = 0;
-    const save = () => { clearTimeout(tm); tm = setTimeout(() => { try { sessionStorage.setItem("menue:homeY", String(window.scrollY)); } catch {} }, 80); };
+    let tm = 0, last = -1;
+    const save = () => {
+      clearTimeout(tm);
+      tm = setTimeout(() => {
+        const y = window.scrollY;
+        if (y === last) return;
+        last = y;
+        try { sessionStorage.setItem("menue:homeY", String(y)); } catch {}
+      }, 120);
+    };
     window.addEventListener("scroll", save, { passive: true });
     return () => { window.removeEventListener("scroll", save); clearTimeout(tm); };
   }, []);
@@ -41,31 +59,50 @@ export default function Home() {
   const [gov, setGov] = useState("");
   const [dist, setDist] = useState("");
   const [area, setArea] = useState("");
+  const [busy, setBusy] = useState(true);       // بنحدد المكان (محفوظ أو GPS)
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [locMsg, setLocMsg] = useState(null);
   const [list, setList] = useState(null);
   const [listErr, setListErr] = useState("");
-  const [s, setS] = useState("");
-  const [showCode, setShowCode] = useState(false);
   const [cat, setCat] = useState("");
   const [fcats, setFcats] = useState(null); // null لسه بيحمل، مصفوفة تمام، "err" يرجع للشيبس القديمة
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [sheetCats, setSheetCats] = useState(false);
 
-  // come back to the same place next time
+  const applyPlace = useCallback((p) => {
+    setGov(p.gov || ""); setDist(p.dist || ""); setArea(p.area || "");
+    try { store.set("menue:place", JSON.stringify({ gov: p.gov || "", dist: p.dist || "", area: p.area || "" })); } catch {}
+  }, []);
+
+  // أول تحميل: المحافظات، وبعدين المكان المحفوظ، ولو مفيش بنسأل المتصفح عن موقع العميل
   useEffect(() => {
+    let live = true;
     let saved = null;
     try { saved = JSON.parse(store.get("menue:place", "null")); } catch {}
     getLocations()
-      .then((r) => {
-        setLocs(r.governorates || []);
+      .then(async (r) => {
+        if (!live) return;
+        const govs = r.governorates || [];
+        setLocs(govs);
         // a saved district/area may have been deleted since: keep only what still exists
-        const g = saved ? (r.governorates || []).find((x) => String(x.id) === String(saved.gov)) : null;
+        const g = saved ? govs.find((x) => String(x.id) === String(saved.gov)) : null;
         if (g) {
           const d = (g.districts || []).find((x) => String(x.id) === String(saved.dist));
           const a = d ? (d.areas || []).find((x) => String(x.id) === String(saved.area)) : null;
-          setGov(String(g.id)); setDist(d ? String(d.id) : ""); setArea(a ? String(a.id) : ""); setCollapsed(true);
+          setGov(String(g.id)); setDist(d ? String(d.id) : ""); setArea(a ? String(a.id) : "");
+          setBusy(false);
+          return;
         }
+        // مفيش مكان محفوظ: نجرب موقع الجهاز ونطابقه مع المحافظات والمناطق
+        const hit = await detectPlace(govs);
+        if (!live) return;
+        setBusy(false);
+        if (hit && hit.gov) applyPlace(hit);
+        else { setLocMsg({ ok: false, text: t("location_failed") }); setSheetOpen(true); }
       })
-      .catch((e) => setErr(t(e.code) !== e.code ? t(e.code) : t("err")));
+      .catch((e) => { if (!live) return; setBusy(false); setErr(t(e.code) !== e.code ? t(e.code) : t("err")); });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // governorates / districts / areas are edited in the admin too: re-read them when the tab comes back
@@ -88,7 +125,8 @@ export default function Home() {
   const distObj = useMemo(() => (govObj && govObj.districts ? govObj.districts : []).find((d) => String(d.id) === String(dist)), [govObj, dist]);
   const areas = (distObj && distObj.areas) || [];
   const areaObj = areas.find((a) => String(a.id) === String(area));
-  const place = [govObj && govObj.name_ar, distObj && distObj.name_ar, areaObj && areaObj.name_ar].filter(Boolean).join(" · ");
+  // السطر بيقرا زي ما العميل بيقول مكانه: المنطقة (أو الحي لو مفيش منطقة) وبعدها المحافظة
+  const place = [pname(areaObj, lang) || pname(distObj, lang), pname(govObj, lang)].filter(Boolean).join(" · ");
 
   // The governorate alone is enough: district and area only narrow the same list.
   // The list is live: an admin edit (new store, new logo, open/closed) shows when the tab comes back
@@ -105,11 +143,15 @@ export default function Home() {
     const load = () => {
       if (typeof document !== "undefined" && document.hidden) return;
       getRestaurants(q)
-        .then((r) => { if (live) { setList(r.restaurants || []); setListErr(""); } })
+        .then((r) => {
+          if (!live) return;
+          const next = r.restaurants || [];
+          setList((cur) => (sameList(cur, next) ? cur : next));
+          setListErr("");
+        })
         .catch((e) => { if (live) { setList((l) => l || []); setListErr(t(e.code) !== e.code ? t(e.code) : t("err")); } });
     };
     load();
-    try { store.set("menue:place", JSON.stringify({ gov, dist, area })); } catch {}
     const iv = setInterval(load, 10000);
     const wake = () => { if (!document.hidden) load(); };
     document.addEventListener("visibilitychange", wake);
@@ -165,79 +207,76 @@ export default function Home() {
     ? inType.filter((r) => !activeCat || (r.food_category_ids || []).includes(activeCat))
     : inType.filter((r) => !activeCat || catsOf(r).some((c) => c.k === activeCat));
 
+  // زرار "استخدم موقعي" جوّه الشيت
+  const locate = async () => {
+    setLocating(true);
+    setLocMsg(null);
+    const hit = await detectPlace(locs || []);
+    setLocating(false);
+    if (hit && hit.gov) {
+      applyPlace(hit);
+      setLocMsg({ ok: true, text: t("location_ok") });
+      setSheetOpen(false);
+    } else {
+      setLocMsg({ ok: false, text: t("location_failed") });
+    }
+  };
+
   return (
-    <main className="app home" style={{ paddingBottom: "var(--sp-5)" }}>
+    <main className="app home">
       <div className="topbar"><div className="in">
-        <div className="brand"><img className="logo" src="/logo-horizontal.png" alt={t("brand")} width="47" height="44" /><div className="sub">{t("home_sub")}</div></div>
+        <div className="brand">
+          <span className="logo-tile"><img src="/logo-horizontal.png" alt={t("brand")} width="46" height="46" /></span>
+          <span className="brand-ttl">{t("home_short")}</span>
+        </div>
         <div style={{ flex: 1 }} />
-        <button className="iconbtn" onClick={toggle}>{t("lang")}</button>
+        <button className="iconbtn" onClick={toggle} aria-label={t("lang")}>{t("lang")}</button>
       </div></div>
 
-      <div className="pad" style={{ paddingTop: "var(--sp-4)" }}>
-        <h1 className="home-h1">{t("home_title")}</h1>
-        <p className="mute home-sub">{t("area_hint")}</p>
+      <div className="pad home-body">
+        <PlaceLine place={place} busy={busy} onOpen={() => { setLocMsg(null); setSheetOpen(true); }} t={t} />
 
-        <PlacePicker
-          collapsed={collapsed} gov={gov} dist={dist} area={area}
-          locs={locs} govObj={govObj} distObj={distObj} areas={areas} place={place} t={t}
-          onGov={(v) => { setGov(v); setDist(""); setArea(""); }}
-          onDist={(v) => { setDist(v); setArea(""); }}
-          onArea={setArea}
-          onExpand={() => setCollapsed(false)}
-          onCollapse={() => setCollapsed(true)}
-        />
-
-        {err && <div className="err" style={{ marginTop: "var(--sp-3)" }}>{err}</div>}
+        {err && <div className="err">{err}</div>}
 
         {gov && (
-          <section className="section list-sec" style={{ paddingTop: "var(--sp-4)" }}>
-            <div className="list-head">
-            <div className="sec-head"><h2>{t("nearby")}</h2><span className="cnt">{list ? shown.length : ""}</span></div>
-            {place && !collapsed && <div className="mute" style={{ fontSize: "var(--fs-sm)", marginBottom: "var(--sp-2)" }}>📍 {place}</div>}
-            {!area && <div className="note" style={{ marginBottom: "var(--sp-3)" }}>{t("fee_note")}</div>}
+          <>
             {serverCats && visibleCats.length > 0 && (
               <div className="fcats" ref={dragScroll}>
                 {visibleCats.map((c) => (
                   <CatItem key={c.id} c={c} name={catName(c, lang)} on={activeCat === c.id} onPress={() => setCat(activeCat === c.id ? "" : c.id)} />
                 ))}
-                <button type="button" className="fcat" onClick={() => setSheetOpen(true)}>
+                <button type="button" className="fcat" onClick={() => setSheetCats(true)}>
                   <AllFace />
                   <span className="fc-name">{t("view_all")}</span>
                 </button>
               </div>
             )}
-            {!serverCats && cats.length > 0 && (
+            {fcats === "err" && cats.length > 0 && (
               <div className="chiprow" ref={dragScroll}>
                 <button className={"chip" + (!activeCat ? " on" : "")} onClick={() => setCat("")}>{t("all")}</button>
                 {cats.map((c) => <button key={c.k} className={"chip" + (activeCat === c.k ? " on" : "")} onClick={() => setCat(c.k)}>{c.label}</button>)}
               </div>
             )}
             {listErr && <div className="err">{listErr}</div>}
-            {!list && !listErr && <div className="skel" style={{ height: 92, borderRadius: 18 }} />}
+            {!list && !listErr && <div className="rc-skel" aria-hidden="true">{[0, 1, 2].map((i) => <div key={i} className="skel rc-skel-row" />)}</div>}
             {list && list.length === 0 && !listErr && <div className="note">{t("no_restaurants")}</div>}
-            </div>
             <div className="rc-list anim" key={activeCat}>{shown.map((r) => <RestaurantCard key={r.id} r={r} t={t} lang={lang} />)}</div>
-          </section>
+          </>
         )}
 
-        <div style={{ marginTop: "var(--sp-5)" }}>
-          {!showCode ? (
-            <button className="btn ghost" style={{ padding: "var(--sp-3)", fontSize: "var(--fs-sm)" }} onClick={() => setShowCode(true)}>{t("or_search")}</button>
-          ) : (
-            <div className="field" style={{ marginTop: 0 }}>
-              <label>{t("open_orders")}</label>
-              <div className="row">
-                <input className="input" value={s} onChange={(e) => setS(e.target.value)} dir="ltr" placeholder="demo" onKeyDown={(e) => e.key === "Enter" && s.trim() && router.push("/" + s.trim())} />
-                <button className="btn sm dark" onClick={() => s.trim() && router.push("/" + s.trim())}>{t("go")}</button>
-              </div>
-            </div>
-          )}
-        </div>
+        {!gov && !busy && !err && <div className="note need-place">{t("need_place")}</div>}
       </div>
-      <FoodCatsSheet
-        open={sheetOpen} cats={visibleCats} lang={lang} t={t} picked={activeCat}
-        onApply={(id) => { setCat(id || ""); setSheetOpen(false); }}
+
+      <PlaceSheet
+        open={sheetOpen} locs={locs} gov={gov} dist={dist} area={area} lang={lang}
+        onApply={(p) => { applyPlace(p); setSheetOpen(false); setLocMsg(null); }}
         onClose={() => setSheetOpen(false)}
+        onLocate={locate} locating={locating} locateMsg={locMsg} t={t}
+      />
+      <FoodCatsSheet
+        open={sheetCats} cats={visibleCats} lang={lang} t={t} picked={activeCat}
+        onApply={(id) => { setCat(id || ""); setSheetCats(false); }}
+        onClose={() => setSheetCats(false)}
       />
     </main>
   );
