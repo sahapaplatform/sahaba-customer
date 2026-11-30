@@ -3,7 +3,7 @@ import { nameParts } from "../../lib/nameparts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { getMenu, peek, store } from "../../lib/api";
+import { getMenu, peek, store, tab } from "../../lib/api";
 import { useLang, money } from "../../lib/i18n";
 import { discHighlight } from "../../lib/price";
 import RestaurantHeader from "../../components/menu/RestaurantHeader";
@@ -31,7 +31,7 @@ export default function Page() {
   // Closing the sheet by hand or with the back button keeps what was typed for next time.
   const closeSheets = useCallback(() => {
     setShowCart(false); setShowCheckout(false);
-    try { const d = JSON.parse(store.get(draftKey, "null")); if (d && typeof d === "object") { d.open = false; store.set(draftKey, JSON.stringify(d)); } } catch {}
+    try { const d = JSON.parse(tab.get(draftKey, "null")); if (d && typeof d === "object") { d.open = false; tab.set(draftKey, JSON.stringify(d)); } } catch {}
   }, [draftKey]);
   useEffect(() => {
     if (sheetOpen && !sheetPushed.current) { sheetPushed.current = true; try { history.pushState({ menueSheet: 1 }, "", location.href); } catch {} }
@@ -79,7 +79,7 @@ export default function Page() {
       const ok = Array.isArray(raw) ? raw.filter((l) => l && typeof l.key === "string" && typeof l.item_id === "string" && Number.isFinite(Number(l.unit)) && Number.isInteger(l.qty) && l.qty > 0 && l.qty < 100 && Array.isArray(l.mods)) : [];
       setCart(ok);
       // the page was refreshed (or reopened) in the middle of checkout: bring it back with what was typed
-      const d = JSON.parse(store.get("menue:checkout:" + slug, "null"));
+      const d = JSON.parse(tab.get("menue:checkout:" + slug, "null"));
       if (ok.length && d && d.open) setShowCheckout(true);
     } catch {}
   }, [slug]);
@@ -227,7 +227,7 @@ export default function Page() {
           checkoutDisabled={!r.is_open_for_orders}
           onClose={() => setShowCart(false)}
           onQty={setQty}
-          onClear={() => { setCart([]); try { store.del(draftKey); } catch {} }}
+          onClear={() => { setCart([]); try { tab.del(draftKey); } catch {} }}
           onCheckout={() => { setShowCart(false); setShowCheckout(true); }}
         />
       )}

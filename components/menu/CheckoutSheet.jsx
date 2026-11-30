@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createOrder, quote, uuid, SITE_KEY, store, addActiveOrder } from "../../lib/api";
+import { createOrder, quote, uuid, SITE_KEY, store, tab, addActiveOrder } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import Scrim from "./Scrim";
 import PayScreen from "../PayScreen";
@@ -16,7 +16,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
   // What the customer already typed is kept for this tab, so a refresh or coming back to the page
   // reopens the checkout with the same name, phone, address, payment choice and coupon.
   const draftKey = "menue:checkout:" + slug;
-  const draft = (() => { try { const d = JSON.parse(store.get(draftKey, "null")); return d && typeof d === "object" ? d : {}; } catch { return {}; } })();
+  const draft = (() => { try { const d = JSON.parse(tab.get(draftKey, "null")); return d && typeof d === "object" ? d : {}; } catch { return {}; } })();
   const FIELDS = { customer_name: "", customer_phone: "", delivery_address: "", address_landmark: "", building_number: "", floor_number: "", apartment_number: "", customer_notes: "", coupon_code: "" };
   // A restaurant with no delivery zones can only be picked up: never open the sheet on a mode that cannot work.
   const [type, setType] = useState(draft.type === "pickup" || !zones.length ? "pickup" : "delivery");
@@ -60,7 +60,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   // keep the draft for this tab: a refresh, or a back from the payment page, does not lose it
   useEffect(() => {
-    try { store.set(draftKey, JSON.stringify({ f, type, pay, zone, applied, open: true })); } catch {}
+    try { tab.set(draftKey, JSON.stringify({ f, type, pay, zone, applied, open: true })); } catch {}
   }, [f, type, pay, zone, applied, draftKey]);
 
 
@@ -174,7 +174,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
       store.set("menue:last", JSON.stringify({ id: o.id, token: o.public_token, slug }));
       addActiveOrder({ id: o.id, token: o.public_token, slug });
       store.del("menue:cart:" + slug);
-      store.del(draftKey);
+      tab.del(draftKey);
       const url = res.payment && res.payment.checkout_url;
       if (url) {
         setGo(true);
