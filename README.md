@@ -10,9 +10,8 @@ app/                    الصفحات (راوتس) — كل صفحة رفيعة
   [slug]/page.jsx       صفحة المطعم: الهيدر، الأقسام، الأصناف، السلة
   order/page.jsx        تتبع الطلب
   return/page.jsx       رجوع الدفع من Paymob
-  layout.jsx            الخطوط، الاتجاه RTL، LangProvider، ActiveOrders
+  layout.jsx            الخطوط، الاتجاه RTL، LangProvider
 components/
-  ActiveOrders.jsx      شريط الطلبات الجارية (بيظهر في كل الصفحات)
   home/                 مكونات الرئيسية: PlacePicker, RestaurantCard
   menu/                 مكونات صفحة المطعم: RestaurantHeader, CategoryNav,
                         MenuItemCard, ItemSheet, CartSheet, CheckoutSheet, Scrim

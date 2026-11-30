@@ -5,7 +5,6 @@ const cairo = Cairo({ subsets: ["arabic", "latin"], weight: ["400", "600", "700"
 // display face for restaurant names: Rubik carries both Arabic and Latin, so mixed names stay even
 const rubik = Rubik({ subsets: ["arabic", "latin"], weight: ["600", "700"], display: "swap", variable: "--font-display" });
 import { LangProvider } from "../lib/i18n";
-import ActiveOrders from "../components/ActiveOrders";
 
 export const metadata = {
   title: "سحابة | Sahaba",
@@ -22,7 +21,7 @@ export default function RootLayout({ children }) {
       <head>
         <link rel="preconnect" href="https://tarcvpgbkznnpsnyxuth.supabase.co" crossOrigin="anonymous" />
       </head>
-      <body><LangProvider><ActiveOrders />{children}</LangProvider></body>
+      <body><LangProvider>{children}</LangProvider></body>
     </html>
   );
 }

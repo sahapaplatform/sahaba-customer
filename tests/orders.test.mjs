@@ -109,3 +109,20 @@ test("isFinished drives the split between live and finished rows", () => {
   assert.equal(isFinished("preparing"), false);
   assert.equal(isFinished(undefined), false);
 });
+
+test("status change signal: flagged once, cleared when the customer opens the orders", () => {
+  reset();
+  upsertDeviceOrder({ id: "a", token: "t1", slug: "r1", st: "new" });
+  assert.deepEqual(api.flagStatusChanges(), []); // first sight is not a change
+  assert.equal(api.unseenOrders().length, 0);
+  upsertDeviceOrder({ id: "a", token: "t1", slug: "r1", st: "preparing" });
+  assert.deepEqual(api.flagStatusChanges(), ["a"]);
+  assert.deepEqual(api.unseenOrders(), ["a"]);
+  assert.deepEqual(api.flagStatusChanges(), []); // same status again: no new buzz, still unseen
+  assert.deepEqual(api.unseenOrders(), ["a"]);
+  api.markOrdersSeen();
+  assert.equal(api.unseenOrders().length, 0);
+  removeDeviceOrder("a");
+  api.flagStatusChanges();
+  assert.equal(api.unseenOrders().length, 0);
+});

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { getOrder, deviceOrders, upsertDeviceOrder, removeDeviceOrder, clearFinishedOrders, isFinished } from "../../lib/api";
+import { getOrder, deviceOrders, upsertDeviceOrder, removeDeviceOrder, clearFinishedOrders, isFinished, markOrdersSeen } from "../../lib/api";
 import { useLang, money } from "../../lib/i18n";
 
 const STATUS_COLOR = { new: "#2563EB", confirmed: "#7C3AED", preparing: "#B45309", ready: "#16A34A", out_for_delivery: "#0E7490", delivered: "#1B7F4B", cancelled: "#C0392B" };
@@ -30,6 +30,7 @@ export default function Page() {
       }
     }));
     setRows(deviceOrders());
+    markOrdersSeen();
   }, []);
 
   useEffect(() => {
