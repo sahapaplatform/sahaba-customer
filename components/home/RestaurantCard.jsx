@@ -5,7 +5,7 @@ import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import { nameParts } from "../../lib/nameparts";
 import { splitCats } from "../../lib/cats";
-import { branchChip, nameBadge } from "../../lib/chip";
+import { adChip, branchLabel, nameBadge } from "../../lib/chip";
 
 // One restaurant row in the home list (RTL): a rounded square cover tile on the right with the logo
 // as a small white box on its top corner, and the details stacked beside it. Every row starts at the
@@ -30,8 +30,12 @@ export default function RestaurantCard({ r, t, lang }) {
   const range = hasTime ? (dMin === dMax ? String(dMin) : dMin + "-" + dMax) : "";
   const fee = r.delivery_fee != null ? money(r.delivery_fee, t)
     : r.delivery_fee_from != null ? money(r.delivery_fee_from, t) : "";
-  const place = [r.area_name || r.district_name, r.governorate_name].filter(Boolean).join(" · ");
-  const chip = branchChip(r, lang || "ar");
+  const placeParts = [r.area_name || r.district_name, r.governorate_name].filter(Boolean);
+  const place = placeParts.join(" · ");
+  const chip = adChip(r, lang || "ar");
+  const branch = branchLabel(r);
+  // the branch shows as its own chip next to the area, unless the area line already says it
+  const showBranch = !!branch && !placeParts.some((p) => p.trim() === branch);
   const parts = nameParts(r.name);
   const cover = r.cover_url || null;
   const open = !!r.is_open_for_orders;
@@ -57,9 +61,10 @@ export default function RestaurantCard({ r, t, lang }) {
         ) : null}
         {kind ? <div className="rc-row rc-kind"><span className="rc-it">{kind}</span></div> : null}
         {discs.length ? <div className={"rc-disc" + (discs.length > 1 ? " multi" : "")}>{discs.map((x, i) => <span key={i} title={x.text} style={discStyle(x.d)}>{x.text}</span>)}</div> : null}
-        {(chip.text || place) ? (
+        {(chip.text || showBranch || place) ? (
           <div className="rc-row rc-sub">
             {chip.text ? <span className="rc-branch" style={chip.style}>{chip.text}</span> : null}
+            {showBranch ? <span className="rc-branch">{branch}</span> : null}
             {place ? <span className="rc-place">{place}</span> : null}
           </div>
         ) : null}
