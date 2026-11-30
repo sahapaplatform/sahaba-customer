@@ -4,7 +4,6 @@ import Link from "next/link";
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import { nameParts } from "../../lib/nameparts";
-import { splitCats } from "../../lib/cats";
 import { adChip, branchLabel, nameBadge } from "../../lib/chip";
 
 // One restaurant row in the home list (RTL): a rounded square cover tile on the right with the logo
@@ -20,11 +19,11 @@ export default function RestaurantCard({ r, t, lang }) {
   const discs = (Array.isArray(r.discounts) && r.discounts.length ? r.discounts : (r.discount ? [r.discount] : []))
     .map((d) => ({ d, text: ((lang === "en" ? d.text_en : d.text_ar) || d.text_ar || d.text_en || "") }))
     .filter((x) => x.text);
-  // سطر النوع على الكارت = تصنيفات الأكل من الأدمن؛ لو المطعم لسه متصنفش نرجع للسطر القديم
+  // سطر النوع على الكارت = تصنيفات الأكل من الأدمن بس. مفيش رجوع لكوزين ولا لنوع المتجر
+  // (نوع المتجر مؤجل ومش بيتعرض للعميل، والكوزين سطر صفحة المنيو بس)، ولو مفيش تصنيفات مفيش سطر خالص
   const fcats = Array.isArray(r.food_category_names) ? r.food_category_names : [];
   const fcatNames = fcats.map((c) => (lang === "en" ? c.name_en || c.name_ar : c.name_ar || c.name_en)).filter(Boolean);
-  const cuisines = splitCats(r.cuisine);
-  const kind = fcatNames.length ? fcatNames.join("، ") : (cuisines.length ? cuisines.join("، ") : (r.store_type || ""));
+  const kind = fcatNames.join("، ");
   const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
   const hasTime = r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;
   const range = hasTime ? (dMin === dMax ? String(dMin) : dMin + "-" + dMax) : "";
