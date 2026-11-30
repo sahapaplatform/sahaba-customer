@@ -6,8 +6,9 @@ import { money } from "../../lib/i18n";
 import { nameParts } from "../../lib/nameparts";
 import { splitCats } from "../../lib/cats";
 
-// Cover + header card of a restaurant page: name, badge, cuisines, address,
-// open pill (with optional branch), delivery-by, time and fee.
+// Cover + header card of a restaurant page. Fixed top-to-bottom order inside the info column:
+// name (one line, ellipsis), tags row (new/featured + discount, wraps), cuisines, address, open pill.
+// Anything missing is simply not drawn, so nothing leaves a gap. Delivery-by, time and fee follow.
 export default function RestaurantHeader({ r, zones0, t, lang }) {
   const chip = adChip(r, lang || "ar");
   const badge = nameBadge(r, t, lang || "ar");
@@ -27,12 +28,17 @@ export default function RestaurantHeader({ r, zones0, t, lang }) {
             {chip.text ? <span className="rh-branch" title={chip.text} style={chip.style}>{chip.text}</span> : null}
           </div>
           <div className="rh-info">
-            <h1 className="rh-title">{badge ? <span className="rh-new" style={badge.style}>{badge.text}</span> : null}<span className="rh-nm">{nameParts(r.name).map((x, i) => <span key={i}>{i > 0 ? " &\u00A0" : null}<bdi>{x}</bdi></span>)}</span></h1>
+            <h1 className="rh-title"><span className="rh-nm">{nameParts(r.name).map((x, i) => <span key={i}>{i > 0 ? " &\u00A0" : null}<bdi>{x}</bdi></span>)}</span></h1>
+            {(badge || r.discount) ? (
+              <div className="rh-tags">
+                {badge ? <span className="rh-new" style={badge.style}>{badge.text}</span> : null}
+                {r.discount ? <span className="rh-disc" style={discStyle(r.discount)}>{(lang === "en" ? r.discount.text_en : r.discount.text_ar) || r.discount.text_ar}</span> : null}
+              </div>
+            ) : null}
             {cuisines.length ? <div className="rh-cuis">{cuisines.map((c) => <span key={c}>{c}</span>)}</div> : null}
             {addr ? <div className="rh-addr">{addr}</div> : null}
             <div className="rh-pills">
               <span className={"rh-badge " + (r.is_open_for_orders ? "ok" : "bad")}><i />{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
-              {r.discount ? <span className="rh-disc" style={discStyle(r.discount)}>{(lang === "en" ? r.discount.text_en : r.discount.text_ar) || r.discount.text_ar}</span> : null}
             </div>
           </div>
         </div>

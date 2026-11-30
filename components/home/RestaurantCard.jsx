@@ -54,13 +54,13 @@ export default function RestaurantCard({ r, t, lang }) {
           <h3 className="rc-name"><span className="rc-nm"><span className="rc-nm-in">{parts.map((x, i) => <span key={i}>{i > 0 ? <span className="rc-amp"> &amp;&nbsp;</span> : null}<bdi>{x}</bdi></span>)}</span></span></h3>
           {badge ? <span className="rc-badge" style={badge.style}>{badge.text}</span> : null}
         </div>
+        {kind ? <div className="rc-row rc-kind"><span className="rc-it">{kind}</span></div> : null}
         {(hasTime || fee) ? (
           <div className="rc-row rc-meta">
             {fee ? <span className="rc-it" title={t("delivery_from")}><svg className="rc-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5l3-6h5l2 6M8.5 10.5l-1-2.5H5M13.5 10.5l1.5-4h2.5"/></svg>{fee}</span> : null}
             {hasTime ? <span className="rc-it" title={t("delivery_time")}><svg className="rc-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span className="num-ltr">{range}</span></span> : null}
           </div>
         ) : null}
-        {kind ? <div className="rc-row rc-kind"><span className="rc-it">{kind}</span></div> : null}
         {discs.length ? <div className={"rc-disc" + (discs.length > 1 ? " multi" : "")}>{discs.map((x, i) => <span key={i} title={x.text} style={discStyle(x.d)}>{x.text}</span>)}</div> : null}
         {(chip.text || showBranch || place) ? (
           <div className="rc-row rc-sub">

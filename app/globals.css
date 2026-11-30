@@ -497,3 +497,14 @@ a{-webkit-touch-callout:none}
 .paychoose{display:grid;gap:var(--sp-2);margin-top:var(--sp-2)}
 .cancelask{margin-top:var(--sp-3);padding:var(--sp-3);border-radius:16px;background:#FFF1F0;border:1px solid #F3C2BD}
 .btn.danger{background:#C62828;color:#fff;border-color:#C62828}
+
+/* Restaurant header: fixed order, hidden items leave no gap, long names are cut with an ellipsis */
+.rh-top{align-items:flex-start}
+.rh-logobox{justify-content:flex-start}
+.rh-title{display:block}
+.rh-nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rh-tags{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1) var(--sp-2);margin-top:var(--sp-1)}
+.rh-tags .rh-new,.rh-tags .rh-disc{margin-top:0}
+.rh-info>*+*{margin-top:var(--sp-1)}
+.rh-info .rh-cuis,.rh-info .rh-addr,.rh-info .rh-pills{margin-top:var(--sp-1)}
+.rh-pills .rh-badge{margin-top:0}
