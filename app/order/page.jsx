@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { getOrder, payOrder, markReceived, store, addActiveOrder, removeActiveOrder, isFinished } from "../../lib/api";
+import { getOrder, payOrder, cancelOrder, switchMethod, markReceived, store, addActiveOrder, removeActiveOrder, isFinished } from "../../lib/api";
 import { useLang, money } from "../../lib/i18n";
 import PayScreen from "../../components/PayScreen";
 
@@ -17,6 +17,9 @@ function View() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [walletWait, setWalletWait] = useState(false);
+  const [waitSec, setWaitSec] = useState(0);
+  const [sel, setSel] = useState("");        // payment method picked on this screen
+  const [askCancel, setAskCancel] = useState(false);
   const [slug, setSlug] = useState("");
   const [at, setAt] = useState("");
   const [gaveUp, setGaveUp] = useState(false); // stop "confirming" after a while if the payment never confirms
@@ -44,6 +47,12 @@ function View() {
   }, [id, token, load, fromPay, gaveUp]);
   useEffect(() => { if (!fromPay) return; const x = setTimeout(() => setGaveUp(true), 30000); return () => clearTimeout(x); }, [fromPay]);
 
+  useEffect(() => {
+    if (!walletWait) { setWaitSec(0); return; }
+    const x = setInterval(() => setWaitSec((n) => n + 1), 1000);
+    return () => clearInterval(x);
+  }, [walletWait]);
+
   const o = data && data.order;
   useEffect(() => { if (o && (o.status === "delivered" || o.status === "cancelled")) clearInterval(timer.current); }, [o]);
 
@@ -55,11 +64,29 @@ function View() {
     setBusy(false);
   };
 
+  const cancelIt = async () => {
+    if (busy) return;
+    setBusy(true);
+    try { await cancelOrder(id, token); removeActiveOrder(id); setWalletWait(false); setAskCancel(false); await load(); }
+    catch (e) { setAskCancel(false); setErr(t(e.code) !== e.code ? t(e.code) : t("err")); await load(); }
+    setBusy(false);
+  };
+
+  // pay with the picked method; if it differs from the order's current one, switch the order first (same order, nothing re-typed)
   const retry = async () => {
     if (busy) return;
     setBusy(true);
-    try { const r = await payOrder(id, token, location.origin + "/return"); if (r.payment && r.payment.checkout_url) location.href = r.payment.checkout_url; else if (r.payment && r.payment.wallet_pending) { setErr(""); setWalletWait(true); } else setErr(t("err")); }
-    catch (e) { setWalletWait(false); setErr(t(e.code) !== e.code ? t(e.code) : t("err")); }
+    setAskCancel(false);
+    try {
+      const want = sel || o.payment_method;
+      if (want !== o.payment_method) {
+        await switchMethod(id, token, want);
+        setWalletWait(false);
+        if (want === "cash") { setErr(""); await load(); setBusy(false); return; }
+      }
+      const r = await payOrder(id, token, location.origin + "/return"); if (r.payment && r.payment.checkout_url) location.href = r.payment.checkout_url; else if (r.payment && r.payment.wallet_pending) { setErr(""); setWalletWait(true); } else setErr(t("err"));
+      if (want !== o.payment_method) await load();
+    } catch (e) { setWalletWait(false); setErr(t(e.code) !== e.code ? t(e.code) : t("err")); await load(); }
     setBusy(false);
   };
 
@@ -116,15 +143,46 @@ function View() {
         </div>
       )}
 
-      {!cash && !paid && !confirming && o.status !== "cancelled" && (
-        <div className="pad">
-          <div className="card">
-            <div className="between"><span style={{ fontWeight: 800 }}>{t("payment_state")}</span><span className="pill warn">{o.payment_status === "failed" ? t("failed") : t("pending")}</span></div>
-            <button className="btn" style={{ marginTop: "var(--sp-3)" }} disabled={busy} onClick={retry}>{o.payment_status === "failed" ? t("retry_pay") : t("pay_now")} · {money(o.total, t)}</button>
-            {walletWait && <div className="mute" style={{ marginTop: "var(--sp-3)" }}>{t("wallet_wait")}</div>}
+      {!cash && !paid && !confirming && o.status !== "cancelled" && (() => {
+        const opts = (data.payment_methods && data.payment_methods.length ? data.payment_methods : [o.payment_method]).filter((m, i, a) => a.indexOf(m) === i);
+        if (!opts.includes(o.payment_method)) opts.unshift(o.payment_method);
+        const cur = sel && opts.includes(sel) ? sel : o.payment_method;
+        const mm = String(Math.floor(waitSec / 60)), ss = String(waitSec % 60).padStart(2, "0");
+        return (
+          <div className="pad">
+            {walletWait && o.payment_method === "wallet" && (
+              <div className="walletwait" role="status" aria-live="polite">
+                <div className="ww-top"><span className="ww-spin" /><div><h2>{t("ww_t")}</h2><p>{t("ww_s")}</p></div></div>
+                <ol className="ww-steps"><li>{t("ww_1")}</li><li>{t("ww_2")}</li><li>{t("ww_3")}</li></ol>
+                <div className="ww-foot"><span className="mute">{t("ww_timer")} {mm}:{ss}</span><button className="linkbtn" onClick={() => setWalletWait(false)}>{t("ww_change")}</button></div>
+              </div>
+            )}
+            <div className="card">
+              <div className="between"><span style={{ fontWeight: 800 }}>{t("payment_state")}</span><span className="pill warn">{o.payment_status === "failed" ? t("failed") : t("pending")}</span></div>
+              {opts.length > 1 && <>
+                <div className="mute" style={{ marginTop: "var(--sp-3)", fontWeight: 700 }}>{t("pay_change")}</div>
+                <div className="paychoose">
+                  {opts.map((m) => (
+                    <button key={m} className={"pay" + (cur === m ? " on" : "")} onClick={() => setSel(m)} disabled={busy} style={{ width: "100%" }}>
+                      <span>{m === "cash" ? "💵 " + (o.order_type === "delivery" ? t("cash_due_d") : t("cash_due")) : m === "card" ? "💳 " + t("m_card") : "📱 " + t("m_wallet")}</span>
+                    </button>
+                  ))}
+                </div>
+              </>}
+              <button className="btn" style={{ marginTop: "var(--sp-3)" }} disabled={busy} onClick={retry}>
+                {cur === "cash" ? t("switch_cash") : (o.payment_status === "failed" && cur === o.payment_method ? t("retry_pay") : t("pay_now"))} · {money(o.total, t)}
+              </button>
+              {!askCancel
+                ? <button className="btn ghost" style={{ marginTop: "var(--sp-2)" }} disabled={busy} onClick={() => setAskCancel(true)}>{t("cancel_order")}</button>
+                : <div className="cancelask"><div style={{ fontWeight: 800 }}>{t("cancel_ask")}</div><div className="mute">{t("cancel_note")}</div>
+                    <div style={{ display: "flex", gap: "var(--sp-2)", marginTop: "var(--sp-2)" }}>
+                      <button className="btn danger" disabled={busy} onClick={cancelIt}>{t("cancel_yes")}</button>
+                      <button className="btn ghost" disabled={busy} onClick={() => setAskCancel(false)}>{t("cancel_no")}</button>
+                    </div></div>}
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {(o.order_type === "pickup" ? o.status === "ready" : o.status === "out_for_delivery") && (
         <div className="pad">

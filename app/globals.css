@@ -474,3 +474,17 @@ a{-webkit-touch-callout:none}
 .paystate.chk .ic{background:var(--acc-soft);color:var(--acc);animation:payspin 1.2s linear infinite}
 @keyframes payPop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.payscr-ring::before,.paystate .ic{animation:none}}
+
+/* wallet waiting + payment switch + cancel */
+.walletwait{border-radius:20px;padding:var(--sp-4);margin-bottom:var(--sp-3);background:linear-gradient(135deg,#F0FAF4,#DFF5E9);border:1px solid #B7E0C8}
+.walletwait h2{font-size:var(--fs-md);font-weight:800;color:#0B4F33}
+.walletwait p{font-size:var(--fs-sm);color:#2C6A4D;margin-top:2px}
+.ww-top{display:flex;gap:var(--sp-3);align-items:flex-start}
+.ww-spin{flex:none;width:28px;height:28px;border-radius:50%;border:3px solid #B7E0C8;border-top-color:#0F6944;animation:wwspin 1s linear infinite;margin-top:2px}
+@keyframes wwspin{to{transform:rotate(360deg)}}
+.ww-steps{margin:var(--sp-3) 0 0;padding-inline-start:1.3em;font-size:var(--fs-sm);color:#14452F;display:grid;gap:4px}
+.ww-foot{display:flex;justify-content:space-between;align-items:center;margin-top:var(--sp-3);gap:var(--sp-2)}
+.linkbtn{background:none;border:0;color:#0F6944;font-weight:800;text-decoration:underline;cursor:pointer;font-size:var(--fs-sm);padding:var(--sp-1)}
+.paychoose{display:grid;gap:var(--sp-2);margin-top:var(--sp-2)}
+.cancelask{margin-top:var(--sp-3);padding:var(--sp-3);border-radius:16px;background:#FFF1F0;border:1px solid #F3C2BD}
+.btn.danger{background:#C62828;color:#fff;border-color:#C62828}
