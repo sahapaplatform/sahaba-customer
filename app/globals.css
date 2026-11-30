@@ -287,10 +287,6 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 .placebar{display:flex;align-items:center;gap:var(--sp-3);margin-top:var(--sp-4);background:#fff;border:1px solid var(--line);border-radius:16px;padding:var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4)}
 .placebar .txt{flex:1;min-width:0;font-weight:700;font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .placebar .btn{width:auto;flex:none}
-.typebar{display:flex;gap:var(--sp-5);overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin:var(--sp-2) 0 var(--sp-3)}
-.typebar::-webkit-scrollbar{display:none}
-.ttab{flex:none;padding:var(--sp-2) 0 var(--sp-3);font-weight:700;font-size:var(--fs-md);color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
-.ttab.on{color:var(--ink);border-bottom-color:var(--acc)}
 .chiprow{display:flex;gap:var(--sp-2);overflow-x:auto;scrollbar-width:none;padding-bottom:var(--sp-3)}
 .chiprow::-webkit-scrollbar{display:none}
 .chiprow .chip{padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm)}
@@ -410,11 +406,11 @@ a{-webkit-touch-callout:none}
 @media (min-width:700px){.rc-list{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}}
 @media (min-width:1100px){.home{max-width:none}}
 /* scroll rows: swipe/drag/wheel sideways, hidden scrollbar, first and last item fully reachable (works in RTL) */
-.chiprow,.typebar{overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding-inline:var(--page-gap,6px);cursor:grab;user-select:none;-webkit-user-select:none}
-.chiprow::after,.typebar::after{content:"";flex:0 0 var(--page-gap,6px)}
-.chiprow::before,.typebar::before{content:"";flex:0 0 var(--page-gap,6px)}
-.chiprow.dragging,.typebar.dragging{cursor:grabbing}
-.chiprow.dragging *,.typebar.dragging *{pointer-events:none}
+.chiprow{overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding-inline:var(--page-gap,6px);cursor:grab;user-select:none;-webkit-user-select:none}
+.chiprow::after{content:"";flex:0 0 var(--page-gap,6px)}
+.chiprow::before{content:"";flex:0 0 var(--page-gap,6px)}
+.chiprow.dragging{cursor:grabbing}
+.chiprow.dragging *{pointer-events:none}
 
 /* food categories: round-image row + view-all sheet. Data comes from the admin (food_categories) */
 .fcats{display:flex;gap:var(--sp-3);overflow-x:auto;scrollbar-width:none;padding:var(--sp-1) 0 var(--sp-3)}

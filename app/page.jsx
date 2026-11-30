@@ -25,8 +25,6 @@ const dragScroll = (el) => {
 
 // categories come from the restaurants themselves: only ones that exist, spelling merged
 const catsOf = (r) => { const seen = new Set(); const out = []; splitCats(r.cuisine).forEach((x) => { const k = catKey(x); if (!seen.has(k)) { seen.add(k); out.push({ k, label: x }); } }); return out; };
-// store types (restaurants, cafes, supermarkets...) are typed in the admin: only types that exist show up
-const typeOf = (r) => { const l = String(r.store_type || "").replace(/\s+/g, " ").trim(); return l ? { k: catKey(l), label: l } : null; };
 
 export default function Home() {
   const { t, lang, toggle } = useLang();
@@ -48,7 +46,6 @@ export default function Home() {
   const [s, setS] = useState("");
   const [showCode, setShowCode] = useState(false);
   const [cat, setCat] = useState("");
-  const [type, setType] = useState("");
   const [fcats, setFcats] = useState(null); // null لسه بيحمل، مصفوفة تمام، "err" يرجع للشيبس القديمة
   const [sheetOpen, setSheetOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -151,10 +148,8 @@ export default function Home() {
     } catch {}
   }, [list]);
 
-  const types = useMemo(() => { const m = new Map(); (list || []).forEach((r) => { const t0 = typeOf(r); if (t0 && !m.has(t0.k)) m.set(t0.k, t0.label); }); return [...m].map(([k, label]) => ({ k, label })); }, [list]);
-  const activeType = types.some((x) => x.k === type) ? type : "";
-  const inType = (list || []).filter((r) => !activeType || (typeOf(r) && typeOf(r).k === activeType));
-  const cats = useMemo(() => { const m = new Map(); inType.forEach((r) => catsOf(r).forEach((c) => { if (!m.has(c.k)) m.set(c.k, c.label); })); return [...m].map(([k, label]) => ({ k, label })); }, [list, activeType]);
+  const inType = list || [];
+  const cats = useMemo(() => { const m = new Map(); inType.forEach((r) => catsOf(r).forEach((c) => { if (!m.has(c.k)) m.set(c.k, c.label); })); return [...m].map(([k, label]) => ({ k, label })); }, [list]);
   // التصنيفات الجديدة من الأدمن: اللي ليها مطاعم في القايمة الحالية بس بتظهر
   const serverCats = Array.isArray(fcats);
   const visibleCats = useMemo(() => {
@@ -200,12 +195,6 @@ export default function Home() {
             <div className="sec-head"><h2>{t("nearby")}</h2><span className="cnt">{list ? shown.length : ""}</span></div>
             {place && !collapsed && <div className="mute" style={{ fontSize: "var(--fs-sm)", marginBottom: "var(--sp-2)" }}>📍 {place}</div>}
             {!area && <div className="note" style={{ marginBottom: "var(--sp-3)" }}>{t("fee_note")}</div>}
-            {types.length > 0 && (
-              <div className="typebar" role="tablist" ref={dragScroll}>
-                <button role="tab" className={"ttab" + (!activeType ? " on" : "")} onClick={() => { setType(""); setCat(""); }}>{t("all")}</button>
-                {types.map((x) => <button key={x.k} role="tab" className={"ttab" + (activeType === x.k ? " on" : "")} onClick={() => { setType(x.k); setCat(""); }}>{x.label}</button>)}
-              </div>
-            )}
             {serverCats && visibleCats.length > 0 && (
               <div className="fcats" ref={dragScroll}>
                 {visibleCats.map((c) => (
@@ -227,7 +216,7 @@ export default function Home() {
             {!list && !listErr && <div className="skel" style={{ height: 92, borderRadius: 18 }} />}
             {list && list.length === 0 && !listErr && <div className="note">{t("no_restaurants")}</div>}
             </div>
-            <div className="rc-list anim" key={activeType + "|" + activeCat}>{shown.map((r) => <RestaurantCard key={r.id} r={r} t={t} lang={lang} />)}</div>
+            <div className="rc-list anim" key={activeCat}>{shown.map((r) => <RestaurantCard key={r.id} r={r} t={t} lang={lang} />)}</div>
           </section>
         )}
 
