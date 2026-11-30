@@ -57,7 +57,6 @@ export default function Home() {
   const [locs, setLocs] = useState(null);
   const [err, setErr] = useState("");
   const [gov, setGov] = useState("");
-  const [dist, setDist] = useState("");
   const [area, setArea] = useState("");
   const [busy, setBusy] = useState(true);       // بنحدد المكان (محفوظ أو GPS)
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -71,8 +70,8 @@ export default function Home() {
 
   // src بيفرّق بين مكان جاي من الـ GPS (المحافظة بس) ومكان اختاره العميل بنفسه (بيتحفظ بكل تفاصيله)
   const applyPlace = useCallback((p) => {
-    const next = { gov: p.gov || "", dist: p.dist || "", area: p.area || "", src: p.src === "manual" ? "manual" : "gps" };
-    setGov(next.gov); setDist(next.dist); setArea(next.area);
+    const next = { gov: p.gov || "", area: p.area || "", src: p.src === "manual" ? "manual" : "gps" };
+    setGov(next.gov); setArea(next.area);
     try { store.set("menue:place", JSON.stringify(next)); } catch {}
   }, []);
 
@@ -86,14 +85,13 @@ export default function Home() {
         if (!live) return;
         const govs = r.governorates || [];
         setLocs(govs);
-        // مكان اختاره العميل بنفسه: بنرجّعه بكل تفاصيله (والحي/المنطقة اللي اتشالت من الأدمن بتتشال)
-        // ومكان جاي من التحديد التلقائي: المحافظة بس، لأن الحي اللي الخدمة المجانية بترجعه
-        // ممكن يكون الحي اللي جنبه، وساعتها مطاعم المحافظة كلها كانت بتختفي من العميل
+        // مكان اختاره العميل بنفسه: بنرجّعه بكل تفاصيله (والمنطقة اللي اتشالت من الأدمن بتتشال)
+        // ومكان جاي من التحديد التلقائي: المحافظة بس، لأن المنطقة اللي الخدمة المجانية بترجعها
+        // ممكن تكون المنطقة اللي جنبه، وساعتها مطاعم المحافظة كلها كانت بتختفي من العميل
         const g = saved ? govs.find((x) => String(x.id) === String(saved.gov)) : null;
         if (g && saved.src === "manual") {
-          const d = (g.districts || []).find((x) => String(x.id) === String(saved.dist));
-          const a = d ? (d.areas || []).find((x) => String(x.id) === String(saved.area)) : null;
-          setGov(String(g.id)); setDist(d ? String(d.id) : ""); setArea(a ? String(a.id) : "");
+          const a = (g.areas || []).find((x) => String(x.id) === String(saved.area));
+          setGov(String(g.id)); setArea(a ? String(a.id) : "");
           setBusy(false);
           return;
         }
@@ -116,7 +114,7 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // governorates / districts / areas are edited in the admin too: re-read them when the tab comes back
+  // governorates / areas are edited in the admin too: re-read them when the tab comes back
   useEffect(() => {
     const wake = () => {
       if (document.hidden || !locs) return;
@@ -133,13 +131,12 @@ export default function Home() {
   }, [locs]);
 
   const govObj = useMemo(() => (locs || []).find((g) => String(g.id) === String(gov)), [locs, gov]);
-  const distObj = useMemo(() => (govObj && govObj.districts ? govObj.districts : []).find((d) => String(d.id) === String(dist)), [govObj, dist]);
-  const areas = (distObj && distObj.areas) || [];
+  const areas = useMemo(() => (govObj && govObj.areas) || [], [govObj]);
   const areaObj = areas.find((a) => String(a.id) === String(area));
-  // السطر بيقرا زي ما العميل بيقول مكانه: المنطقة (أو الحي لو مفيش منطقة) وبعدها المحافظة
-  const place = [pname(areaObj, lang) || pname(distObj, lang), pname(govObj, lang)].filter(Boolean).join(" · ");
+  // السطر بيقرا زي ما العميل بيقول مكانه: المنطقة وبعدها المحافظة
+  const place = [pname(areaObj, lang), pname(govObj, lang)].filter(Boolean).join(" · ");
 
-  // The governorate alone is enough: district and area only narrow the same list.
+  // The governorate alone is enough: the area only narrows the same list.
   // The list is live: an admin edit (new store, new logo, open/closed) shows when the tab comes back
   // into view and within a few seconds while the page is on screen.
   useEffect(() => {
@@ -147,7 +144,6 @@ export default function Home() {
     let live = true;
     setListErr("");
     const q = { governorate_id: gov };
-    if (dist) q.district_id = dist;
     if (area) q.area_id = area;
     const hit = peek(restKey(q), 5000);
     setList(hit ? hit.restaurants || [] : null);
@@ -175,7 +171,7 @@ export default function Home() {
       window.removeEventListener("focus", wake);
       window.removeEventListener("pageshow", wake);
     };
-  }, [gov, dist, area]);
+  }, [gov, area]);
 
   // تصنيفات الأكل من الأدمن للمحافظة/المنطقة المختارة
   useEffect(() => {
@@ -279,7 +275,7 @@ export default function Home() {
       </div>
 
       <PlaceSheet
-        open={sheetOpen} locs={locs} gov={gov} dist={dist} area={area} lang={lang}
+        open={sheetOpen} locs={locs} gov={gov} area={area} lang={lang}
         onApply={(p) => { applyPlace({ ...p, src: "manual" }); setSheetOpen(false); setLocMsg(null); }}
         onClose={() => setSheetOpen(false)}
         onLocate={locate} locating={locating} locateMsg={locMsg} t={t}

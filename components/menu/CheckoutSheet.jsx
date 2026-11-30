@@ -16,14 +16,13 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
   const [type, setType] = useState(zones.length ? "delivery" : "pickup");
   const [pay, setPay] = useState(ordered[0] || "cash");
   const [f, setF] = useState({ customer_name: "", customer_phone: "", delivery_address: "", address_landmark: "", building_number: "", floor_number: "", apartment_number: "", customer_notes: "", coupon_code: "" });
-  // المكان اللي العميل اختاره على الرئيسية: التحديد التلقائي بيحدد المحافظة بس، والحي/المنطقة
+  // المكان اللي العميل اختاره على الرئيسية: التحديد التلقائي بيحدد المحافظة بس، والمنطقة
   // لو ضيّق بنفسه. بنعرض له مناطق التوصيل اللي في محافظته، ولو المطعم مالوش منطقة مسجلة
   // فيها بنعرض كل مناطقه بدل ما القايمة تفضل فاضية.
   const saved = (() => { try { return JSON.parse(store.get("menue:place", "null")) || {}; } catch { return {}; } })();
   const mine = zones.filter((x) =>
     saved.area ? String(x.area_id) === String(saved.area)
-      : saved.dist ? String(x.district_id) === String(saved.dist)
-        : saved.gov ? String(x.governorate_id) === String(saved.gov) : true
+      : saved.gov ? String(x.governorate_id) === String(saved.gov) : true
   );
   const zoneList = mine.length ? mine : zones;
   // المنطقة اللي اتحددت على الرئيسية هي منطقة التوصيل اللي الشيك أوت بيحسب عليها
@@ -202,7 +201,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
                 <label>{t("zone")}</label>
                 <select className="input" value={zone} onChange={(e) => setZone(e.target.value)}>
                   <option value="">{t("choose_zone")}</option>
-                  {zoneList.map((x) => <option key={x.id} value={x.id}>{[x.district_name, x.zone_name].filter(Boolean).join(" · ")} · {money(x.delivery_fee, t)}</option>)}
+                  {zoneList.map((x) => <option key={x.id} value={x.id}>{[x.area_name, x.zone_name].filter(Boolean).join(" · ")} · {money(x.delivery_fee, t)}</option>)}
                 </select>
                 {!zone && <div className="mute" style={{ fontSize: "var(--fs-xs)", marginTop: "var(--sp-2)" }}>{t("fee_note")}</div>}
               </div>

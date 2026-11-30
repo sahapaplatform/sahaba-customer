@@ -9,7 +9,7 @@ module.exports = {
         { key: "Referrer-Policy", value: "no-referrer" },
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "X-Frame-Options", value: "DENY" },
-        // geolocation=(self): the home page asks the browser for the customer's place to pick governorate/district
+        // geolocation=(self): the home page asks the browser for the customer's place to pick the governorate
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
       ],
     }];

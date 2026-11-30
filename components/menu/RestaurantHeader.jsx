@@ -13,7 +13,7 @@ export default function RestaurantHeader({ r, zones0, t, lang }) {
   const badge = nameBadge(r, t, lang || "ar");
   const branch = branchLabel(r);
   // the branch name is part of the address line here (the chip above the logo is the admin's ad)
-  const addr = [...new Set([branch, r.area_name || r.district_name, r.governorate_name, r.address].filter(Boolean).map((x) => x.trim()))].join(" · ");
+  const addr = [...new Set([branch, r.area_name, r.governorate_name, r.address].filter(Boolean).map((x) => x.trim()))].join(" · ");
   const cuisines = splitCats(r.cuisine);
   const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
   const hasTime = r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;

@@ -31,7 +31,7 @@ export default function RestaurantCard({ r, t, lang }) {
   // بدل رقم يبان نهائي وهو أرخص سعر في المحافظة
   const fee = r.delivery_fee != null ? money(r.delivery_fee, t)
     : r.delivery_fee_from != null ? t("from") + " " + money(r.delivery_fee_from, t) : "";
-  const placeParts = [r.area_name || r.district_name, r.governorate_name].filter(Boolean);
+  const placeParts = [r.area_name, r.governorate_name].filter(Boolean);
   const place = placeParts.join(" · ");
   const chip = adChip(r, lang || "ar");
   const branch = branchLabel(r);
