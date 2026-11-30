@@ -240,7 +240,7 @@ export default function Home() {
     <main className="app home">
       <div className="topbar"><div className="in">
         <div className="brand">
-          <span className="logo-tile"><img src="/logo-horizontal.png" alt={t("brand")} width="46" height="46" /></span>
+          <span className="logo-tile"><img src="/logo-tile.png" alt={t("brand")} width="46" height="46" /></span>
           <span className="brand-ttl">{t("home_short")}</span>
         </div>
         <div style={{ flex: 1 }} />
