@@ -85,6 +85,8 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
   const delivery = type === "delivery" && z ? Number(z.delivery_fee) : 0;
   const fee = SERVICE(subtotal);
   const localTotal = Math.round((subtotal + fee + delivery) * 100) / 100;
+  // the restaurant's minimum order comes back with the server quote, so the button waits until it is met
+  const minNeed = q && Number(q.min_order) > 0 && q.min_order_met === false ? Number(q.min_order) - Number(q.subtotal) : 0;
   const cashLabel = type === "delivery" ? t("cash_delivery") : t("cash_pickup");
   const cashDesc = type === "delivery" ? t("cash_desc") : t("cash_desc_pickup");
 
@@ -316,6 +318,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
             {q && Number(q.discount) > 0 && <div className="r" style={{ color: "#1B7F3B", fontWeight: 800 }}><span>{t("discount")}</span><span>− {money(q.discount, t)}</span></div>}
             <div className="r total"><span>{t("total")}</span><span>{money(total, t)}</span></div>
             {pay === "cash" && <div className="note" style={{ marginTop: "var(--sp-2)" }}>💵 {cashLabel} — {cashDesc}</div>}
+            {minNeed > 0 && <div className="err" style={{ marginTop: "var(--sp-2)" }}>⚠️ {t("min_order")} {money(q.min_order, t)} — {t("min_order_short")} {money(minNeed, t)}</div>}
           </div>
 
           <div ref={widget} style={{ marginTop: "var(--sp-3)" }} />
@@ -327,7 +330,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
             </div>
           )}
           {err && <div className="err">{err}</div>}
-          <button className="btn" style={{ marginTop: "var(--sp-3)" }} disabled={busy} onClick={submit}>
+          <button className="btn" style={{ marginTop: "var(--sp-3)" }} disabled={busy || minNeed > 0} onClick={submit}>
             {busy ? t("working") : pay === "cash" ? t("place") + " · " + money(total, t) : t("place_pay") + " · " + money(total, t)}
           </button>
           {SITE_KEY ? <p className="mute center" style={{ marginTop: "var(--sp-2)", fontSize: "var(--fs-xs)" }}>🔒 {t("secure")}</p> : null}
