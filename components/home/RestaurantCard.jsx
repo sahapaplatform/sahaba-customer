@@ -5,14 +5,13 @@ import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import { nameParts } from "../../lib/nameparts";
 import { adChip, branchLabel, nameBadge } from "../../lib/chip";
-import { clockTime, closingSoon, discountBadges, minOrder, payMethods } from "../../lib/card";
-import PayIcons from "../PayIcons";
+import { discountBadges } from "../../lib/card";
 
 // One restaurant row in the home list (RTL): a rounded square cover tile on the right with the logo
 // as a small white box on its top corner, and the details stacked beside it. Every row starts at the
 // same right edge: the name first with the badge at the far left end of its row, then one meta line
-// (time • fee), cuisine, discounts, then branch/area, then a footer line with the payment methods,
-// the minimum order and "closes at" when the working window is about to end. Rows that are wider
+// (time • fee), cuisine, discounts (one sideways-scrolling row), then branch/area. Payment methods,
+// minimum order and closing time live on the restaurant page only. Rows that are wider
 // than the card scroll horizontally (hidden scrollbar) instead of being cut. Only fields that exist
 // in the data are shown.
 
@@ -20,11 +19,8 @@ export default function RestaurantCard({ r, t, lang }) {
   const badge = nameBadge(r, t, lang || "ar");
   // every active discount on the restaurant, shown side by side; the API sends the list in "discounts"
   // and keeps the single best one in "discount" for older screens
-  // up to three badges; any more collapse into a "+N" chip so the row never grows without end
-  const { list: discs, more } = discountBadges(r, lang);
-  const min = minOrder(r);
-  const closeAt = closingSoon(r);
-  const pays = payMethods(r);
+  // every discount, side by side in one row that scrolls sideways; no "+N" chip
+  const { list: discs } = discountBadges(r, lang, Infinity);
   // سطر النوع على الكارت = تصنيفات الأكل من الأدمن بس. مفيش رجوع لكوزين ولا لنوع المتجر
   // (نوع المتجر مؤجل ومش بيتعرض للعميل، والكوزين سطر صفحة المنيو بس)، ولو مفيش تصنيفات مفيش سطر خالص
   const fcats = Array.isArray(r.food_category_names) ? r.food_category_names : [];
@@ -67,10 +63,9 @@ export default function RestaurantCard({ r, t, lang }) {
             {hasTime ? <span className="rc-it" title={t("delivery_time")}><svg className="rc-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span className="num-ltr">{range}</span></span> : null}
           </div>
         ) : null}
-        {(discs.length || more) ? (
+        {discs.length ? (
           <div className={"rc-disc" + (discs.length > 1 ? " multi" : "")}>
             {discs.map((x, i) => <span key={i} title={x.text} style={discStyle(x.d)}>{x.text}</span>)}
-            {more ? <span className="rc-disc-more" title={t("more_disc")}>+{more}</span> : null}
           </div>
         ) : null}
         {(chip.text || showBranch || place) ? (
@@ -78,13 +73,6 @@ export default function RestaurantCard({ r, t, lang }) {
             {chip.text ? <span className="rc-branch" style={chip.style}>{chip.text}</span> : null}
             {showBranch ? <span className="rc-branch">{branch}</span> : null}
             {place ? <span className="rc-place">{place}</span> : null}
-          </div>
-        ) : null}
-        {(pays.length || min || closeAt) ? (
-          <div className="rc-row rc-foot">
-            <PayIcons r={r} t={t} />
-            {min ? <span className="rc-it rc-min">{t("min_order")} <b className="num-ltr">{money(min, t)}</b></span> : null}
-            {closeAt ? <span className="rc-it rc-close">{t("closes_soon")} <b className="num-ltr">{clockTime(closeAt, lang)}</b></span> : null}
           </div>
         ) : null}
       </div>

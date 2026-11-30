@@ -518,8 +518,9 @@ a{-webkit-touch-callout:none}
 .rc-foot b{color:#2B302D;font-weight:900}
 .rc-close,.rc-close b{color:#B4530A}
 .rc-disc .rc-disc-more{background:#E8EAE8;color:#2B302D}
-/* three badges + the "+N" chip can be wider than a phone card: wrap instead of cutting the count */
-.rc-disc{flex-wrap:wrap;row-gap:3px;overflow:visible}
+/* all discounts in one row; a row wider than the card scrolls sideways with a hidden scrollbar */
+.rc-disc{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.rc-disc::-webkit-scrollbar{display:none}
 .rh-fact{display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 10px;border-radius:999px;background:#F0F1F0;color:var(--ink);font-size:var(--fs-xs);font-weight:800;white-space:nowrap}
 .rh-fact b{font-weight:900}
 .rh-soon,.rh-soon b{background:#FFF1E0;color:#B4530A}
