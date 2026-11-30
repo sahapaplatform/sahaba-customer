@@ -16,13 +16,20 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
   const [type, setType] = useState(zones.length ? "delivery" : "pickup");
   const [pay, setPay] = useState(ordered[0] || "cash");
   const [f, setF] = useState({ customer_name: "", customer_phone: "", delivery_address: "", address_landmark: "", building_number: "", floor_number: "", apartment_number: "", customer_notes: "", coupon_code: "" });
-  // the area picked on the home page becomes the delivery zone checkout charges for
+  // المكان اللي العميل اختاره على الرئيسية: التحديد التلقائي بيحدد المحافظة بس، والحي/المنطقة
+  // لو ضيّق بنفسه. بنعرض له مناطق التوصيل اللي في محافظته، ولو المطعم مالوش منطقة مسجلة
+  // فيها بنعرض كل مناطقه بدل ما القايمة تفضل فاضية.
+  const saved = (() => { try { return JSON.parse(store.get("menue:place", "null")) || {}; } catch { return {}; } })();
+  const mine = zones.filter((x) =>
+    saved.area ? String(x.area_id) === String(saved.area)
+      : saved.dist ? String(x.district_id) === String(saved.dist)
+        : saved.gov ? String(x.governorate_id) === String(saved.gov) : true
+  );
+  const zoneList = mine.length ? mine : zones;
+  // المنطقة اللي اتحددت على الرئيسية هي منطقة التوصيل اللي الشيك أوت بيحسب عليها
   const [zone, setZone] = useState(() => {
-    try {
-      const p = JSON.parse(store.get("menue:place", "null"));
-      const zz = p && p.area ? zones.find((x) => String(x.area_id) === String(p.area)) : null;
-      return zz ? zz.id : "";
-    } catch { return ""; }
+    const zz = saved.area ? zones.find((x) => String(x.area_id) === String(saved.area)) : null;
+    return zz ? zz.id : "";
   });
   const [token, setToken] = useState("");
   const [ts, setTs] = useState(SITE_KEY ? "loading" : "off"); // loading | ok | error | off
@@ -195,8 +202,9 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
                 <label>{t("zone")}</label>
                 <select className="input" value={zone} onChange={(e) => setZone(e.target.value)}>
                   <option value="">{t("choose_zone")}</option>
-                  {zones.map((x) => <option key={x.id} value={x.id}>{[x.district_name, x.zone_name].filter(Boolean).join(" · ")} · {money(x.delivery_fee, t)}</option>)}
+                  {zoneList.map((x) => <option key={x.id} value={x.id}>{[x.district_name, x.zone_name].filter(Boolean).join(" · ")} · {money(x.delivery_fee, t)}</option>)}
                 </select>
+                {!zone && <div className="mute" style={{ fontSize: "var(--fs-xs)", marginTop: "var(--sp-2)" }}>{t("fee_note")}</div>}
               </div>
               <div className="field"><label>{t("address")}</label><input className="input" value={f.delivery_address} onChange={set("delivery_address")} placeholder={t("address_ph")} /></div>
               <div className="field"><label>{t("landmark")}</label><input className="input" value={f.address_landmark} onChange={set("address_landmark")} /></div>

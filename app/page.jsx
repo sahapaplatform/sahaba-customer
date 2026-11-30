@@ -69,9 +69,11 @@ export default function Home() {
   const [fcats, setFcats] = useState(null); // null لسه بيحمل، مصفوفة تمام، "err" يرجع للشيبس القديمة
   const [sheetCats, setSheetCats] = useState(false);
 
+  // src بيفرّق بين مكان جاي من الـ GPS (المحافظة بس) ومكان اختاره العميل بنفسه (بيتحفظ بكل تفاصيله)
   const applyPlace = useCallback((p) => {
-    setGov(p.gov || ""); setDist(p.dist || ""); setArea(p.area || "");
-    try { store.set("menue:place", JSON.stringify({ gov: p.gov || "", dist: p.dist || "", area: p.area || "" })); } catch {}
+    const next = { gov: p.gov || "", dist: p.dist || "", area: p.area || "", src: p.src === "manual" ? "manual" : "gps" };
+    setGov(next.gov); setDist(next.dist); setArea(next.area);
+    try { store.set("menue:place", JSON.stringify(next)); } catch {}
   }, []);
 
   // أول تحميل: المحافظات، وبعدين المكان المحفوظ، ولو مفيش بنسأل المتصفح عن موقع العميل
@@ -84,20 +86,29 @@ export default function Home() {
         if (!live) return;
         const govs = r.governorates || [];
         setLocs(govs);
-        // a saved district/area may have been deleted since: keep only what still exists
+        // مكان اختاره العميل بنفسه: بنرجّعه بكل تفاصيله (والحي/المنطقة اللي اتشالت من الأدمن بتتشال)
+        // ومكان جاي من التحديد التلقائي: المحافظة بس، لأن الحي اللي الخدمة المجانية بترجعه
+        // ممكن يكون الحي اللي جنبه، وساعتها مطاعم المحافظة كلها كانت بتختفي من العميل
         const g = saved ? govs.find((x) => String(x.id) === String(saved.gov)) : null;
-        if (g) {
+        if (g && saved.src === "manual") {
           const d = (g.districts || []).find((x) => String(x.id) === String(saved.dist));
           const a = d ? (d.areas || []).find((x) => String(x.id) === String(saved.area)) : null;
           setGov(String(g.id)); setDist(d ? String(d.id) : ""); setArea(a ? String(a.id) : "");
           setBusy(false);
           return;
         }
-        // مفيش مكان محفوظ: نجرب موقع الجهاز ونطابقه مع المحافظات والمناطق
+        // مكان محفوظ من نسخة قديمة (مش مسجل المصدر) بيتعامل كتحديد تلقائي ويتحول لمحافظة بس
+        if (g) {
+          applyPlace({ gov: String(g.id) });
+          setBusy(false);
+          return;
+        }
+        // مفيش مكان محفوظ: نجرب موقع الجهاز ونحدد المحافظة بس، فكل مطاعمها تظهر
+        // (الحي/المنطقة اختياريين، العميل بيضيّق بيهم من شيت المكان لو حب)
         const hit = await detectPlace(govs);
         if (!live) return;
         setBusy(false);
-        if (hit && hit.gov) applyPlace(hit);
+        if (hit && hit.gov) applyPlace({ gov: hit.gov });
         else { setLocMsg({ ok: false, text: t("location_failed") }); setSheetOpen(true); }
       })
       .catch((e) => { if (!live) return; setBusy(false); setErr(t(e.code) !== e.code ? t(e.code) : t("err")); });
@@ -214,7 +225,7 @@ export default function Home() {
     const hit = await detectPlace(locs || []);
     setLocating(false);
     if (hit && hit.gov) {
-      applyPlace(hit);
+      applyPlace({ gov: hit.gov });
       setLocMsg({ ok: true, text: t("location_ok") });
       setSheetOpen(false);
     } else {
@@ -269,7 +280,7 @@ export default function Home() {
 
       <PlaceSheet
         open={sheetOpen} locs={locs} gov={gov} dist={dist} area={area} lang={lang}
-        onApply={(p) => { applyPlace(p); setSheetOpen(false); setLocMsg(null); }}
+        onApply={(p) => { applyPlace({ ...p, src: "manual" }); setSheetOpen(false); setLocMsg(null); }}
         onClose={() => setSheetOpen(false)}
         onLocate={locate} locating={locating} locateMsg={locMsg} t={t}
       />

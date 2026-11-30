@@ -27,8 +27,10 @@ export default function RestaurantCard({ r, t, lang }) {
   const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
   const hasTime = r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;
   const range = hasTime ? (dMin === dMax ? String(dMin) : dMin + "-" + dMax) : "";
+  // التوصيل بالظبط بيتحدد لما العميل يختار منطقته في الشيك أوت؛ قبل كده بنكتب "يبدأ من"
+  // بدل رقم يبان نهائي وهو أرخص سعر في المحافظة
   const fee = r.delivery_fee != null ? money(r.delivery_fee, t)
-    : r.delivery_fee_from != null ? money(r.delivery_fee_from, t) : "";
+    : r.delivery_fee_from != null ? t("from") + " " + money(r.delivery_fee_from, t) : "";
   const placeParts = [r.area_name || r.district_name, r.governorate_name].filter(Boolean);
   const place = placeParts.join(" · ");
   const chip = adChip(r, lang || "ar");
