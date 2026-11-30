@@ -13,6 +13,7 @@ function View() {
   const sp = useSearchParams();
   const id = sp.get("id"), token = sp.get("token"), fromPay = sp.get("from") === "pay";
   const [autoPay] = useState(() => sp.get("pay") === "1"); // checkout sends the customer here to start the payment
+  const [autoPaying, setAutoPaying] = useState(autoPay); // keep the branded hand-off screen up until the payment page opens
   const payStarted = useRef(false);
   const { t, toggle, lang } = useLang();
   const [data, setData] = useState(null);
@@ -105,8 +106,8 @@ function View() {
   useEffect(() => {
     if (!autoPay || !o || payStarted.current) return;
     payStarted.current = true;
-    if (o.status !== "new" || o.payment_status !== "pending" || o.payment_method === "cash") return;
-    retry();
+    if (o.status !== "new" || o.payment_status !== "pending" || o.payment_method === "cash") { setAutoPaying(false); return; }
+    retry().finally(() => setAutoPaying(false));
   }, [autoPay, o]);
 
   // Coming back from the payment page, the browser's back would land on the payment page again.
@@ -126,6 +127,7 @@ function View() {
       {err ? <div className="err">{err}</div> : <><div className="skel" style={{ height: 110, borderRadius: 22 }} /><div className="skel" style={{ marginTop: "var(--sp-4)", height: 120, borderRadius: 18 }} /></>}
     </div></main>
   );
+  if (autoPaying && !err) return <PayScreen title={t("pay_go_t")} sub={t("pay_go_s")} secure={t("pay_secure")} brand={t("brand")} />;
 
   const idx = FLOW.indexOf(o.status);
   const flow = o.order_type === "pickup" ? ["new", "confirmed", "preparing", "ready", "delivered"] : FLOW;
