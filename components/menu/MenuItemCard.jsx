@@ -41,7 +41,7 @@ export default function MenuItemCard({ it, emoji, isOpen, t, qty = 0, onPick, on
         </div>
       </div>
       <div className="thumbwrap">
-        {it.image_url ? <img className="thumb" src={img(it.image_url, 400)} alt="" loading="lazy" />
+        {it.image_url ? <img className="thumb" src={img(it.image_url, 400)} alt="" loading="lazy" decoding="async" />
           : <div className="thumb ph">{emoji}</div>}
         {off ? <span className="soldout thumb-sold">{t("sold_out")}</span> : !isOpen ? null : (
           <div className={"qc " + mode} onClick={(e) => e.stopPropagation()}>

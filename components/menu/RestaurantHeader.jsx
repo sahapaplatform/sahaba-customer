@@ -19,7 +19,7 @@ export default function RestaurantHeader({ r, zones0, t, lang }) {
   const hasTime = r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;
   return (
     <section className="rh">
-      <div className="rh-cover">{(r.cover_url || r.logo_url) ? <img src={img(r.cover_url || r.logo_url, 900)} alt="" /> : null}</div>
+      <div className="rh-cover">{(r.cover_url || r.logo_url) ? <img src={img(r.cover_url || r.logo_url, 900)} alt="" fetchpriority="high" decoding="async" /> : null}</div>
       <div className="rh-card">
         <div className="rh-top">
           <div className="rh-logobox">

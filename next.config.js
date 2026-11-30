@@ -1,6 +1,11 @@
 /** @type {import('next').NextConfig} */
 module.exports = {
   reactStrictMode: true,
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "tarcvpgbkznnpsnyxuth.supabase.co", pathname: "/storage/v1/object/public/**" }],
+    formats: ["image/webp"],
+    minimumCacheTTL: 86400,
+  },
   async headers() {
     return [{
       source: "/:path*",

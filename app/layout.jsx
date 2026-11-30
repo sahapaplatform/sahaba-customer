@@ -19,6 +19,9 @@ export const viewport = { width: "device-width", initialScale: 1, themeColor: "#
 export default function RootLayout({ children }) {
   return (
     <html lang="ar" dir="rtl" className={`${cairo.variable} ${rubik.variable}`}>
+      <head>
+        <link rel="preconnect" href="https://tarcvpgbkznnpsnyxuth.supabase.co" crossOrigin="anonymous" />
+      </head>
       <body><LangProvider><ActiveOrders />{children}</LangProvider></body>
     </html>
   );

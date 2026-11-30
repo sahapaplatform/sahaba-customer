@@ -80,6 +80,13 @@ export default function Home() {
     let live = true;
     let saved = null;
     try { saved = JSON.parse(store.get("menue:place", "null")); } catch {}
+    // a saved place already tells us which restaurants to ask for: start that call now instead of after the locations answer
+    if (saved && saved.gov) {
+      const q0 = { governorate_id: String(saved.gov) };
+      if (saved.src === "manual" && saved.area) q0.area_id = String(saved.area);
+      getRestaurants(q0).catch(() => {});
+      getFoodCategories(q0).catch(() => {});
+    }
     getLocations()
       .then(async (r) => {
         if (!live) return;
