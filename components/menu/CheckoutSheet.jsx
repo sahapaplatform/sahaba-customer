@@ -273,7 +273,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
           <button className="btn" style={{ marginTop: "var(--sp-3)" }} disabled={busy} onClick={submit}>
             {busy ? t("working") : pay === "cash" ? t("place") + " · " + money(total, t) : t("place_pay") + " · " + money(total, t)}
           </button>
-          <p className="mute center" style={{ marginTop: "var(--sp-2)", fontSize: "var(--fs-xs)" }}>🔒 {t("secure")}</p>
+          {SITE_KEY ? <p className="mute center" style={{ marginTop: "var(--sp-2)", fontSize: "var(--fs-xs)" }}>🔒 {t("secure")}</p> : null}
         </div>
       </div>
     </Scrim>
