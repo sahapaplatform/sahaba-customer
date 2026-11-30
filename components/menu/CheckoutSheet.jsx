@@ -13,10 +13,20 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
   const zones = menu.delivery_zones || [];
   const methods = (menu.payment_methods && menu.payment_methods.length ? menu.payment_methods : ["cash", "card", "wallet"]);
   const ordered = ["cash", "card", "wallet"].filter((m) => methods.includes(m));
+  // What the customer already typed is kept for this tab, so a refresh or coming back to the page
+  // reopens the checkout with the same name, phone, address, payment choice and coupon.
+  const draftKey = "menue:checkout:" + slug;
+  const draft = (() => { try { const d = JSON.parse(store.get(draftKey, "null")); return d && typeof d === "object" ? d : {}; } catch { return {}; } })();
+  const FIELDS = { customer_name: "", customer_phone: "", delivery_address: "", address_landmark: "", building_number: "", floor_number: "", apartment_number: "", customer_notes: "", coupon_code: "" };
   // A restaurant with no delivery zones can only be picked up: never open the sheet on a mode that cannot work.
-  const [type, setType] = useState(zones.length ? "delivery" : "pickup");
-  const [pay, setPay] = useState(ordered[0] || "cash");
-  const [f, setF] = useState({ customer_name: "", customer_phone: "", delivery_address: "", address_landmark: "", building_number: "", floor_number: "", apartment_number: "", customer_notes: "", coupon_code: "" });
+  const [type, setType] = useState(draft.type === "pickup" || !zones.length ? "pickup" : "delivery");
+  const [pay, setPay] = useState(ordered.includes(draft.pay) ? draft.pay : ordered[0] || "cash");
+  const [f, setF] = useState(() => {
+    const d = draft.f && typeof draft.f === "object" ? draft.f : {};
+    const out = { ...FIELDS };
+    Object.keys(FIELDS).forEach((k) => { if (typeof d[k] === "string") out[k] = d[k]; });
+    return out;
+  });
   // المكان اللي العميل اختاره على الرئيسية: التحديد التلقائي بيحدد المحافظة بس، والمنطقة
   // لو ضيّق بنفسه. بنعرض له مناطق التوصيل اللي في محافظته، ولو المطعم مالوش منطقة مسجلة
   // فيها بنعرض كل مناطقه بدل ما القايمة تفضل فاضية.
@@ -28,6 +38,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
   const zoneList = mine.length ? mine : zones;
   // المنطقة اللي اتحددت على الرئيسية هي منطقة التوصيل اللي الشيك أوت بيحسب عليها
   const [zone, setZone] = useState(() => {
+    if (draft.zone && zones.some((x) => x.id === draft.zone)) return draft.zone;
     const zz = saved.area ? zones.find((x) => String(x.area_id) === String(saved.area)) : null;
     return zz ? zz.id : "";
   });
@@ -38,7 +49,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
   const [go, setGo] = useState(false);              // handing the customer over to the payment page
   useEffect(() => { const back = (e) => { if (e.persisted) { setGo(false); setBusy(false); submitting.current = false; } }; window.addEventListener("pageshow", back); return () => window.removeEventListener("pageshow", back); }, []);
   const [err, setErr] = useState("");
-  const [applied, setApplied] = useState("");      // coupon code that the server accepted
+  const [applied, setApplied] = useState(typeof draft.applied === "string" ? draft.applied : ""); // coupon code that the server accepted
   const [couponBusy, setCouponBusy] = useState(false);
   const [q, setQ] = useState(null);                // server quote (totals + coupon verdict)
   const [qErr, setQErr] = useState("");
@@ -47,6 +58,12 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
   const watchdog = useRef(null);
   const key = useRef(uuid());
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  // keep the draft for this tab: a refresh, or a back from the payment page, does not lose it
+  useEffect(() => {
+    try { store.set(draftKey, JSON.stringify({ f, type, pay, zone, applied, open: true })); } catch {}
+  }, [f, type, pay, zone, applied, draftKey]);
+
+
   const z = zones.find((x) => x.id === zone);
   const delivery = type === "delivery" && z ? Number(z.delivery_fee) : 0;
   const fee = SERVICE(subtotal);
@@ -153,12 +170,22 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
     try {
       const res = await createOrder(body, key.current, token);
       const o = res.order;
+      const orderPath = "/order?id=" + o.id + "&token=" + encodeURIComponent(o.public_token);
       store.set("menue:last", JSON.stringify({ id: o.id, token: o.public_token, slug }));
       addActiveOrder({ id: o.id, token: o.public_token, slug });
       store.del("menue:cart:" + slug);
+      store.del(draftKey);
       const url = res.payment && res.payment.checkout_url;
-      if (url) setGo(true);
-      location.href = url ? url : "/order?id=" + o.id + "&token=" + encodeURIComponent(o.public_token);
+      if (url) {
+        setGo(true);
+        // The order page takes the place of the checkout in the browser's history, so a back from
+        // the payment page lands on the order (with its pay button), never on an empty checkout.
+        try { history.replaceState(null, "", orderPath); } catch {}
+        location.href = url;
+      } else {
+        // wallet and cash stay on our own pages: the order page opens and starts the payment itself
+        location.replace(orderPath + (pay === "cash" ? "" : "&pay=1"));
+      }
     } catch (e) {
       setErr(t(e.code) !== e.code ? t(e.code) : t("err"));
       submitting.current = false;

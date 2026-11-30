@@ -1,6 +1,6 @@
 "use client";
 import { nameParts } from "../../lib/nameparts";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { getMenu, peek, store } from "../../lib/api";
@@ -25,6 +25,23 @@ export default function Page() {
   const [pick, setPick] = useState(null);
   const [showCart, setShowCart] = useState(false);
   const [showCheckout, setShowCheckout] = useState(false);
+  const draftKey = "menue:checkout:" + slug;
+  const sheetOpen = showCart || showCheckout;
+  const sheetPushed = useRef(false); // the open sheet is one entry in the browser's history
+  // Closing the sheet by hand or with the back button keeps what was typed for next time.
+  const closeSheets = useCallback(() => {
+    setShowCart(false); setShowCheckout(false);
+    try { const d = JSON.parse(store.get(draftKey, "null")); if (d && typeof d === "object") { d.open = false; store.set(draftKey, JSON.stringify(d)); } } catch {}
+  }, [draftKey]);
+  useEffect(() => {
+    if (sheetOpen && !sheetPushed.current) { sheetPushed.current = true; try { history.pushState({ menueSheet: 1 }, "", location.href); } catch {} }
+    else if (!sheetOpen && sheetPushed.current) { sheetPushed.current = false; try { history.back(); } catch {} }
+  }, [sheetOpen]);
+  useEffect(() => {
+    const onPop = () => { if (sheetPushed.current) { sheetPushed.current = false; closeSheets(); } };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [closeSheets]);
   const [active, setActive] = useState("");
   const secs = useRef({});
 
@@ -61,6 +78,9 @@ export default function Page() {
       // only keep well-formed lines so a corrupt saved cart can never crash the page
       const ok = Array.isArray(raw) ? raw.filter((l) => l && typeof l.key === "string" && typeof l.item_id === "string" && Number.isFinite(Number(l.unit)) && Number.isInteger(l.qty) && l.qty > 0 && l.qty < 100 && Array.isArray(l.mods)) : [];
       setCart(ok);
+      // the page was refreshed (or reopened) in the middle of checkout: bring it back with what was typed
+      const d = JSON.parse(store.get("menue:checkout:" + slug, "null"));
+      if (ok.length && d && d.open) setShowCheckout(true);
     } catch {}
   }, [slug]);
   useEffect(() => { store.set("menue:cart:" + slug, JSON.stringify(cart)); }, [cart, slug]);
@@ -207,12 +227,12 @@ export default function Page() {
           checkoutDisabled={!r.is_open_for_orders}
           onClose={() => setShowCart(false)}
           onQty={setQty}
-          onClear={() => setCart([])}
+          onClear={() => { setCart([]); try { store.del(draftKey); } catch {} }}
           onCheckout={() => { setShowCart(false); setShowCheckout(true); }}
         />
       )}
 
-      {showCheckout && <CheckoutSheet slug={slug} menu={menu} cart={cart} subtotal={subtotal} onClose={() => setShowCheckout(false)} t={t} lang={lang} />}
+      {showCheckout && <CheckoutSheet slug={slug} menu={menu} cart={cart} subtotal={subtotal} onClose={closeSheets} t={t} lang={lang} />}
     </main>
   );
 }

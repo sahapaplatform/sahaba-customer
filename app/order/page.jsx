@@ -12,7 +12,9 @@ const ICON = { new: "🧾", confirmed: "✅", preparing: "👨‍🍳", ready: "
 function View() {
   const sp = useSearchParams();
   const id = sp.get("id"), token = sp.get("token"), fromPay = sp.get("from") === "pay";
-  const { t, toggle } = useLang();
+  const [autoPay] = useState(() => sp.get("pay") === "1"); // checkout sends the customer here to start the payment
+  const payStarted = useRef(false);
+  const { t, toggle, lang } = useLang();
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -24,6 +26,8 @@ function View() {
   const [at, setAt] = useState("");
   const [gaveUp, setGaveUp] = useState(false); // stop "confirming" after a while if the payment never confirms
   const timer = useRef(null);
+  const backHref = useRef("/"); // where back goes from this page: the restaurant menu (or the home page)
+  useEffect(() => { backHref.current = slug ? "/" + slug : "/"; }, [slug]);
 
   const load = useCallback(async () => {
     if (typeof document !== "undefined" && document.hidden) return; // no polling from background tabs
@@ -90,8 +94,33 @@ function View() {
     setBusy(false);
   };
 
+  // The checkout page sends the customer here with pay=1 for an online payment. The flag is dropped
+  // from the address bar straight away, so a refresh or a back from the payment page can never pay twice.
+  useEffect(() => {
+    if (!autoPay) return;
+    try { history.replaceState(null, "", "/order?id=" + encodeURIComponent(id) + "&token=" + encodeURIComponent(token)); } catch {}
+  }, [autoPay, id, token]);
+
+  // …then the payment starts by itself once the order is loaded (only while it is still waiting for payment).
+  useEffect(() => {
+    if (!autoPay || !o || payStarted.current) return;
+    payStarted.current = true;
+    if (o.status !== "new" || o.payment_status !== "pending" || o.payment_method === "cash") return;
+    retry();
+  }, [autoPay, o]);
+
+  // Coming back from the payment page, the browser's back would land on the payment page again.
+  // One same-page entry catches it here, and back then leaves to the restaurant menu.
+  useEffect(() => {
+    if (!fromPay) return;
+    try { history.pushState({ menuePayReturn: 1 }, "", location.href); } catch {}
+    const onPop = () => { try { location.replace(backHref.current); } catch { location.href = backHref.current; } };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [fromPay]);
+
   if (!id || !token) return <main className="app"><div className="pad" style={{ paddingTop: "var(--sp-5)" }}><Link className="btn ghost" href="/">{t("back")}</Link></div></main>;
-  if (!o && fromPay && !err) return <PayScreen title={t("pay_chk_t")} sub={t("pay_chk_s")} secure={t("pay_secure")} brand={t("brand")} />;
+  if (!o && (fromPay || autoPay) && !err) return <PayScreen title={autoPay ? t("pay_go_t") : t("pay_chk_t")} sub={autoPay ? t("pay_go_s") : t("pay_chk_s")} secure={t("pay_secure")} brand={t("brand")} />;
   if (!o) return (
     <main className="app"><div className="pad" style={{ paddingTop: "var(--sp-5)" }}>
       {err ? <div className="err">{err}</div> : <><div className="skel" style={{ height: 110, borderRadius: 22 }} /><div className="skel" style={{ marginTop: "var(--sp-4)", height: 120, borderRadius: 18 }} /></>}
@@ -109,6 +138,9 @@ function View() {
   return (
     <main className="app">
       <div className="topbar"><div className="in">
+        <Link className="iconbtn" href={slug ? "/" + slug : "/"} aria-label={t("back")} data-testid="back-menu" style={{ flex: "none" }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ transform: lang === "ar" ? "scaleX(-1)" : "none" }}><path d="M15 18l-6-6 6-6" /></svg>
+        </Link>
         <div className="brand"><div className="ava">{t("brand_letter")}</div><div><div className="nm">{t("order_no")} #{o.order_number}</div><div className="sub">{t("live")} · {t("updated")} {at}</div></div></div>
         <div style={{ flex: 1 }} />
         <button className="iconbtn" onClick={toggle}>{t("lang")}</button>
