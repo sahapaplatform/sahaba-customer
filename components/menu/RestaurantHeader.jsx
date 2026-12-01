@@ -40,8 +40,8 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
       <div className="rh-card">
         <div className="rh-top">
           <div className="rh-logobox">
-            <div className="rh-logo">{r.logo_url ? <img src={img(r.logo_url, 300)} alt="" /> : <span>{r.name.slice(0, 1)}</span>}</div>
             {chip.text ? <span className="rh-branch" title={chip.text} style={chip.style}>{chip.text}</span> : null}
+            <div className="rh-logo">{r.logo_url ? <img src={img(r.logo_url, 300)} alt="" /> : <span>{r.name.slice(0, 1)}</span>}</div>
           </div>
           <div className="rh-info">
             <h1 className="rh-title"><span className="rh-nm">{nameParts(r.name).map((x, i) => <span key={i}>{i > 0 ? " &\u00A0" : null}<bdi>{x}</bdi></span>)}</span></h1>

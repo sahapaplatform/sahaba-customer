@@ -578,7 +578,8 @@ a{-webkit-touch-callout:none}
 /* restaurant header card (inner card only): shorter, one-line rows that scroll sideways instead of wrapping, bigger colored payment icons */
 .rh-card{padding:var(--sp-3)}
 .rh-logo{width:64px;height:64px;border-radius:14px}
-.rh-logobox{width:64px}
+.rh-logobox{width:64px;align-items:stretch;gap:4px}
+.rh-branch{margin-top:0;padding:2px 3px;font-size:12px;line-height:1.25}
 .rh-info h1{font-size:19px;line-height:1.25}
 .rh-tags,.rh-cuis,.rh-pills{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 .rh-tags::-webkit-scrollbar,.rh-cuis::-webkit-scrollbar,.rh-pills::-webkit-scrollbar{display:none}
