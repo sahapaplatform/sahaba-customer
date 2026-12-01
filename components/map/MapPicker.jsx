@@ -18,7 +18,7 @@ export default function MapPicker({ point, onChange, zoom = 15, height = 300, la
       const L = mod.default || mod;
       if (dead || !box.current || st.current.map) return;
       const map = L.map(box.current, { center: [point.lat, point.lng], zoom, zoomControl: true, attributionControl: true });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap", referrerPolicy: "strict-origin-when-cross-origin" }).addTo(map);
       const icon = L.divIcon({ html: PIN, className: "map-pin", iconSize: [34, 46], iconAnchor: [17, 44] });
       const marker = L.marker([point.lat, point.lng], { draggable: true, icon, keyboard: false }).addTo(map);
       const emit = (ll) => cb.current && cb.current({ lat: ll.lat, lng: ll.lng });
