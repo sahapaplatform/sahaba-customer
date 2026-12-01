@@ -58,7 +58,11 @@ export default function MyOrdersButton() {
   if (path === "/orders" || path === "/order" || !total) return null;
   return (
     <Link href="/orders" className={"mobtn" + (alert ? " mo-alert" : "")} data-testid="my-orders" data-alert={alert ? "1" : "0"}>
-      <span aria-hidden="true">🧾</span>
+      <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M6 3.5h12v17l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5z" />
+        <path d="M9.5 8.5h5" />
+        <path d="M9.5 12.5h5" />
+      </svg>
       <span>{t("my_orders")}</span>
       {active > 0 && <span className="bdg" data-testid="my-orders-badge">{active}</span>}
     </Link>

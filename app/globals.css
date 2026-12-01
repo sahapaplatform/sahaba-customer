@@ -124,16 +124,20 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 .soldout{font-size:var(--fs-xs);font-weight:800;color:var(--bad);background:var(--bad-soft);border-radius:8px;padding:2px var(--sp-2);display:inline-block}
 
 /* floating cart */
-.fab{position:fixed;bottom:16px;inset-inline:0;z-index:30;display:flex;justify-content:center;align-items:stretch;gap:var(--sp-2);pointer-events:none;padding:0 var(--sp-4)}
+.fab{position:fixed;bottom:16px;inset-inline:0;z-index:30;display:flex;justify-content:center;align-items:stretch;gap:10px;pointer-events:none;padding:0 var(--sp-4)}
 .fab .pill{pointer-events:auto;flex:1;min-width:0;max-width:688px;background:var(--ink);color:#fff;border-radius:18px;padding:var(--sp-3) var(--sp-4);display:flex;align-items:center;gap:var(--sp-3);box-shadow:0 14px 30px rgba(23,19,16,.28)}
 .fab .pill:only-child{width:100%}
 .fab .count{background:var(--acc);border-radius:10px;min-width:30px;height:30px;display:grid;place-items:center;font-weight:800;font-size:var(--fs-sm)}
 .fab .t{flex:1;font-weight:800}
 .fab .go{background:#fff;color:var(--ink);border-radius:12px;padding:var(--sp-2) var(--sp-4);font-weight:800;font-size:var(--fs-sm)}
 /* الزرار العائم بتاع "طلباتي": جنب السلة في المنيو، ولوحده على الرئيسية */
-.mobtn{pointer-events:auto;display:flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0 var(--sp-4);font-weight:800;font-size:var(--fs-sm);box-shadow:0 14px 30px rgba(23,19,16,.18);text-decoration:none;white-space:nowrap}
-.mobtn:only-child{margin:0 auto;padding:var(--sp-3) var(--sp-5)}
-.mobtn .bdg{background:var(--acc);color:#fff;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:var(--fs-xs);font-weight:800}
+/* أزرار الشريط العائم: زرار "طلباتي" وزرار "ثبت التطبيق" بنفس المقاس بالظبط
+   (ارتفاع واحد، نفس الحواف الدائرية، نفس حجم الخط والأيقونة) عشان يبانوا كزوج مش شكلين مختلفين. */
+.mobtn{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 var(--sp-4);font-weight:800;font-size:14px;line-height:1;box-shadow:0 10px 24px rgba(23,19,16,.14);text-decoration:none;white-space:nowrap;transition:transform .12s ease}
+.mobtn:active{transform:scale(.97)}
+.mobtn:only-child{margin:0 auto;padding:0 var(--sp-5)}
+.mobtn .ic{width:18px;height:18px;flex:none;display:block}
+.mobtn .bdg{background:var(--acc);color:#fff;border-radius:999px;min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;font-size:11px;font-weight:800;line-height:1}
 .mobtn.mo-alert{animation:btnPulse 2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.mobtn.mo-alert{animation:none}}
 /* صفحة طلباتي */
@@ -537,7 +541,16 @@ a{-webkit-touch-callout:none}
 .pwa-up .go{background:var(--acc);color:#fff;border-radius:12px;padding:var(--sp-2) var(--sp-4);font-weight:800;font-size:var(--fs-sm)}
 .pwa-up .go:disabled{opacity:.6}
 .pwa-up .x{color:#fff;opacity:.7;font-size:var(--fs-md);padding:0 var(--sp-1)}
-.mobtn.pwa-inst{background:var(--acc);color:#fff;border-color:var(--acc)}
+/* زرار التثبيت: أخضر بشكل واضح، وبيفضل ينبض بهدوء لحد ما العميل يثبت التطبيق.
+   أول ما يتثبت الكومبوننت ما بيرسمش الزرار خالص، فالنبنضة بتقف لوحدها. */
+.mobtn.pwa-inst{background:var(--acc);color:#fff;border-color:var(--acc);animation:instPulse 2.6s ease-in-out infinite}
+@keyframes instPulse{
+  0%,100%{transform:scale(1);box-shadow:0 10px 24px rgba(23,19,16,.14),0 0 0 0 rgba(15,105,68,.5)}
+  50%{transform:scale(1.025);box-shadow:0 10px 24px rgba(23,19,16,.14),0 0 0 9px rgba(15,105,68,0)}
+}
+@media (prefers-reduced-motion:reduce){
+  .mobtn.pwa-inst{animation:none;box-shadow:0 10px 24px rgba(23,19,16,.14),0 0 0 3px rgba(15,105,68,.16)}
+}
 .pwa-steps{background:var(--acc-soft);border-radius:14px;padding:var(--sp-3) var(--sp-4);font-size:var(--fs-sm);line-height:var(--lh-body);margin-bottom:var(--sp-3)}
 .pushcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--sp-3) var(--sp-4);box-shadow:var(--shadow);margin-top:var(--sp-3)}
 .pushcard .pc-t{display:flex;align-items:center;gap:var(--sp-2);font-weight:800}

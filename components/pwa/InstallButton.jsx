@@ -22,7 +22,11 @@ export default function InstallButton() {
   return (
     <>
       <button className="mobtn pwa-inst" onClick={click} data-testid="pwa-install">
-        <span aria-hidden="true">⬇️</span>
+        <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 3.5v10.5" />
+          <path d="M7.5 10.5 12 15l4.5-4.5" />
+          <path d="M4.5 16.5v2A2 2 0 0 0 6.5 20.5h11a2 2 0 0 0 2-2v-2" />
+        </svg>
         <span>{t("pwa_install")}</span>
       </button>
       {open && (
