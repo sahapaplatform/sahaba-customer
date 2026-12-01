@@ -141,10 +141,12 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 .mobtn.mo-alert{animation:btnPulse 2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.mobtn.mo-alert{animation:none}}
 /* صفحة طلباتي */
-.home .home-body{padding-bottom:70px}
+.home .home-body{padding-bottom:10px}
 /* home: bottom gap anchored to the floating bar (bar bottom 16px + height 44px => 60px),
    last card drops its own margin and .app drops its page padding so the visible gap
-   between the last card and the bar is exactly 10px on every device */
+   between the last card and the bar is exactly 10px on every device.
+   The 10px here is the no-bar fallback; app/page.jsx measures the bar at runtime and
+   sets the padding to bar height + 16px offset + 10px when the bar has buttons. */
 .app.home{padding-bottom:0}
 .home .rc-list .rc:last-child{margin-bottom:0}
 .oo-list{display:flex;flex-direction:column;gap:var(--sp-2)}

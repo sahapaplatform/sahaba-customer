@@ -161,6 +161,24 @@ export default function Home() {
     } catch {}
   }, [list]);
 
+  // المسافة تحت آخر كارت: بتتحسب من الشريط العائم نفسه مش رقم ثابت. لو الشريط فاضي
+  // (مفيش طلبات والتطبيق متثبت) يسيب 10px بس؛ لو فيه أزرار يسيب ارتفاعها + مكانها + 10px.
+  useEffect(() => {
+    const body = document.querySelector(".home-body");
+    const fab = document.querySelector(".fab");
+    if (!body || !fab) return;
+    const apply = () => {
+      const h = fab.getBoundingClientRect().height;
+      body.style.paddingBottom = (h > 0 ? h + 16 + 10 : 10) + "px";
+    };
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(fab);
+    const mo = new MutationObserver(apply);
+    mo.observe(fab, { childList: true, subtree: true });
+    return () => { ro.disconnect(); mo.disconnect(); };
+  }, []);
+
   // التصنيف الرئيسي (نوع المتجر): الشريط بيظهر لما يبقى فيه أكتر من نوع مفعّل،
   // والقايمة والدواير بيتفلتروا على النوع المختار. بنوع واحد الشكل زي ما هو بالظبط.
   const types = useMemo(() => activeTypes(stypes), [stypes]);
