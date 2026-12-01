@@ -1,6 +1,6 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { createOrder, quote, uuid, SITE_KEY, store, tab, addActiveOrder, getProfile, saveProfile } from "../../lib/api";
+import { useEffect, useRef, useState } from "react";
+import { createOrder, quote, uuid, store, tab, addActiveOrder, getProfile, saveProfile } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import Scrim from "./Scrim";
 import PayScreen from "../PayScreen";
@@ -10,7 +10,7 @@ const SERVICE = (s) => Math.round((s * 0.02 + 3) * 100) / 100;
 
 // Checkout sheet: order type, customer details, address, payment, coupon and totals.
 // Totals always come from the server quote, so they match what the order will use.
-export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoint, onClose, t, lang }) {
+export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoint, onClose, t }) {
   // delivery is offered unless the API already says this store does not reach the customer's point
   const canDeliver = menu.delivery ? menu.delivery.fee != null : true;
   const methods = (menu.payment_methods && menu.payment_methods.length ? menu.payment_methods : ["cash", "card", "wallet"]);
@@ -41,9 +41,6 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
     return out;
   });
   const [mapOpen, setMapOpen] = useState(false); // the customer fixes his pin on the map
-  const [token, setToken] = useState("");
-  const [ts, setTs] = useState(SITE_KEY ? "loading" : "off"); // loading | ok | error | off
-  const [tsMsg, setTsMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [go, setGo] = useState(false);              // handing the customer over to the payment page
   useEffect(() => { const back = (e) => { if (e.persisted) { setGo(false); setBusy(false); submitting.current = false; } }; window.addEventListener("pageshow", back); return () => window.removeEventListener("pageshow", back); }, []);
@@ -52,9 +49,6 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
   const [couponBusy, setCouponBusy] = useState(false);
   const [q, setQ] = useState(null);                // server quote (totals + coupon verdict)
   const [qErr, setQErr] = useState("");
-  const widget = useRef(null);
-  const wid = useRef(null);
-  const watchdog = useRef(null);
   const key = useRef(uuid());
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   // keep the draft for this tab: a refresh, or a back from the payment page, does not lose it
@@ -105,45 +99,6 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
     }
   };
 
-  const renderWidget = useCallback(() => {
-    const el = widget.current;
-    if (!SITE_KEY || !el || !window.turnstile) return;
-    clearTimeout(watchdog.current);
-    setToken(""); setTs("loading"); setTsMsg("");
-    try { if (wid.current != null) window.turnstile.remove(wid.current); } catch {}
-    try {
-      wid.current = window.turnstile.render(el, {
-        sitekey: SITE_KEY,
-        language: lang === "ar" ? "ar" : "en",
-        callback: (tk) => { clearTimeout(watchdog.current); setToken(tk); setTs("ok"); setTsMsg(""); },
-        "expired-callback": () => { setToken(""); setTs("error"); setTsMsg(t("captcha_failed")); },
-        "error-callback": () => { setToken(""); setTs("error"); setTsMsg(t("captcha_failed")); return true; },
-        "timeout-callback": () => { setToken(""); setTs("error"); setTsMsg(t("captcha_failed")); },
-      });
-    } catch {
-      setTs("error"); setTsMsg(t("captcha_failed")); return;
-    }
-    // If the widget spins and never answers, say so instead of leaving the customer on a waiting text.
-    watchdog.current = setTimeout(() => {
-      setToken("");
-      setTs((s) => (s === "ok" ? s : "error"));
-      setTsMsg((m) => m || t("captcha_failed"));
-    }, 15000);
-  }, [lang]);
-
-  useEffect(() => {
-    if (!SITE_KEY) return;
-    const start = () => renderWidget();
-    if (window.turnstile) start();
-    else {
-      let s = document.getElementById("cf-ts");
-      if (!s) { s = document.createElement("script"); s.id = "cf-ts"; s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; document.head.appendChild(s); }
-      s.addEventListener("load", start);
-      return () => s.removeEventListener("load", start);
-    }
-    return () => { clearTimeout(watchdog.current); try { if (wid.current != null && window.turnstile) window.turnstile.remove(wid.current); } catch {} };
-  }, []);
-
   const serverTotal = q ? Number(q.total) : null;
   const total = serverTotal != null ? serverTotal : localTotal;
   const coupon = q && q.coupon;
@@ -156,7 +111,6 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
     if (!f.customer_name.trim()) return setErr(t("need_name"));
     if (!/^01\d{9}$/.test(f.customer_phone)) return setErr(t("bad_phone"));
     if (type === "delivery") { if (!point) { setMapOpen(true); return setErr(t("need_pin")); } if (!f.delivery_address.trim()) return setErr(t("need_addr")); }
-    if (SITE_KEY && !token) return setErr(ts === "error" ? (tsMsg || t("captcha_failed")) : t("captcha_wait"));
     submitting.current = true;
     setBusy(true);
     const body = {
@@ -167,7 +121,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
     };
     if (type === "delivery") Object.assign(body, { delivery_lat: point.lat, delivery_lng: point.lng, delivery_address: f.delivery_address, address_landmark: f.address_landmark || undefined, building_number: f.building_number || undefined, floor_number: f.floor_number || undefined, apartment_number: f.apartment_number || undefined });
     try {
-      const res = await createOrder(body, key.current, token);
+      const res = await createOrder(body, key.current);
       const o = res.order;
       const orderPath = "/order?id=" + o.id + "&token=" + encodeURIComponent(o.public_token);
       store.set("menue:last", JSON.stringify({ id: o.id, token: o.public_token, slug }));
@@ -199,7 +153,6 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
       // Keep the same idempotency key when the answer never came back (network, timeout, server error):
       // the order may have been created, and retrying with the same key can never create a second one.
       if (!(e.network || (e.status && e.status >= 500))) key.current = uuid();
-      if (window.turnstile) { setToken(""); renderWidget(); }
     }
   };
 
@@ -301,19 +254,10 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
             {minNeed > 0 && <div className="err" style={{ marginTop: "var(--sp-2)" }}>⚠️ {t("min_order")} {money(q.min_order, t)} — {t("min_order_short")} {money(minNeed, t)}</div>}
           </div>
 
-          <div ref={widget} style={{ marginTop: "var(--sp-3)" }} />
-          {SITE_KEY && ts === "loading" && <div className="mute" style={{ fontSize: "var(--fs-xs)", marginTop: "var(--sp-2)" }}>{t("captcha_wait")}</div>}
-          {SITE_KEY && ts === "error" && (
-            <div className="err" style={{ marginTop: "var(--sp-2)", display: "flex", gap: "var(--sp-3)", alignItems: "center", justifyContent: "space-between" }}>
-              <span>{tsMsg || t("captcha_failed")}</span>
-              <button className="btn ghost" style={{ width: "auto", padding: "6px 14px", flex: "0 0 auto" }} onClick={renderWidget}>{t("retry")}</button>
-            </div>
-          )}
           {err && <div className="err">{err}</div>}
           <button className="btn" style={{ marginTop: "var(--sp-3)" }} disabled={busy || minNeed > 0} onClick={submit}>
             {busy ? t("working") : pay === "cash" ? t("place") + " · " + money(total, t) : t("place_pay") + " · " + money(total, t)}
           </button>
-          {SITE_KEY ? <p className="mute center" style={{ marginTop: "var(--sp-2)", fontSize: "var(--fs-xs)" }}>🔒 {t("secure")}</p> : null}
         </div>
       </div>
       <PointSheet open={mapOpen} point={point} t={t}
