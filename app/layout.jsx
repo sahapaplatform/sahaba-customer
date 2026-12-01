@@ -7,6 +7,7 @@ const rubik = Rubik({ subsets: ["arabic", "latin"], weight: ["600", "700"], disp
 import { LangProvider } from "../lib/i18n";
 import { PwaProvider, UpdateBanner } from "../components/pwa/PwaProvider";
 import NavMemory from "../components/NavMemory";
+import { PWA_BOOT } from "../lib/pwa-boot";
 
 export const metadata = {
   title: "سحابة | Sahaba",
@@ -21,6 +22,8 @@ export default function RootLayout({ children }) {
   return (
     <html lang="ar" dir="rtl" className={`${cairo.variable} ${rubik.variable}`}>
       <head>
+        {/* قبل أي React: يلمّ beforeinstallprompt من أول لحظة ويسجّل عامل الخدمة بدري */}
+        <script dangerouslySetInnerHTML={{ __html: PWA_BOOT }} />
         <link rel="preconnect" href="https://tarcvpgbkznnpsnyxuth.supabase.co" crossOrigin="anonymous" />
       </head>
       <body><LangProvider><PwaProvider><NavMemory /><UpdateBanner />{children}</PwaProvider></LangProvider></body>

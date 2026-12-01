@@ -12,7 +12,10 @@ const Ctx = createContext({
 });
 
 export function PwaProvider({ children }) {
-  const [installEvt, setInstallEvt] = useState(null);
+  // الدعوة ممكن تكون اتلمّت في <head> قبل ما React يشتغل (شوف lib/pwa-boot.js)
+  const [installEvt, setInstallEvt] = useState(() => {
+    try { return (typeof window !== "undefined" && window.__pwa && window.__pwa.bip) || null; } catch { return null; }
+  });
   // أول رسمة بتعرف لو التطبيق مفتوح مثبت، عشان زرار التثبيت ما يلمحش عند المثبتين
   const [installed, setInstalled] = useState(() => {
     try { return isStandalone(window.matchMedia("(display-mode: standalone)").matches, window.navigator.standalone === true); } catch { return false; }
@@ -30,20 +33,33 @@ export function PwaProvider({ children }) {
     } catch { /* متصفح قديم: نسيب الافتراضي */ }
   }, []);
 
-  // تسجيل عامل الخدمة (في التطوير بس لأ، عشان ما يعطّلش التحديث السريع)
+  // تسجيل عامل الخدمة (في التطوير بس لأ، عشان ما يعطّلش التحديث السريع).
+  // في الإنتاج السكربت اللي في <head> بيسجّله بدري؛ هنا بنمسك المرجع بس.
   useEffect(() => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
     if (process.env.NODE_ENV !== "production") return;
     navigator.serviceWorker.register("/sw.js").then((r) => { reg.current = r; }).catch(() => {});
   }, []);
 
-  // دعوة التثبيت من المتصفح: من غير preventDefault المتصفح بيطلع شريط بتاعه
+  // دعوة التثبيت من المتصفح: من غير preventDefault المتصفح بيطلع شريط بتاعه.
+  // بنقراها من window.__pwa كمان، لأن الليستنر اللي في <head> بيمسكها قبل React.
   useEffect(() => {
-    const onPrompt = (e) => { e.preventDefault(); setInstallEvt(e); };
+    const fromBoot = () => {
+      try { if (window.__pwa && window.__pwa.bip) setInstallEvt(window.__pwa.bip); } catch { /* مش مشكلة */ }
+    };
+    const onPrompt = (e) => { try { e.preventDefault(); } catch { /* مش مشكلة */ } setInstallEvt(e); };
     const onInstalled = () => { setInstalled(true); setInstallEvt(null); };
+    fromBoot();
+    window.addEventListener("pwa:bip", fromBoot);
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
-    return () => { window.removeEventListener("beforeinstallprompt", onPrompt); window.removeEventListener("appinstalled", onInstalled); };
+    window.addEventListener("pwa:installed", onInstalled);
+    return () => {
+      window.removeEventListener("pwa:bip", fromBoot);
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+      window.removeEventListener("pwa:installed", onInstalled);
+    };
   }, []);
 
   const promptInstall = useCallback(async () => {
@@ -52,6 +68,7 @@ export function PwaProvider({ children }) {
     try { ev.prompt(); } catch { return "hint"; }
     let outcome = "dismissed";
     try { const r = await ev.userChoice; if (r && r.outcome) outcome = r.outcome; } catch { /* المستخدم قفل */ }
+    try { if (window.__pwa) window.__pwa.bip = null; } catch { /* مش مشكلة */ }
     setInstallEvt(null);
     if (outcome === "accepted") setInstalled(true);
     return outcome;

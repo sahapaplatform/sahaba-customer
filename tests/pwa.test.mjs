@@ -59,3 +59,28 @@ test("manifest: installable, Arabic, brand green, 192+512 icons", () => {
   assert.ok(sizes.includes("192x192") && sizes.includes("512x512"));
   assert.ok(m.icons.some((i) => i.purpose === "maskable"));
 });
+
+test("التثبيت: السكربت اللي في <head> بيمسك الدعوة قبل React ويسجّل العامل بدري", () => {
+  const boot = readFileSync(new URL("../lib/pwa-boot.js", import.meta.url), "utf8");
+  const src = boot.slice(boot.indexOf("`") + 1, boot.lastIndexOf("`"));
+  assert.doesNotThrow(() => new Function(src), "السكربت نفسه سليم");
+  assert.match(src, /addEventListener\('beforeinstallprompt'/);
+  assert.match(src, /e\.preventDefault\(\)/);
+  assert.match(src, /__pwa\.bip = e/);
+  assert.match(src, /serviceWorker\.register\('\/sw\.js'\)/);
+  assert.match(src, /appinstalled/);
+  const layout = readFileSync(new URL("../app/layout.jsx", import.meta.url), "utf8");
+  assert.match(layout, /PWA_BOOT/);
+  assert.match(layout, /dangerouslySetInnerHTML=\{\{ __html: PWA_BOOT \}\}/);
+});
+
+test("التثبيت: البروفايدر بيقرا الدعوة اللي اتلمّت في <head>", () => {
+  const prov = readFileSync(new URL("../components/pwa/PwaProvider.jsx", import.meta.url), "utf8");
+  assert.match(prov, /window\.__pwa && window\.__pwa\.bip/);
+  assert.match(prov, /addEventListener\("pwa:bip"/);
+});
+
+test("المانيفست: هوية ثابتة للتطبيق (id) عشان كروم يعرف إنه متثبت", () => {
+  const m = JSON.parse(readFileSync(new URL("../public/manifest.webmanifest", import.meta.url), "utf8"));
+  assert.equal(m.id, "/");
+});

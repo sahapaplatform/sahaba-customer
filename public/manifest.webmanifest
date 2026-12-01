@@ -1,6 +1,7 @@
 {
   "name": "سحابة | Sahaba",
   "short_name": "سحابة",
+  "id": "/",
   "description": "اطلب من متاجرك: توصيل أو استلام",
   "start_url": "/",
   "scope": "/",

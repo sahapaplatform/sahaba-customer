@@ -38,7 +38,7 @@ export default function InstallButton() {
               <div className="pwa-steps">
                 {hint === "ios"
                   ? <p>{t("pwa_ios_hint")}</p>
-                  : <p>{t("pwa_other_hint")}</p>}
+                  : <><p>{t("pwa_other_hint")}</p><p className="mute" style={{ marginTop: "var(--sp-2)" }}>{t("pwa_other_installed")}</p></>}
               </div>
               <button className="btn" onClick={() => setOpen(false)}>{t("done")}</button>
             </div>
