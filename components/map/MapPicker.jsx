@@ -19,7 +19,17 @@ export default function MapPicker({ point, onChange, zoom = 15, height = 300, la
       const L = mod.default || mod;
       if (dead || !box.current || st.current.map) return;
       const map = L.map(box.current, { center: [point.lat, point.lng], zoom, zoomControl: true, attributionControl: true });
-      L.tileLayer("https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png", { maxZoom: 19, subdomains: "abc", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://www.openstreetmap.fr/" target="_blank" rel="noopener">OSM France</a>' }).addTo(map);
+      // our own tile proxy (Supabase function `tiles`): public tile hosts get throttled on Egyptian mobile carriers.
+      // If the proxy errors, switch once to OSM France directly.
+      const attribution = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
+      const main = L.tileLayer("https://tarcvpgbkznnpsnyxuth.supabase.co/functions/v1/tiles/{z}/{x}/{y}.png", { maxZoom: 19, attribution }).addTo(map);
+      let fell = false;
+      main.on("tileerror", () => {
+        if (fell) return;
+        fell = true;
+        map.removeLayer(main);
+        L.tileLayer("https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png", { maxZoom: 19, subdomains: "abc", attribution }).addTo(map);
+      });
       const icon = L.divIcon({ html: PIN, className: "map-pin", iconSize: [34, 46], iconAnchor: [17, 44] });
       const marker = L.marker([point.lat, point.lng], { draggable: true, icon, keyboard: false }).addTo(map);
       const emit = (ll) => cb.current && cb.current({ lat: ll.lat, lng: ll.lng });
