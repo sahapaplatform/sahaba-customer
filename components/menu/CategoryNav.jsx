@@ -21,14 +21,14 @@ export default function CategoryNav({ cats, active, onJump, t }) {
   return (
     <>
       <nav className="cats cats-tabs">
+        <button className="cats-more" aria-label={title} onClick={() => setOpen(true)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" /></svg>
+        </button>
         <div className="scroll" ref={box}>
           {cats.map((c) => (
             <button key={c.id} className={"ctab" + (active === c.id ? " on" : "")} onClick={() => onJump(c.id)}>{c.name}</button>
           ))}
         </div>
-        <button className="cats-more" aria-label={title} onClick={() => setOpen(true)}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" /></svg>
-        </button>
       </nav>
       {open ? (
         <Scrim onClose={() => setOpen(false)}>
