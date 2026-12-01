@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { usePwa } from "./PwaProvider";
+import { useSheetLock } from "../../lib/sheet-lock";
 import { useLang } from "../../lib/i18n";
 
 // زرار "ثبت التطبيق" العائم. بيظهر لما المتصفح يسمح بالتثبيت (beforeinstallprompt)،
@@ -9,6 +10,7 @@ export default function InstallButton() {
   const { installable, installed, hint, promptInstall } = usePwa();
   const { t } = useLang();
   const [open, setOpen] = useState(false);
+  useSheetLock(open); // ورقة الخطوات مفتوحة = اقفل السحب للتحديث
   if (installed) return null;
 
   const click = async () => {

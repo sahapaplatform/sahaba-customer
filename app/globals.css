@@ -351,11 +351,13 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 .rc-off .rc-tile>img,.rc-busy .rc-tile>img{filter:grayscale(.45)}
 .rc-status{position:absolute;inset:0;z-index:3;display:grid;place-items:center;border-radius:22px;background:rgba(23,19,16,.52);color:#fff;font-family:var(--font-display),"Cairo",system-ui,sans-serif;font-size:18px;font-weight:800;letter-spacing:0;text-shadow:0 1px 4px rgba(0,0,0,.45)}
 
-/* smooth navigation: light page fade, softer sheets, no tap flash or overscroll jump */
+/* smooth navigation: light page fade, softer sheets, no tap flash */
 @keyframes scrimIn{from{opacity:0}to{opacity:1}}
 .scrim{animation:scrimIn .2s ease-out both}
 .sheet{animation:up .28s cubic-bezier(.2,.8,.2,1) both;overscroll-behavior:contain}
-html{background:var(--bg);overscroll-behavior-y:none}
+/* السحب للتحديث في كروم بيتقفل بس وقت ما شيت مفتوح (lib/sheet-lock.js)، مش على الموقع كله */
+html{background:var(--bg)}
+html.sheet-open{overscroll-behavior-y:none}
 a{-webkit-touch-callout:none}
 .rc{color:inherit;text-decoration:none;transition:transform .12s ease}
 .rc:active{transform:scale(.985)}
