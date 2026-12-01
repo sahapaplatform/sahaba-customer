@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLang } from "../lib/i18n";
 import { fcatsKey, getFoodCategories, getLocations, getRestaurants, peek, restKey, store } from "../lib/api";
-import { catKey, splitCats } from "../lib/cats";
 import RestaurantCard from "../components/home/RestaurantCard";
 import { AllFace, CatItem, catName } from "../components/home/FoodCats";
 import FoodCatsSheet from "../components/home/FoodCatsSheet";
@@ -24,9 +23,6 @@ const dragScroll = (el) => {
   // plain vertical wheel over an overflowing row scrolls it sideways
   el.addEventListener("wheel", (e) => { if (el.scrollWidth <= el.clientWidth || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; el.scrollLeft += e.deltaY; e.preventDefault(); }, { passive: false });
 };
-
-// categories come from the restaurants themselves: only ones that exist, spelling merged
-const catsOf = (r) => { const seen = new Set(); const out = []; splitCats(r.cuisine).forEach((x) => { const k = catKey(x); if (!seen.has(k)) { seen.add(k); out.push({ k, label: x }); } }); return out; };
 
 // اسم المكان بالإنجليزي لو الأدمن كتبه إنجليزي فعلاً، وإلا العربي
 const pname = (o, lang) => (o ? ((lang === "en" && o.name_en && !/[\u0600-\u06FF]/.test(o.name_en)) ? o.name_en : o.name_ar) : "");
@@ -66,7 +62,7 @@ export default function Home() {
   const [list, setList] = useState(null);
   const [listErr, setListErr] = useState("");
   const [cat, setCat] = useState("");
-  const [fcats, setFcats] = useState(null); // null لسه بيحمل، مصفوفة تمام، "err" يرجع للشيبس القديمة
+  const [fcats, setFcats] = useState(null); // null لسه بيحمل، مصفوفة تمام، "err" لو التحميل فشل (القايمة بتظهر من غير دواير)
   const [sheetCats, setSheetCats] = useState(false);
 
   // src بيفرّق بين مكان جاي من الـ GPS (المحافظة بس) ومكان اختاره العميل بنفسه (بيتحفظ بكل تفاصيله)
@@ -206,7 +202,6 @@ export default function Home() {
   }, [list]);
 
   const inType = list || [];
-  const cats = useMemo(() => { const m = new Map(); inType.forEach((r) => catsOf(r).forEach((c) => { if (!m.has(c.k)) m.set(c.k, c.label); })); return [...m].map(([k, label]) => ({ k, label })); }, [list]);
   // التصنيفات الجديدة من الأدمن: اللي ليها مطاعم في القايمة الحالية بس بتظهر
   const serverCats = Array.isArray(fcats);
   const visibleCats = useMemo(() => {
@@ -215,12 +210,10 @@ export default function Home() {
     inType.forEach((r) => (r.food_category_ids || []).forEach((id) => ids.add(id)));
     return fcats.filter((c) => ids.has(c.id));
   }, [fcats, inType, serverCats]);
-  const activeCat = serverCats
-    ? (visibleCats.some((c) => c.id === cat) ? cat : "")
-    : (cats.some((c) => c.k === cat) ? cat : "");
+  const activeCat = serverCats && visibleCats.some((c) => c.id === cat) ? cat : "";
   const shown = serverCats
     ? inType.filter((r) => !activeCat || (r.food_category_ids || []).includes(activeCat))
-    : inType.filter((r) => !activeCat || catsOf(r).some((c) => c.k === activeCat));
+    : inType;
 
   // زرار "استخدم موقعي" جوّه الشيت
   const locate = async () => {
@@ -264,12 +257,6 @@ export default function Home() {
                   <AllFace />
                   <span className="fc-name">{t("view_all")}</span>
                 </button>
-              </div>
-            )}
-            {fcats === "err" && cats.length > 0 && (
-              <div className="chiprow" ref={dragScroll}>
-                <button className={"chip" + (!activeCat ? " on" : "")} onClick={() => setCat("")}>{t("all")}</button>
-                {cats.map((c) => <button key={c.k} className={"chip" + (activeCat === c.k ? " on" : "")} onClick={() => setCat(c.k)}>{c.label}</button>)}
               </div>
             )}
             {listErr && <div className="err">{listErr}</div>}

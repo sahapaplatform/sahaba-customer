@@ -11,7 +11,7 @@ import { foodCatNames } from "../../lib/cats";
 // One restaurant row in the home list (RTL): a rounded square cover tile on the right with the logo
 // as a small white box on its top corner, and the details stacked beside it. Every row starts at the
 // same right edge: the name first with the badge at the far left end of its row, then one meta line
-// (time • fee), cuisine, discounts (one sideways-scrolling row), then branch/area. Payment methods,
+// (time • fee), food categories, discounts (one sideways-scrolling row), then branch/area. Payment methods,
 // minimum order and closing time live on the restaurant page only. Rows that are wider
 // than the card scroll horizontally (hidden scrollbar) instead of being cut. Only fields that exist
 // in the data are shown.

@@ -13,7 +13,7 @@
   - `card.js` **كل اللي الكارت وصفحة المطعم بيعرضوه من بيانات المطعم**: `discountBadges` (بحد أقصى 3 شارات خصم والباقي "+N")، `payMethods` (طرق الدفع اللي المطعم مفعّلها)، `minOrder` (أقل طلب)، و`closingSoon`/`clockTime` ("يقفل الساعة" لما وقت القفل يقرب). أي قاعدة عرض جديدة على الكارت تتضاف هنا.
   - `chip.js` **كل الشارات والخانات اللي الأدمن بيتحكم في ستايلها**: `chipStyle` (خلفية بشفافية + لون نص + سمك خط)، `adChip` (الإعلان على الكارت) و`branchLabel` (اسم الفرع في سطر المكان)، `nameBadge` (شارة جديد/مميز). أي خانة جديدة من النوع ده تتضاف هنا وتتبني على `chipStyle`.
   - `price.js` الأسعار والخصومات: `discStyle` (ستايل شارة الخصم - بيستخدم `chipStyle`)، حساب الأسعار والسلة.
-  - `api.js` ربط الـ API + تخزين الجهاز: سجل الطلبات `menue:orders` (upsertDeviceOrder وإخواتها) وبيانات العميل المحفوظة `menue:profile` (getProfile/saveProfile). `i18n.js` الترجمة والفلوس، `nameparts.js` تنسيق الأسماء، و`cats.js` تصنيفات الأكل (`foodCatNames`) وتقسيم النصوص الحرة (`splitCats`).
+  - `api.js` ربط الـ API + تخزين الجهاز: سجل الطلبات `menue:orders` (upsertDeviceOrder وإخواتها) وبيانات العميل المحفوظة `menue:profile` (getProfile/saveProfile). `i18n.js` الترجمة والفلوس، `nameparts.js` تنسيق الأسماء، و`cats.js` تصنيفات الأكل (`foodCatNames`).
 
 ## قواعد
 - زرار "طلباتي" العائم `components/MyOrdersButton.jsx` بيظهر في كل الصفحات (بيشتغل لوحده ومفيش تكرار لكوده)، وبيتخبّى في `/order` و`/orders`. الشيك أوت بيملّى من `menue:profile` بعد أول طلب، والكتابة في التاب (draft) ليها الأولوية.
