@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { getOrder, payOrder, cancelOrder, switchMethod, markReceived, store, addActiveOrder, removeActiveOrder, upsertDeviceOrder, deviceOrders, isFinished, markOrdersSeen } from "../../lib/api";
+import { getOrder, getMenu, img, payOrder, cancelOrder, switchMethod, markReceived, store, addActiveOrder, removeActiveOrder, upsertDeviceOrder, deviceOrders, isFinished, markOrdersSeen } from "../../lib/api";
 import { useLang, money } from "../../lib/i18n";
 import PayScreen from "../../components/PayScreen";
 import OrderPushCard from "../../components/push/OrderPushCard";
@@ -28,7 +28,9 @@ function View() {
   const [slug, setSlug] = useState("");
   const [at, setAt] = useState("");
   const [gaveUp, setGaveUp] = useState(false);
-  const [logoOk, setLogoOk] = useState(true); // شعار سحابة في الهيدر، والحرف آخر حل لو الصورة ما اتحملتش // stop "confirming" after a while if the payment never confirms
+  // الهيدر بيجيب لوجو المطعم اللي الطلب منه؛ لو مفيش أو وقع تحميله يحط شعار سحابة،
+  // والحرف آخر حل لو حتى شعار سحابة ما اتحملش
+  const [avaSrc, setAvaSrc] = useState("/logo-tile.png"); // stop "confirming" after a while if the payment never confirms
   const timer = useRef(null);
   const prevStatus = useRef(null); // آخر حالة شوفناها، عشان نعرف إمتى نضرب تنبيه صوتي
   const backHref = useRef("/"); // where back goes from this page: the restaurant menu (or the home page)
@@ -61,6 +63,15 @@ function View() {
     if (row && row.slug) { setSlug(row.slug); return; }
     try { const l = JSON.parse(store.get("menue:last", "null")); if (l && l.slug) setSlug(l.slug); } catch {}
   }, [id]);
+  useEffect(() => {
+    if (!slug) return;
+    let alive = true;
+    getMenu(slug).then((d) => {
+      const u = d && d.restaurant && d.restaurant.logo_url;
+      if (alive && u) setAvaSrc(img(u, 128));
+    }).catch(() => { /* مفيش لوجو: شعار سحابة يفضل مكانه */ });
+    return () => { alive = false; };
+  }, [slug]);
   useEffect(() => {
     if (!id || !token) return;
     load();
@@ -169,7 +180,7 @@ function View() {
         <Link className="iconbtn" href={slug ? "/" + slug : "/"} aria-label={t("back")} data-testid="back-menu" style={{ flex: "none" }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ transform: lang === "ar" ? "scaleX(-1)" : "none" }}><path d="M15 18l-6-6 6-6" /></svg>
         </Link>
-        <div className="brand"><div className="ava">{logoOk ? <img src="/logo-tile.png" alt="" style={{ objectFit: "contain" }} onError={() => setLogoOk(false)} /> : t("brand_letter")}</div><div><div className="nm">{t("order_no")} #{o.order_number}</div><div className="sub">{t("live")} · {t("updated")} {at}</div></div></div>
+        <div className="brand"><div className="ava">{avaSrc ? <img src={avaSrc} alt="" style={{ objectFit: "contain" }} onError={() => setAvaSrc((cur) => (cur === "/logo-tile.png" ? null : "/logo-tile.png"))} /> : t("brand_letter")}</div><div><div className="nm">{t("order_no")} #{o.order_number}</div><div className="sub">{t("live")} · {t("updated")} {at}</div></div></div>
         <div style={{ flex: 1 }} />
         <button className="iconbtn" onClick={toggle}>{t("lang")}</button>
       </div></div>
