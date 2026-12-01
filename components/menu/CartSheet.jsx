@@ -1,9 +1,10 @@
 "use client";
 import { money } from "../../lib/i18n";
+import { img } from "../../lib/api";
 import Scrim from "./Scrim";
 
-// Cart sheet: the saved lines, quantity steppers, subtotal and the checkout button.
-export default function CartSheet({ cart, count, subtotal, t, checkoutDisabled, onClose, onQty, onClear, onCheckout }) {
+// Cart sheet: the saved lines with thumbnails, quantity steppers, subtotal and the checkout button.
+export default function CartSheet({ cart, count, subtotal, t, imgs = {}, checkoutDisabled, onClose, onQty, onClear, onCheckout }) {
   return (
     <Scrim onClose={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
@@ -20,27 +21,35 @@ export default function CartSheet({ cart, count, subtotal, t, checkoutDisabled, 
               <p className="mute">{t("empty_hint")}</p>
               <button className="btn ghost" style={{ marginTop: "var(--sp-4)" }} onClick={onClose}>{t("browse")}</button>
             </div>
-          ) : cart.map((l) => (
-            <div key={l.key} className="line">
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="nm">{l.name}</div>
-                <div className="meta">{[l.variant_name, ...(l.mod_names || [])].filter(Boolean).join(" · ")}</div>
-                {l.notes ? <div className="meta">📝 {l.notes}</div> : null}
-              </div>
-              <div style={{ textAlign: "center" }}>
-                <div className="pr">{money(l.unit * l.qty, t)}</div>
-                <div className="qty" style={{ marginTop: "var(--sp-2)", gap: "var(--sp-2)" }}>
-                  <button onClick={() => onQty(l.key, -1)}>−</button><span className="n">{l.qty}</span><button onClick={() => onQty(l.key, 1)}>+</button>
+          ) : cart.map((l) => {
+            const u = imgs[l.item_id];
+            const meta = [l.variant_name, ...(l.mod_names || [])].filter(Boolean).join(" · ");
+            return (
+              <div key={l.key} className="cline">
+                <div className="cimg">{u ? <img src={img(u, 200)} alt="" loading="lazy" decoding="async" /> : <span>{(l.name || "؟").trim().slice(0, 1)}</span>}</div>
+                <div className="cinfo">
+                  <div className="cnm">{l.name}</div>
+                  {meta ? <div className="cmeta">{meta}</div> : null}
+                  {l.notes ? <div className="cnotes">📝 {l.notes}</div> : null}
+                  <div className="cunit">{money(l.unit, t)}</div>
+                </div>
+                <div className="cside">
+                  <div className="ctot">{money(l.unit * l.qty, t)}</div>
+                  <div className="cqty">
+                    <button className="plus" aria-label="+" onClick={() => onQty(l.key, 1)}>+</button>
+                    <span className="n">{l.qty}</span>
+                    <button aria-label={l.qty === 1 ? t("remove") : "−"} onClick={() => onQty(l.key, -1)}>{l.qty === 1 ? "🗑" : "−"}</button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
         {cart.length > 0 && (
           <div className="foot">
-            <div className="between" style={{ marginBottom: "var(--sp-3)" }}><span className="mute">{t("subtotal")}</span><b>{money(subtotal, t)}</b></div>
+            <div className="between" style={{ marginBottom: "var(--sp-3)" }}><span className="mute">{t("subtotal")}</span><b style={{ fontSize: "var(--fs-md)" }}>{money(subtotal, t)}</b></div>
             <button className="btn" disabled={checkoutDisabled} onClick={onCheckout}>{t("checkout")} · {money(subtotal, t)}</button>
-            <button className="btn ghost" style={{ marginTop: "var(--sp-2)", padding: "var(--sp-3)", fontSize: "var(--fs-sm)" }} onClick={onClear}>{t("clear")}</button>
+            <button className="cclear" onClick={onClear}>{t("clear")}</button>
           </div>
         )}
       </div>

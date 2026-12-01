@@ -281,6 +281,9 @@ export default function Page() {
   );
 
   const r = menu.restaurant;
+  // صور الأصناف لعرضها في السلة
+  const imgs = {};
+  (menu.categories || []).forEach((c) => (c.items || []).forEach((i) => { if (i.image_url) imgs[i.id] = i.image_url; }));
   const cats = (menu.categories || []).filter((c) => (c.items || []).length);
 
   return (
@@ -350,7 +353,7 @@ export default function Page() {
       )}
 
       {showCart && (
-        <CartSheet
+        <CartSheet imgs={imgs}
           cart={cart} count={count} subtotal={subtotal} t={t}
           checkoutDisabled={!r.is_open_for_orders}
           onClose={dismissSheets}
