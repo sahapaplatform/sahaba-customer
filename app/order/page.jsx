@@ -30,7 +30,8 @@ function View() {
   const [gaveUp, setGaveUp] = useState(false);
   // الهيدر بيجيب لوجو المطعم اللي الطلب منه؛ لو مفيش أو وقع تحميله يحط شعار سحابة،
   // والحرف آخر حل لو حتى شعار سحابة ما اتحملش
-  const [avaSrc, setAvaSrc] = useState("/logo-tile.png"); // stop "confirming" after a while if the payment never confirms
+  const [avaSrc, setAvaSrc] = useState("/logo-tile.png");
+  const [ownSlug, setOwnSlug] = useState(null); // مطعم الطلب ده المؤكد من سجل الجهاز بس // stop "confirming" after a while if the payment never confirms
   const timer = useRef(null);
   const prevStatus = useRef(null); // آخر حالة شوفناها، عشان نعرف إمتى نضرب تنبيه صوتي
   const backHref = useRef("/"); // where back goes from this page: the restaurant menu (or the home page)
@@ -59,19 +60,22 @@ function View() {
   useEffect(() => {
     // the restaurant this order came from: this device's own order row first (so an old order opened
     // from طلباتي goes back to its own restaurant), then the last order placed on this device
+    setOwnSlug(null); // كل طلب بيبدأ من صفر: مفيش لوجو متسرّب من طلب قبله
     const row = deviceOrders().find((x) => x.id === id);
-    if (row && row.slug) { setSlug(row.slug); return; }
+    // اللوجو بياخد بس المطعم المؤكد من سجل الطلب ده؛ تخمين "آخر طلب" للزرار بس، مش للوجو
+    if (row && row.slug) { setSlug(row.slug); setOwnSlug(row.slug); return; }
     try { const l = JSON.parse(store.get("menue:last", "null")); if (l && l.slug) setSlug(l.slug); } catch {}
   }, [id]);
   useEffect(() => {
-    if (!slug) return;
+    setAvaSrc("/logo-tile.png"); // البداية دايمًا شعار سحابة
+    if (!ownSlug) return;
     let alive = true;
-    getMenu(slug).then((d) => {
+    getMenu(ownSlug).then((d) => {
       const u = d && d.restaurant && d.restaurant.logo_url;
       if (alive && u) setAvaSrc(img(u, 128));
     }).catch(() => { /* مفيش لوجو: شعار سحابة يفضل مكانه */ });
     return () => { alive = false; };
-  }, [slug]);
+  }, [id, ownSlug]);
   useEffect(() => {
     if (!id || !token) return;
     load();
