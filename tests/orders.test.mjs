@@ -95,10 +95,10 @@ test("corrupt stored history reads as empty instead of crashing", () => {
 test("profile round-trips and a bad blob reads as empty", () => {
   reset();
   assert.deepEqual(getProfile(), {});
-  saveProfile({ customer_name: "أحمد", customer_phone: "01000000000", delivery_address: "شارع ١", zone_id: "z1" });
+  saveProfile({ customer_name: "أحمد", customer_phone: "01000000000", delivery_address: "شارع ١", building_number: "5" });
   const p = getProfile();
   assert.equal(p.customer_name, "أحمد");
-  assert.equal(p.zone_id, "z1");
+  assert.equal(p.building_number, "5");
   mem["menue:profile"] = "{oops";
   assert.deepEqual(getProfile(), {});
 });

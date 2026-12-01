@@ -1,14 +1,14 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLang } from "../lib/i18n";
-import { fcatsKey, getFoodCategories, getLocations, getRestaurants, peek, restKey, store } from "../lib/api";
+import { fcatsKey, getFoodCategories, getRestaurants, peek, restKey } from "../lib/api";
 import RestaurantCard from "../components/home/RestaurantCard";
 import { AllFace, CatItem, catName } from "../components/home/FoodCats";
 import FoodCatsSheet from "../components/home/FoodCatsSheet";
 import PlaceLine from "../components/home/PlaceLine";
-import PlaceSheet from "../components/home/PlaceSheet";
+import PointSheet from "../components/home/PointSheet";
 import MyOrdersButton from "../components/MyOrdersButton";
-import { detectPlace } from "../lib/geo";
+import { getPoint, gpsPosition, pointQuery, samePoint, savePoint } from "../lib/point";
 
 
 // desktop: click-drag to scroll a chips/tabs row (touch and wheel/trackpad scroll natively, shift+wheel too)
@@ -23,9 +23,6 @@ const dragScroll = (el) => {
   // plain vertical wheel over an overflowing row scrolls it sideways
   el.addEventListener("wheel", (e) => { if (el.scrollWidth <= el.clientWidth || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; el.scrollLeft += e.deltaY; e.preventDefault(); }, { passive: false });
 };
-
-// اسم المكان بالإنجليزي لو الأدمن كتبه إنجليزي فعلاً، وإلا العربي
-const pname = (o, lang) => (o ? ((lang === "en" && o.name_en && !/[\u0600-\u06FF]/.test(o.name_en)) ? o.name_en : o.name_ar) : "");
 
 // نفس القايمة؟ منع إعادة رسم كل الكروت كل ما الـ poll يرجع نفس البيانات
 const sameList = (a, b) => {
@@ -51,13 +48,10 @@ export default function Home() {
     window.addEventListener("scroll", save, { passive: true });
     return () => { window.removeEventListener("scroll", save); clearTimeout(tm); };
   }, []);
-  const [locs, setLocs] = useState(null);
+  const [point, setPoint] = useState(null);      // موقع العميل { lat, lng, src }
   const [err, setErr] = useState("");
-  const [gov, setGov] = useState("");
-  const [area, setArea] = useState("");
-  const [busy, setBusy] = useState(true);       // بنحدد المكان (محفوظ أو GPS)
+  const [busy, setBusy] = useState(true);            // بنحدد الموقع (محفوظ أو GPS)
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [locating, setLocating] = useState(false);
   const [locMsg, setLocMsg] = useState(null);
   const [list, setList] = useState(null);
   const [listErr, setListErr] = useState("");
@@ -65,90 +59,35 @@ export default function Home() {
   const [fcats, setFcats] = useState(null); // null لسه بيحمل، مصفوفة تمام، "err" لو التحميل فشل (القايمة بتظهر من غير دواير)
   const [sheetCats, setSheetCats] = useState(false);
 
-  // src بيفرّق بين مكان جاي من الـ GPS (المحافظة بس) ومكان اختاره العميل بنفسه (بيتحفظ بكل تفاصيله)
-  const applyPlace = useCallback((p) => {
-    const next = { gov: p.gov || "", area: p.area || "", src: p.src === "manual" ? "manual" : "gps" };
-    setGov(next.gov); setArea(next.area);
-    try { store.set("menue:place", JSON.stringify(next)); } catch {}
+  // الموقع بيتحدد لوحده من الـ GPS؛ العميل بيصححه بسحب الدبوس (src = "pin") وساعتها بيفضل محفوظ ومابنغيّروش.
+  // لو المتصفح رفض أو الإشارة ضعيفة: الخريطة بتفتح والعميل يحط الدبوس بنفسه.
+  const applyPoint = useCallback((p) => {
+    const v = savePoint(p);
+    if (v) setPoint((cur) => (samePoint(cur, v) && cur.src === v.src ? cur : v));
   }, []);
-
-  // أول تحميل: المحافظات، وبعدين المكان المحفوظ، ولو مفيش بنسأل المتصفح عن موقع العميل
   useEffect(() => {
     let live = true;
-    let saved = null;
-    try { saved = JSON.parse(store.get("menue:place", "null")); } catch {}
-    // a saved place already tells us which restaurants to ask for: start that call now instead of after the locations answer
-    if (saved && saved.gov) {
-      const q0 = { governorate_id: String(saved.gov) };
-      if (saved.src === "manual" && saved.area) q0.area_id = String(saved.area);
-      getRestaurants(q0).catch(() => {});
-      getFoodCategories(q0).catch(() => {});
-    }
-    getLocations()
-      .then(async (r) => {
-        if (!live) return;
-        const govs = r.governorates || [];
-        setLocs(govs);
-        // مكان اختاره العميل بنفسه: بنرجّعه بكل تفاصيله (والمنطقة اللي اتشالت من الأدمن بتتشال)
-        // ومكان جاي من التحديد التلقائي: المحافظة بس، لأن المنطقة اللي الخدمة المجانية بترجعها
-        // ممكن تكون المنطقة اللي جنبه، وساعتها مطاعم المحافظة كلها كانت بتختفي من العميل
-        const g = saved ? govs.find((x) => String(x.id) === String(saved.gov)) : null;
-        if (g && saved.src === "manual") {
-          const a = (g.areas || []).find((x) => String(x.id) === String(saved.area));
-          setGov(String(g.id)); setArea(a ? String(a.id) : "");
-          setBusy(false);
-          return;
-        }
-        // مكان محفوظ من نسخة قديمة (مش مسجل المصدر) بيتعامل كتحديد تلقائي ويتحول لمحافظة بس
-        if (g) {
-          applyPlace({ gov: String(g.id) });
-          setBusy(false);
-          return;
-        }
-        // مفيش مكان محفوظ: نجرب موقع الجهاز ونحدد المحافظة بس، فكل مطاعمها تظهر
-        // (الحي/المنطقة اختياريين، العميل بيضيّق بيهم من شيت المكان لو حب)
-        const hit = await detectPlace(govs);
-        if (!live) return;
-        setBusy(false);
-        if (hit && hit.gov) applyPlace({ gov: hit.gov });
-        else { setLocMsg({ ok: false, text: t("location_failed") }); setSheetOpen(true); }
-      })
-      .catch((e) => { if (!live) return; setBusy(false); setErr(t(e.code) !== e.code ? t(e.code) : t("err")); });
+    const saved = getPoint();
+    if (saved) { setPoint(saved); setBusy(false); }
+    if (saved && saved.src === "pin") return () => { live = false; };
+    gpsPosition().then((g) => {
+      if (!live) return;
+      setBusy(false);
+      if (g) applyPoint({ ...g, src: "gps" });
+      else if (!saved) { setLocMsg({ ok: false, text: t("location_failed") }); setSheetOpen(true); }
+    });
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // governorates / areas are edited in the admin too: re-read them when the tab comes back
-  useEffect(() => {
-    const wake = () => {
-      if (document.hidden || !locs) return;
-      getLocations().then((r) => { if (r && r.governorates) setLocs(r.governorates); }).catch(() => {});
-    };
-    document.addEventListener("visibilitychange", wake);
-    window.addEventListener("focus", wake);
-    window.addEventListener("pageshow", wake);
-    return () => {
-      document.removeEventListener("visibilitychange", wake);
-      window.removeEventListener("focus", wake);
-      window.removeEventListener("pageshow", wake);
-    };
-  }, [locs]);
-
-  const govObj = useMemo(() => (locs || []).find((g) => String(g.id) === String(gov)), [locs, gov]);
-  const areas = useMemo(() => (govObj && govObj.areas) || [], [govObj]);
-  const areaObj = areas.find((a) => String(a.id) === String(area));
-  // السطر بيقرا زي ما العميل بيقول مكانه: المنطقة وبعدها المحافظة
-  const place = [pname(areaObj, lang), pname(govObj, lang)].filter(Boolean).join(" · ");
-
-  // The governorate alone is enough: the area only narrows the same list.
+  // The list is the stores whose delivery radius covers the customer's point, nearest first.
   // The list is live: an admin edit (new store, new logo, open/closed) shows when the tab comes back
   // into view and within a few seconds while the page is on screen.
   useEffect(() => {
-    if (!gov) { setList(null); setListErr(""); return; }
+    if (!point) { setList(null); setListErr(""); return; }
     let live = true;
     setListErr("");
-    const q = { governorate_id: gov };
-    if (area) q.area_id = area;
+    const q = pointQuery(point);
     const hit = peek(restKey(q), 5000);
     setList(hit ? hit.restaurants || [] : null);
     const load = () => {
@@ -175,21 +114,19 @@ export default function Home() {
       window.removeEventListener("focus", wake);
       window.removeEventListener("pageshow", wake);
     };
-  }, [gov, area]);
+  }, [point && point.lat, point && point.lng]);
 
-  // تصنيفات الأكل من الأدمن للمحافظة/المنطقة المختارة
+  // تصنيفات الأكل من الأدمن
   useEffect(() => {
-    if (!gov) { setFcats(null); return; }
     let live = true;
-    const q = { governorate_id: gov };
-    if (area) q.area_id = area;
+    const q = {};
     const hit = peek(fcatsKey(q), 30000);
     if (hit) setFcats(hit.categories || []);
     getFoodCategories(q)
       .then((r) => { if (live) setFcats(r.categories || []); })
       .catch(() => { if (live) setFcats((v) => (Array.isArray(v) ? v : "err")); });
     return () => { live = false; };
-  }, [gov, area]);
+  }, []);
 
   const restored = useRef(false);
   useEffect(() => {
@@ -215,21 +152,6 @@ export default function Home() {
     ? inType.filter((r) => !activeCat || (r.food_category_ids || []).includes(activeCat))
     : inType;
 
-  // زرار "استخدم موقعي" جوّه الشيت
-  const locate = async () => {
-    setLocating(true);
-    setLocMsg(null);
-    const hit = await detectPlace(locs || []);
-    setLocating(false);
-    if (hit && hit.gov) {
-      applyPlace({ gov: hit.gov });
-      setLocMsg({ ok: true, text: t("location_ok") });
-      setSheetOpen(false);
-    } else {
-      setLocMsg({ ok: false, text: t("location_failed") });
-    }
-  };
-
   return (
     <main className="app home">
       <div className="topbar"><div className="in">
@@ -242,11 +164,11 @@ export default function Home() {
       </div></div>
 
       <div className="pad home-body">
-        <PlaceLine place={place} busy={busy} onOpen={() => { setLocMsg(null); setSheetOpen(true); }} t={t} />
+        <PlaceLine has={!!point} busy={busy} onOpen={() => { setLocMsg(null); setSheetOpen(true); }} t={t} />
 
         {err && <div className="err">{err}</div>}
 
-        {gov && (
+        {point && (
           <>
             {serverCats && visibleCats.length > 0 && (
               <div className="fcats" ref={dragScroll}>
@@ -266,14 +188,13 @@ export default function Home() {
           </>
         )}
 
-        {!gov && !busy && !err && <div className="note need-place">{t("need_place")}</div>}
+        {!point && !busy && !err && <div className="note need-place">{t("need_place")}</div>}
       </div>
 
-      <PlaceSheet
-        open={sheetOpen} locs={locs} gov={gov} area={area} lang={lang}
-        onApply={(p) => { applyPlace({ ...p, src: "manual" }); setSheetOpen(false); setLocMsg(null); }}
+      <PointSheet
+        open={sheetOpen} point={point} msg={locMsg} t={t}
+        onApply={(p) => { applyPoint(p); setSheetOpen(false); setLocMsg(null); }}
         onClose={() => setSheetOpen(false)}
-        onLocate={locate} locating={locating} locateMsg={locMsg} t={t}
       />
       <FoodCatsSheet
         open={sheetCats} cats={visibleCats} lang={lang} t={t} picked={activeCat}

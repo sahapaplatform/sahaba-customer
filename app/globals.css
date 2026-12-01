@@ -302,6 +302,9 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 .locate:disabled{opacity:.7}
 .locmsg{margin-top:var(--sp-2);font-size:var(--fs-xs);font-weight:700;color:var(--bad)}
 .locmsg.ok{color:var(--ok)}
+.mapwrap{margin-top:var(--sp-3);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.mapbox{width:100%;background:#e9eef0}
+.map-pin{background:none;border:0}
 .rc-skel{display:flex;flex-direction:column;gap:var(--sp-3);padding-top:var(--sp-2)}
 .rc-skel-row{height:112px;border-radius:22px}
 .chiprow{display:flex;gap:var(--sp-2);overflow-x:auto;scrollbar-width:none;padding-bottom:var(--sp-3)}

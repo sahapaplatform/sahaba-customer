@@ -28,10 +28,8 @@ export default function RestaurantCard({ r, t, lang }) {
   const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
   const hasTime = r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;
   const range = hasTime ? (dMin === dMax ? String(dMin) : dMin + "-" + dMax) : "";
-  // التوصيل بالظبط بيتحدد لما العميل يختار منطقته في الشيك أوت؛ قبل كده بنكتب "يبدأ من"
-  // بدل رقم يبان نهائي وهو أرخص سعر في المحافظة
-  const fee = r.delivery_fee != null ? money(r.delivery_fee, t)
-    : r.delivery_fee_from != null ? t("from") + " " + money(r.delivery_fee_from, t) : "";
+  // رسوم التوصيل النهائية لموقع العميل (محسوبة في الـ API من المسافة)
+  const fee = r.delivery_fee != null ? money(r.delivery_fee, t) : "";
   const placeParts = [r.area_name, r.governorate_name].filter(Boolean);
   const place = placeParts.join(" · ");
   const chip = adChip(r, lang || "ar");
@@ -58,7 +56,7 @@ export default function RestaurantCard({ r, t, lang }) {
         {kind ? <div className="rc-row rc-kind"><span className="rc-it">{kind}</span></div> : null}
         {(hasTime || fee) ? (
           <div className="rc-row rc-meta">
-            {fee ? <span className="rc-it" title={t("delivery_from")}><svg className="rc-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5l3-6h5l2 6M8.5 10.5l-1-2.5H5M13.5 10.5l1.5-4h2.5"/></svg>{fee}</span> : null}
+            {fee ? <span className="rc-it" title={t("delivery_fee_title")}><svg className="rc-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5l3-6h5l2 6M8.5 10.5l-1-2.5H5M13.5 10.5l1.5-4h2.5"/></svg>{fee}</span> : null}
             {hasTime ? <span className="rc-it" title={t("delivery_time")}><svg className="rc-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span className="num-ltr">{range}</span></span> : null}
           </div>
         ) : null}

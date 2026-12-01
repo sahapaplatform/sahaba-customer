@@ -4,13 +4,15 @@ import { createOrder, quote, uuid, SITE_KEY, store, tab, addActiveOrder, getProf
 import { money } from "../../lib/i18n";
 import Scrim from "./Scrim";
 import PayScreen from "../PayScreen";
+import PointSheet from "../home/PointSheet";
 
 const SERVICE = (s) => Math.round((s * 0.02 + 3) * 100) / 100;
 
 // Checkout sheet: order type, customer details, address, payment, coupon and totals.
 // Totals always come from the server quote, so they match what the order will use.
-export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, lang }) {
-  const zones = menu.delivery_zones || [];
+export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoint, onClose, t, lang }) {
+  // delivery is offered unless the API already says this store does not reach the customer's point
+  const canDeliver = menu.delivery ? menu.delivery.fee != null : true;
   const methods = (menu.payment_methods && menu.payment_methods.length ? menu.payment_methods : ["cash", "card", "wallet"]);
   const ordered = ["cash", "card", "wallet"].filter((m) => methods.includes(m));
   // What the customer already typed is kept for this tab, so a refresh or coming back to the page
@@ -22,10 +24,10 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
   const profile = getProfile();
   const FIELDS = { customer_name: "", customer_phone: "", delivery_address: "", address_landmark: "", building_number: "", floor_number: "", apartment_number: "", customer_notes: "", coupon_code: "" };
   const PROFILE_FIELDS = ["customer_name", "customer_phone", "delivery_address", "address_landmark", "building_number", "floor_number", "apartment_number"];
-  // A restaurant with no delivery zones can only be picked up: never open the sheet on a mode that cannot work.
+  // A store that does not reach the customer can only be picked up: never open the sheet on a mode that cannot work.
   const [type, setType] = useState(() => {
-    if (draft.type === "pickup" || draft.type === "delivery") return draft.type === "delivery" && !zones.length ? "pickup" : draft.type;
-    if (!zones.length) return "pickup";
+    if (draft.type === "pickup" || draft.type === "delivery") return draft.type === "delivery" && !canDeliver ? "pickup" : draft.type;
+    if (!canDeliver) return "pickup";
     return profile.type === "pickup" ? "pickup" : "delivery";
   });
   const [pay, setPay] = useState(ordered.includes(draft.pay) ? draft.pay : ordered.includes(profile.pay) ? profile.pay : ordered[0] || "cash");
@@ -38,27 +40,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
     });
     return out;
   });
-  // المكان اللي العميل اختاره على الرئيسية: التحديد التلقائي بيحدد المحافظة بس، والمنطقة
-  // لو ضيّق بنفسه. بنعرض له مناطق التوصيل اللي في محافظته، ولو المطعم مالوش منطقة مسجلة
-  // فيها بنعرض كل مناطقه بدل ما القايمة تفضل فاضية.
-  const saved = (() => { try { return JSON.parse(store.get("menue:place", "null")) || {}; } catch { return {}; } })();
-  const mine = zones.filter((x) =>
-    saved.area ? String(x.area_id) === String(saved.area)
-      : saved.gov ? String(x.governorate_id) === String(saved.gov) : true
-  );
-  const zoneList = mine.length ? mine : zones;
-  // المنطقة اللي اتحددت على الرئيسية هي منطقة التوصيل اللي الشيك أوت بيحسب عليها
-  const [zone, setZone] = useState(() => {
-    if (draft.zone && zones.some((x) => x.id === draft.zone)) return draft.zone;
-    // the zone from the last order: same restaurant keeps the id, another restaurant matches by name
-    if (profile.zone_id && zones.some((x) => x.id === profile.zone_id)) return profile.zone_id;
-    if (profile.zone_name || profile.area_name) {
-      const m = zones.find((x) => (!profile.zone_name || x.zone_name === profile.zone_name) && (!profile.area_name || x.area_name === profile.area_name));
-      if (m) return m.id;
-    }
-    const zz = saved.area ? zones.find((x) => String(x.area_id) === String(saved.area)) : null;
-    return zz ? zz.id : "";
-  });
+  const [mapOpen, setMapOpen] = useState(false); // the customer fixes his pin on the map
   const [token, setToken] = useState("");
   const [ts, setTs] = useState(SITE_KEY ? "loading" : "off"); // loading | ok | error | off
   const [tsMsg, setTsMsg] = useState("");
@@ -77,14 +59,12 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   // keep the draft for this tab: a refresh, or a back from the payment page, does not lose it
   useEffect(() => {
-    try { tab.set(draftKey, JSON.stringify({ f, type, pay, zone, applied, open: true })); } catch {}
-  }, [f, type, pay, zone, applied, draftKey]);
+    try { tab.set(draftKey, JSON.stringify({ f, type, pay, applied, open: true })); } catch {}
+  }, [f, type, pay, applied, draftKey]);
 
 
-  const z = zones.find((x) => x.id === zone);
-  const delivery = type === "delivery" && z ? Number(z.delivery_fee) : 0;
   const fee = SERVICE(subtotal);
-  const localTotal = Math.round((subtotal + fee + delivery) * 100) / 100;
+  const localTotal = Math.round((subtotal + fee) * 100) / 100;
   // the restaurant's minimum order comes back with the server quote, so the button waits until it is met
   const minNeed = q && Number(q.min_order) > 0 && q.min_order_met === false ? Number(q.min_order) - Number(q.subtotal) : 0;
   const cashLabel = type === "delivery" ? t("cash_delivery") : t("cash_pickup");
@@ -93,14 +73,14 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
   const items = () => cart.map((l) => ({ menu_item_id: l.item_id, variant_id: l.variant_id || undefined, quantity: l.qty, modifier_option_ids: l.mods, item_notes: l.notes || undefined }));
   const quoteBody = (code) => {
     const b = { slug, order_type: type, items: items() };
-    if (type === "delivery" && zone) b.delivery_zone_id = zone;
+    if (type === "delivery" && point) { b.delivery_lat = point.lat; b.delivery_lng = point.lng; }
     if (code) b.coupon_code = code;
     return b;
   };
 
   // Totals always come from the server, so the coupon and the fees are the same numbers the order will use.
   useEffect(() => {
-    if (type === "delivery" && !zone) { setQ(null); setQErr(""); return; }
+    if (type === "delivery" && !point) { setQ(null); setQErr(""); return; }
     let live = true;
     const id = setTimeout(() => {
       quote(quoteBody(applied))
@@ -108,7 +88,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
         .catch((e) => { if (live) { setQ(null); setQErr(t(e.code) !== e.code ? t(e.code) : t("quote_failed")); } });
     }, 150);
     return () => { live = false; clearTimeout(id); };
-  }, [type, zone, applied]);
+  }, [type, point && point.lat, point && point.lng, applied]);
 
   const applyCoupon = async () => {
     const code = f.coupon_code.trim();
@@ -175,7 +155,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
     setErr("");
     if (!f.customer_name.trim()) return setErr(t("need_name"));
     if (!/^01\d{9}$/.test(f.customer_phone)) return setErr(t("bad_phone"));
-    if (type === "delivery") { if (!zone) return setErr(t("need_zone")); if (!f.delivery_address.trim()) return setErr(t("need_addr")); }
+    if (type === "delivery") { if (!point) { setMapOpen(true); return setErr(t("need_pin")); } if (!f.delivery_address.trim()) return setErr(t("need_addr")); }
     if (SITE_KEY && !token) return setErr(ts === "error" ? (tsMsg || t("captcha_failed")) : t("captcha_wait"));
     submitting.current = true;
     setBusy(true);
@@ -185,7 +165,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
       items: items(),
       return_url: location.origin + "/return",
     };
-    if (type === "delivery") Object.assign(body, { delivery_zone_id: zone, delivery_address: f.delivery_address, address_landmark: f.address_landmark || undefined, building_number: f.building_number || undefined, floor_number: f.floor_number || undefined, apartment_number: f.apartment_number || undefined });
+    if (type === "delivery") Object.assign(body, { delivery_lat: point.lat, delivery_lng: point.lng, delivery_address: f.delivery_address, address_landmark: f.address_landmark || undefined, building_number: f.building_number || undefined, floor_number: f.floor_number || undefined, apartment_number: f.apartment_number || undefined });
     try {
       const res = await createOrder(body, key.current, token);
       const o = res.order;
@@ -198,7 +178,6 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
         customer_name: f.customer_name.trim(), customer_phone: f.customer_phone,
         delivery_address: f.delivery_address, address_landmark: f.address_landmark,
         building_number: f.building_number, floor_number: f.floor_number, apartment_number: f.apartment_number,
-        zone_id: zone || "", area_name: (z && z.area_name) || "", zone_name: (z && z.zone_name) || "",
       });
       store.del("menue:cart:" + slug);
       tab.del(draftKey);
@@ -234,7 +213,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
           <div className="block" style={{ marginTop: "var(--sp-1)" }}>
             <div className="lbl">{t("order_type")}</div>
             <div className="grid2">
-              {zones.length > 0 && (
+              {canDeliver && (
               <button className={"pay" + (type === "delivery" ? " on" : "")} onClick={() => setType("delivery")} style={{ margin: 0 }}>
                 <span className="ico">🛵</span>
                 <span style={{ textAlign: "start" }}><span className="nm" style={{ display: "block" }}>{t("delivery_t")}</span><span className="ds">{t("delivery_hint")}</span></span>
@@ -257,12 +236,12 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
             <div className="block">
               <div className="lbl">{t("address_section")}</div>
               <div className="field" style={{ marginTop: 0 }}>
-                <label>{t("zone")}</label>
-                <select className="input" value={zone} onChange={(e) => setZone(e.target.value)}>
-                  <option value="">{t("choose_zone")}</option>
-                  {zoneList.map((x) => <option key={x.id} value={x.id}>{[x.area_name, x.zone_name].filter(Boolean).join(" · ")} · {money(x.delivery_fee, t)}</option>)}
-                </select>
-                {!zone && <div className="mute" style={{ fontSize: "var(--fs-xs)", marginTop: "var(--sp-2)" }}>{t("fee_note")}</div>}
+                <label>{t("your_location")}</label>
+                <button type="button" className="placebar" style={{ marginTop: 0 }} onClick={() => setMapOpen(true)}>
+                  <svg className="pin" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z" /><circle cx="12" cy="10" r="2.6" /></svg>
+                  <span className={"txt" + (point ? "" : " dim")}>{point ? t("delivery_to_pin") : t("set_location")}</span>
+                  <span className="chg">{point ? t("change") : t("set_short")}</span>
+                </button>
               </div>
               <div className="field"><label>{t("address")}</label><input className="input" value={f.delivery_address} onChange={set("delivery_address")} placeholder={t("address_ph")} /></div>
               <div className="field"><label>{t("landmark")}</label><input className="input" value={f.address_landmark} onChange={set("address_landmark")} /></div>
@@ -314,7 +293,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
           <div className="sum">
             <div className="r"><span>{t("subtotal")}</span><span>{money(q ? q.subtotal : subtotal, t)}</span></div>
             <div className="r"><span>{t("service_fee")}</span><span>{money(q ? q.service_fee : fee, t)}</span></div>
-            {type === "delivery" && <div className="r"><span>{t("delivery")}</span><span>{q ? money(q.delivery_fee, t) : z ? money(delivery, t) : "—"}</span></div>}
+            {type === "delivery" && <div className="r"><span>{t("delivery")}</span><span>{q ? money(q.delivery_fee, t) : "—"}</span></div>}
             {q && Number(q.discount) > 0 && <div className="r" style={{ color: "#1B7F3B", fontWeight: 800 }}><span>{t("discount")}</span><span>− {money(q.discount, t)}</span></div>}
             <div className="r total"><span>{t("total")}</span><span>{money(total, t)}</span></div>
             {pay === "cash" && <div className="note" style={{ marginTop: "var(--sp-2)" }}>💵 {cashLabel} — {cashDesc}</div>}
@@ -336,6 +315,8 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, onClose, t, 
           {SITE_KEY ? <p className="mute center" style={{ marginTop: "var(--sp-2)", fontSize: "var(--fs-xs)" }}>🔒 {t("secure")}</p> : null}
         </div>
       </div>
+      <PointSheet open={mapOpen} point={point} t={t}
+        onApply={(p) => { onPoint(p); setMapOpen(false); setErr(""); }} onClose={() => setMapOpen(false)} />
     </Scrim>
   );
 }

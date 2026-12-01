@@ -13,6 +13,7 @@ import ItemSheet from "../../components/menu/ItemSheet";
 import CartSheet from "../../components/menu/CartSheet";
 import CheckoutSheet from "../../components/menu/CheckoutSheet";
 import MyOrdersButton from "../../components/MyOrdersButton";
+import { getPoint, gpsPosition, savePoint } from "../../lib/point";
 import { eff, lineUnit } from "../../lib/price";
 
 const EMOJI = ["🍔", "🍗", "🍟", "🥤", "🍰", "🍕", "🥗", "🌮", "🍜", "☕"];
@@ -21,6 +22,8 @@ export default function Page() {
   const { slug } = useParams();
   const { t, lang, toggle } = useLang();
   const [menu, setMenu] = useState(null);
+  const [point, setPointState] = useState(null);   // customer location (GPS or the pin he moved), shared with the checkout
+  const [pointReady, setPointReady] = useState(false);
   const [error, setError] = useState("");
   const [cart, setCart] = useState([]);
   const [pick, setPick] = useState(null);
@@ -46,16 +49,27 @@ export default function Page() {
   const [active, setActive] = useState("");
   const secs = useRef({});
 
+  // the customer's point: the saved one, else ask the browser once (the menu page can be opened by a direct link)
+  useEffect(() => {
+    let live = true;
+    const saved = getPoint();
+    if (saved) { setPointState(saved); setPointReady(true); return; }
+    gpsPosition().then((g) => { if (!live) return; if (g) setPointState(savePoint({ ...g, src: "gps" })); setPointReady(true); });
+    return () => { live = false; };
+  }, []);
+  const setPoint = useCallback((p) => { const v = savePoint(p); if (v) setPointState(v); }, []);
+
   // The menu is live: the admin can change a price, an item or the opening state at any moment, so it is
   // re-read when the page opens, the instant the tab comes back into view, and every few seconds on screen.
   useEffect(() => {
+    if (!pointReady) return;
     let alive = true;
     let shown = false;
     const hit = peek("menu:" + slug, 5000);
     if (hit) { shown = true; setMenu(hit); }
     const load = () => {
       if (typeof document !== "undefined" && document.hidden) return;
-      getMenu(slug)
+      getMenu(slug, point)
         .then((v) => { if (alive) { shown = true; setMenu(v); setError(""); } })
         .catch((e) => { if (alive && !shown) setError(e.status === 404 ? t("notfound") : t(e.code) !== e.code ? t(e.code) : t("err")); });
     };
@@ -72,7 +86,7 @@ export default function Page() {
       window.removeEventListener("focus", wake);
       window.removeEventListener("pageshow", wake);
     };
-  }, [slug]);
+  }, [slug, pointReady, point && point.lat, point && point.lng]);
   useEffect(() => {
     try {
       const raw = JSON.parse(store.get("menue:cart:" + slug, "[]"));
@@ -179,7 +193,6 @@ export default function Page() {
   );
 
   const r = menu.restaurant;
-  const zones0 = (menu.delivery_zones || []).filter((z) => z.delivery_fee != null && !isNaN(Number(z.delivery_fee)));
   const cats = (menu.categories || []).filter((c) => (c.items || []).length);
 
   return (
@@ -196,7 +209,7 @@ export default function Page() {
         <button className="iconbtn" onClick={toggle}>{t("lang")}</button>
       </div></div>
 
-      <RestaurantHeader r={r} zones0={zones0} t={t} lang={lang} />
+      <RestaurantHeader r={r} delivery={menu.delivery} t={t} lang={lang} />
 
       {!r.is_open_for_orders && <div className="pad" style={{ marginTop: "var(--sp-3)" }}><div className="note" role="status">⚠️ {t("closed")}</div></div>}
 
@@ -238,7 +251,7 @@ export default function Page() {
         />
       )}
 
-      {showCheckout && <CheckoutSheet slug={slug} menu={menu} cart={cart} subtotal={subtotal} onClose={closeSheets} t={t} lang={lang} />}
+      {showCheckout && <CheckoutSheet slug={slug} menu={menu} cart={cart} subtotal={subtotal} point={point} onPoint={setPoint} onClose={closeSheets} t={t} lang={lang} />}
     </main>
   );
 }

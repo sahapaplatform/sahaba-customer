@@ -13,7 +13,7 @@ import { foodCatNames } from "../../lib/cats";
 // address, then the pills (open/closed, minimum order, "closes at" when it is about to).
 // Anything missing is simply not drawn, so nothing leaves a gap. Delivery-by, time, fee and the
 // payment methods follow.
-export default function RestaurantHeader({ r, zones0, t, lang }) {
+export default function RestaurantHeader({ r, delivery, t, lang }) {
   const chip = adChip(r, lang || "ar");
   const badge = nameBadge(r, t, lang || "ar");
   const branch = branchLabel(r);
@@ -29,6 +29,10 @@ export default function RestaurantHeader({ r, zones0, t, lang }) {
   const pays = payMethods(r);
   const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
   const hasTime = r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;
+  // the one final fee for this customer's point (the API computes it); no zones, no "from" price
+  const feeText = !delivery ? null
+    : delivery.fee != null ? <>{t("delivery_fee_is")} <b>{money(delivery.fee, t)}</b></>
+    : delivery.pinned ? <b>{t("out_of_range_short")}</b> : <b>{t("pickup_only")}</b>;
   return (
     <section className="rh">
       <div className="rh-cover">{(r.cover_url || r.logo_url) ? <img src={img(r.cover_url || r.logo_url, 900)} alt="" fetchpriority="high" decoding="async" /> : null}</div>
@@ -59,7 +63,7 @@ export default function RestaurantHeader({ r, zones0, t, lang }) {
         <div className="rh-meta">
           <div className="rh-by"><span aria-hidden="true">🛵</span><b>{t("delivery_by")}</b></div>
           {hasTime ? <div className="rh-time"><span aria-hidden="true">⏱</span><b><span className="num-ltr">{dMin === dMax ? dMin : dMin + "-" + dMax}</span> {t("mins")}</b></div> : null}
-          <div className="rh-fee">{zones0.length ? <>{t("fee_from")} <b>{money(Math.min(...zones0.map((z) => Number(z.delivery_fee))), t)}</b></> : <b>{t("pickup_only")}</b>}</div>
+          <div className="rh-fee">{feeText}</div>
           {pays.length ? <PayIcons r={r} t={t} className="rh-pay" /> : null}
         </div>
       </div>
