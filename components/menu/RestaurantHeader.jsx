@@ -58,13 +58,13 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
               <span className={"rh-badge " + (r.is_open_for_orders ? "ok" : "bad")}><i />{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
               {min ? <span className="rh-fact">{t("min_order")} <b className="num-ltr">{money(min, t)}</b></span> : null}
               {closeAt ? <span className="rh-fact rh-soon">{t("closes_soon")} <b className="num-ltr">{clockTime(closeAt, lang)}</b></span> : null}
+              {hasTime ? <span className="rh-fact"><span aria-hidden="true">⏱</span><b><span className="num-ltr">{dMin === dMax ? dMin : dMin + "-" + dMax}</span> {t("mins")}</b></span> : null}
               {feeText ? <span className="rh-fact rh-feep">{feeText}</span> : null}
             </div>
           </div>
         </div>
         <div className="rh-meta rh-meta1">
           <div className="rh-by"><span aria-hidden="true">🛵</span><b>{t("delivery_by")}</b></div>
-          {hasTime ? <div className="rh-time"><span aria-hidden="true">⏱</span><b><span className="num-ltr">{dMin === dMax ? dMin : dMin + "-" + dMax}</span> {t("mins")}</b></div> : null}
           {pays.length ? <PayIcons r={r} t={t} className="rh-pay" /> : null}
         </div>
       </div>
