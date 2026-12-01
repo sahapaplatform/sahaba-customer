@@ -36,9 +36,9 @@ export default function CartSheet({ cart, count, subtotal, t, imgs = {}, checkou
                 <div className="cside">
                   <div className="ctot">{money(l.unit * l.qty, t)}</div>
                   <div className="cqty">
-                    <button className="plus" aria-label="+" onClick={() => onQty(l.key, 1)}>+</button>
+                    <button className="plus" aria-label={t("qty_inc")} onClick={() => onQty(l.key, 1)}>+</button>
                     <span className="n">{l.qty}</span>
-                    <button aria-label={l.qty === 1 ? t("remove") : "−"} onClick={() => onQty(l.key, -1)}>{l.qty === 1 ? "🗑" : "−"}</button>
+                    <button aria-label={l.qty === 1 ? t("remove") : t("qty_dec")} onClick={() => onQty(l.key, -1)}>{l.qty === 1 ? "🗑" : "−"}</button>
                   </div>
                 </div>
               </div>
