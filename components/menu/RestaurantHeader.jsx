@@ -58,9 +58,9 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
           {hasTime ? <span className="rh-fact"><span aria-hidden="true">⏱</span><b><span className="num-ltr">{dMin === dMax ? dMin : dMin + "-" + dMax}</span> {t("mins")}</b></span> : null}
         </div>
         <div className="rh-meta rh-meta1">
-          {pays.length ? <PayIcons r={r} t={t} className="rh-pay" /> : null}
-          {feeText ? <span className="rh-fact rh-feep">{feeText}</span> : null}
           <div className="rh-by"><span aria-hidden="true">🛵</span><b>{t("delivery_by")}</b></div>
+          {feeText ? <span className="rh-fact rh-feep">{feeText}</span> : null}
+          {pays.length ? <PayIcons r={r} t={t} className="rh-pay" /> : null}
         </div>
       </div>
     </section>
