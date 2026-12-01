@@ -141,7 +141,7 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 .mobtn.mo-alert{animation:btnPulse 2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.mobtn.mo-alert{animation:none}}
 /* صفحة طلباتي */
-.home .home-body{padding-bottom:96px}
+.home .home-body{padding-bottom:calc(var(--sp-4) + env(safe-area-inset-bottom))}
 .oo-list{display:flex;flex-direction:column;gap:var(--sp-2)}
 .oo-row{display:flex;align-items:center;gap:var(--sp-3);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:var(--sp-3) var(--sp-4);text-decoration:none;box-shadow:var(--shadow)}
 .oo-row:active{transform:scale(.99)}
@@ -293,8 +293,8 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 @media (prefers-reduced-motion:reduce){.btn-pulse{animation:none}}
 
 /* home page */
-.home-body{padding-top:var(--sp-2)}
-.placebar{display:flex;align-items:center;gap:var(--sp-2);width:100%;margin-top:var(--sp-3);background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px var(--sp-3);text-align:start}
+.home-body{padding-top:0}
+.placebar{display:flex;align-items:center;gap:var(--sp-2);width:100%;margin-top:var(--sp-1);background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px var(--sp-3);text-align:start}
 .placebar .pin{flex:none;width:17px;height:17px;color:var(--acc)}
 .placebar .txt{flex:1;min-width:0;font-weight:800;font-size:var(--fs-sm);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .placebar .txt.dim{color:var(--mute);font-weight:700}
@@ -637,3 +637,7 @@ a{-webkit-touch-callout:none}
 .cp-sub{font-size:var(--fs-xs);color:var(--mute);line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cp-by{font-size:var(--fs-xs);font-weight:800;color:var(--acc);line-height:1.45}
 .cp-cond{font-size:var(--fs-xs);font-weight:700;color:#3E4441;line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* home: centered greeting in the topbar */
+.home .topbar .in{position:relative}
+.home .brand-ttl{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
