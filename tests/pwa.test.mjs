@@ -84,3 +84,12 @@ test("المانيفست: هوية ثابتة للتطبيق (id) عشان كر�
   const m = JSON.parse(readFileSync(new URL("../public/manifest.webmanifest", import.meta.url), "utf8"));
   assert.equal(m.id, "/");
 });
+
+test("التثبيت: التطبيق المتثبت خلاص ما يوريش زرار تثبيت (getInstalledRelatedApps)", () => {
+  const prov = readFileSync(new URL("../components/pwa/PwaProvider.jsx", import.meta.url), "utf8");
+  assert.match(prov, /getInstalledRelatedApps/);
+  assert.match(prov, /setInstalled\(true\)/);
+  const m = JSON.parse(readFileSync(new URL("../public/manifest.webmanifest", import.meta.url), "utf8"));
+  assert.equal(m.related_applications[0].platform, "webapp");
+  assert.equal(m.prefer_related_applications, false);
+});

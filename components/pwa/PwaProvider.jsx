@@ -41,6 +41,20 @@ export function PwaProvider({ children }) {
     navigator.serviceWorker.register("/sw.js").then((r) => { reg.current = r; }).catch(() => {});
   }, []);
 
+  // كروم أندرويد: لو التطبيق متثبت خلاص وانت فاتح الموقع في تاب، beforeinstallprompt مش بييجي
+  // خالص — فالزرار يفضل يقول "ثبت التطبيق" من غير ما يعرف. بنسأل المتصفح عن التطبيقات
+  // المرتبطة (related_applications في المانيفست) ونخفي الزرار لو التطبيق متثبت فعلًا.
+  useEffect(() => {
+    if (typeof navigator === "undefined" || typeof navigator.getInstalledRelatedApps !== "function") return;
+    let stop = false;
+    navigator.getInstalledRelatedApps().then((apps) => {
+      if (stop) return;
+      const mine = (apps || []).some((a) => a && (a.platform === "webapp" || a.id === "/" || (a.url && String(a.url).indexOf("sahabah") !== -1)));
+      if (mine) { setInstalled(true); setInstallEvt(null); }
+    }).catch(() => { /* مش مدعوم أو مرفوض: نسيب الحالة زي ما هي */ });
+    return () => { stop = true; };
+  }, []);
+
   // دعوة التثبيت من المتصفح: من غير preventDefault المتصفح بيطلع شريط بتاعه.
   // بنقراها من window.__pwa كمان، لأن الليستنر اللي في <head> بيمسكها قبل React.
   useEffect(() => {
