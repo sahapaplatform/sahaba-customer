@@ -54,7 +54,12 @@ export default function Page() {
   useEffect(() => {
     let live = true;
     const saved = getPoint();
-    if (saved) { setPointState(saved); setPointReady(true); return; }
+    if (saved) {
+      setPointState(saved); setPointReady(true);
+      // a GPS point can be days old (direct link): refresh it quietly. A pin the customer dragged is never touched.
+      if (saved.src === "gps") gpsPosition().then((g) => { if (live && g) { const v = savePoint({ ...g, src: "gps" }); if (v) setPointState((cur) => (cur && Math.abs(cur.lat - v.lat) < 1e-4 && Math.abs(cur.lng - v.lng) < 1e-4 ? cur : v)); } });
+      return () => { live = false; };
+    }
     gpsPosition().then((g) => { if (!live) return; if (g) setPointState(savePoint({ ...g, src: "gps" })); setPointReady(true); });
     return () => { live = false; };
   }, []);
