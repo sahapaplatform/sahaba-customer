@@ -133,7 +133,7 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 /* الزرار العائم بتاع "طلباتي": جنب السلة في المنيو، ولوحده على الرئيسية */
 /* أزرار الشريط العائم: زرار "طلباتي" وزرار "ثبت التطبيق" بنفس المقاس بالظبط
    (ارتفاع واحد، نفس الحواف الدائرية، نفس حجم الخط والأيقونة) عشان يبانوا كزوج مش شكلين مختلفين. */
-.mobtn{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 var(--sp-4);font-weight:800;font-size:14px;line-height:1;box-shadow:0 10px 24px rgba(23,19,16,.14);text-decoration:none;white-space:nowrap;transition:transform .12s ease}
+.mobtn{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0 var(--sp-4);font-weight:800;font-size:14px;line-height:1;box-shadow:0 10px 24px rgba(23,19,16,.14);text-decoration:none;white-space:nowrap;transition:transform .12s ease}
 .mobtn:active{transform:scale(.97)}
 .mobtn:only-child{margin:0 auto;padding:0 var(--sp-5)}
 .mobtn .ic{width:18px;height:18px;flex:none;display:block}
@@ -545,8 +545,8 @@ a{-webkit-touch-callout:none}
    أول ما يتثبت الكومبوننت ما بيرسمش الزرار خالص، فالنبنضة بتقف لوحدها. */
 .mobtn.pwa-inst{background:var(--acc);color:#fff;border-color:var(--acc);animation:instPulse 2.6s ease-in-out infinite}
 @keyframes instPulse{
-  0%,100%{transform:scale(1);box-shadow:0 10px 24px rgba(23,19,16,.14),0 0 0 0 rgba(15,105,68,.5)}
-  50%{transform:scale(1.025);box-shadow:0 10px 24px rgba(23,19,16,.14),0 0 0 9px rgba(15,105,68,0)}
+  0%,100%{transform:scale(1);box-shadow:0 10px 24px rgba(23,19,16,.14),0 0 0 0 rgba(15,105,68,.55)}
+  55%{transform:scale(1.03);box-shadow:0 10px 24px rgba(23,19,16,.16),0 0 0 13px rgba(15,105,68,0)}
 }
 @media (prefers-reduced-motion:reduce){
   .mobtn.pwa-inst{animation:none;box-shadow:0 10px 24px rgba(23,19,16,.14),0 0 0 3px rgba(15,105,68,.16)}
