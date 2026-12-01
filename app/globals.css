@@ -559,5 +559,8 @@ a{-webkit-touch-callout:none}
 .pushcard .pc-b .btn{width:auto;flex:1;height:44px;padding:0 var(--sp-4);font-size:var(--fs-base)}
 .pushcard .grow{flex:1}
 .pushcard.ok,.pushcard.warn{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-sm);font-weight:700;box-shadow:none}
+.pushcard.ask{border:2px solid var(--acc);background:var(--acc-soft);box-shadow:0 8px 22px rgba(15,105,68,.14)}
+.pushcard.ask .pc-t{color:var(--acc);font-size:var(--fs-md)}
+.pushcard.ask .pc-b .btn{background:var(--acc);color:#fff;font-weight:800}
 .pushcard.ok{background:var(--ok-soft);border-color:#CBE9D8;color:var(--ok)}
 .pushcard.warn{background:var(--bad-soft);border-color:#F6D3CE;color:var(--bad)}

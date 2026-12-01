@@ -1,8 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getOrder, deviceOrders, upsertDeviceOrder, removeDeviceOrder, clearFinishedOrders, isFinished, markOrdersSeen } from "../../lib/api";
 import { useLang, money } from "../../lib/i18n";
+import { statusChanged, playAlert, unlockAlerts } from "../../lib/alerts";
+import { pushSupport, refreshOrderPush } from "../../lib/push";
 
 const STATUS_COLOR = { new: "#2563EB", confirmed: "#7C3AED", preparing: "#B45309", ready: "#16A34A", out_for_delivery: "#0E7490", delivered: "#1B7F4B", cancelled: "#C0392B" };
 
@@ -11,6 +13,7 @@ const STATUS_COLOR = { new: "#2563EB", confirmed: "#7C3AED", preparing: "#B45309
 export default function Page() {
   const { t, lang, toggle } = useLang();
   const [rows, setRows] = useState(null); // null = first read pending
+  const seen = useRef({}); // آخر حالة معروفة لكل طلب، للتنبيه الصوتي
 
   const refresh = useCallback(async () => {
     if (typeof document !== "undefined" && document.hidden) return;
@@ -24,6 +27,8 @@ export default function Page() {
         const o = d && d.order;
         if (!o) { removeDeviceOrder(a.id); return; }
         upsertDeviceOrder({ id: a.id, token: a.token, slug: a.slug, st: o.status, n: o.order_number, total: o.total, type: o.order_type });
+        if (statusChanged(seen.current[a.id], o.status)) playAlert();
+        seen.current[a.id] = o.status;
       } catch (e) {
         if (e.status === 404 || e.status === 403) removeDeviceOrder(a.id);
         // a network error keeps the row with its last known status
@@ -40,6 +45,21 @@ export default function Page() {
     document.addEventListener("visibilitychange", vis);
     return () => { clearInterval(iv); document.removeEventListener("visibilitychange", vis); };
   }, [refresh]);
+
+  // الإشعارات متفعّلة على الجهاز؟ نربط كل الطلبات الشغالة بالاشتراك مرة واحدة،
+  // مش طلب واحد بس — عشان أي طلب منهم يتغير يوصله إشعاره.
+  useEffect(() => {
+    if (pushSupport() !== "granted") return;
+    deviceOrders().filter((x) => !isFinished(x.st)).forEach((a) => { refreshOrderPush(a.id, a.token).catch(() => {}); });
+  }, []);
+
+  useEffect(() => {
+    const u = () => unlockAlerts();
+    window.addEventListener("pointerdown", u, { once: true });
+    window.addEventListener("touchstart", u, { once: true, passive: true });
+    window.addEventListener("keydown", u, { once: true });
+    return () => { window.removeEventListener("pointerdown", u); window.removeEventListener("touchstart", u); window.removeEventListener("keydown", u); };
+  }, []);
 
   const list = rows || [];
   const live = list.filter((x) => !isFinished(x.st));

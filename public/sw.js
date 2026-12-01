@@ -73,6 +73,9 @@ self.addEventListener("push", (event) => {
     badge: "/favicon-32.png",
     tag: d.tag || "order",
     renotify: true,
+    requireInteraction: true, // يفضل على الشاشة لحد ما العميل يتصرف
+    vibrate: [280, 120, 280, 120, 520],
+    timestamp: Date.now(),
     dir: "rtl",
     lang: "ar",
     data: { url: d.url || "/" },

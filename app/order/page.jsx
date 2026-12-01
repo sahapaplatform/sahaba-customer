@@ -6,6 +6,7 @@ import { getOrder, payOrder, cancelOrder, switchMethod, markReceived, store, add
 import { useLang, money } from "../../lib/i18n";
 import PayScreen from "../../components/PayScreen";
 import OrderPushCard from "../../components/push/OrderPushCard";
+import { statusChanged, playAlert, unlockAlerts } from "../../lib/alerts";
 
 const FLOW = ["new", "confirmed", "preparing", "ready", "out_for_delivery", "delivered"];
 const ICON = { new: "🧾", confirmed: "✅", preparing: "👨‍🍳", ready: "🔔", out_for_delivery: "🛵", delivered: "🎉", cancelled: "✕" };
@@ -28,6 +29,7 @@ function View() {
   const [at, setAt] = useState("");
   const [gaveUp, setGaveUp] = useState(false); // stop "confirming" after a while if the payment never confirms
   const timer = useRef(null);
+  const prevStatus = useRef(null); // آخر حالة شوفناها، عشان نعرف إمتى نضرب تنبيه صوتي
   const backHref = useRef("/"); // where back goes from this page: the restaurant menu (or the home page)
   useEffect(() => { backHref.current = slug ? "/" + slug : "/"; }, [slug]);
 
@@ -36,6 +38,10 @@ function View() {
     try {
       const d = await getOrder(id, token);
       setData(d);
+      // صوت تنبيه جوه الصفحة لما الحالة تتغير (الويب بوش لوحده مش مضمون يسمّع)
+      const st = d && d.order ? d.order.status : null;
+      if (statusChanged(prevStatus.current, st)) playAlert();
+      if (st) prevStatus.current = st;
       if (d && d.order) {
         upsertDeviceOrder({ id, token, st: d.order.status, n: d.order.order_number, total: d.order.total, type: d.order.order_type });
         markOrdersSeen();
@@ -61,6 +67,15 @@ function View() {
     return () => clearInterval(timer.current);
   }, [id, token, load, fromPay, gaveUp]);
   useEffect(() => { if (!fromPay) return; const x = setTimeout(() => setGaveUp(true), 30000); return () => clearTimeout(x); }, [fromPay]);
+
+  // المتصفحات ما بتسمحش بالصوت قبل تفاعل: أول لمسة أو ضغطة مفتاح بتفتح الصوت
+  useEffect(() => {
+    const u = () => unlockAlerts();
+    window.addEventListener("pointerdown", u, { once: true });
+    window.addEventListener("touchstart", u, { once: true, passive: true });
+    window.addEventListener("keydown", u, { once: true });
+    return () => { window.removeEventListener("pointerdown", u); window.removeEventListener("touchstart", u); window.removeEventListener("keydown", u); };
+  }, []);
 
   useEffect(() => {
     if (!walletWait) { setWaitSec(0); return; }
