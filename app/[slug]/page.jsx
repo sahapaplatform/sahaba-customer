@@ -8,6 +8,7 @@ import { useLang, money } from "../../lib/i18n";
 import { discHighlight } from "../../lib/price";
 import RestaurantHeader from "../../components/menu/RestaurantHeader";
 import CategoryNav from "../../components/menu/CategoryNav";
+import CouponStrip from "../../components/menu/CouponStrip";
 import MenuItemCard from "../../components/menu/MenuItemCard";
 import ItemSheet from "../../components/menu/ItemSheet";
 import CartSheet from "../../components/menu/CartSheet";
@@ -267,6 +268,8 @@ export default function Page() {
       <RestaurantHeader r={r} delivery={menu.delivery} t={t} lang={lang} />
 
       {!r.is_open_for_orders && <div className="pad" style={{ marginTop: "var(--sp-3)" }}><div className="note" role="status">⚠️ {t("closed")}</div></div>}
+
+      <CouponStrip r={r} lang={lang} t={t} />
 
       {cats.length > 1 && <CategoryNav cats={cats} active={active} onJump={jump} t={t} />}
 

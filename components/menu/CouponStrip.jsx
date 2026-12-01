@@ -1,0 +1,31 @@
+"use client";
+import { couponCards, PLATFORM_LOGO } from "../../lib/coupon";
+import { img } from "../../lib/api";
+
+// Ticket-style discount cards above the menu. One card per active discount; with more than one the strip
+// scrolls sideways and the next card peeks in. The logo on the side says who gives the discount:
+// the restaurant's own logo, or Sahaba's logo for a platform discount.
+export default function CouponStrip({ r, lang, t }) {
+  const cards = couponCards(r, lang || "ar", t);
+  if (!cards.length) return null;
+  return (
+    <section className={"coupons" + (cards.length === 1 ? " one" : "")} aria-label={t("coupons_label")}>
+      <div className="coupons-row">
+        {cards.map((c) => (
+          <article key={c.key} className={"coupon " + c.source}>
+            <div className="cp-logo">
+              {c.source === "platform"
+                ? <img src={PLATFORM_LOGO} alt={t("coupon_by_platform")} />
+                : (r.logo_url ? <img src={img(r.logo_url, 120)} alt={r.name} /> : <span>{(r.name || "").slice(0, 1)}</span>)}
+            </div>
+            <div className="cp-txt">
+              <b className="cp-title">{c.title}</b>
+              <span className="cp-sub">{c.sub}</span>
+              {c.source === "platform" ? <span className="cp-by">{t("coupon_by_platform")}</span> : null}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}

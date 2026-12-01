@@ -20,8 +20,7 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
   // نفس تصنيفات الأكل اللي على الكارت الخارجي بالظبط (من الأدمن، القاعدة في foodCatNames) -
   // مش سطر الكوزين الحر ولا أقسام المنيو، فالعميل بيشوف نفس التصنيفات بره وجوه
   const cuisines = foodCatNames(r, lang);
-  // every discount badge is drawn; a row wider than the card scrolls sideways (no "+N" chip)
-  const { list: discs } = discountBadges(r, lang, 99);
+  // discounts are drawn as coupon cards above the menu (CouponStrip), not as chips in this card
   const min = minOrder(r);
   const closeAt = closingSoon(r);
   const pays = payMethods(r);
@@ -40,11 +39,10 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
           </div>
           <div className="rh-info">
             <h1 className="rh-title"><span className="rh-nm">{nameParts(r.name).map((x, i) => <span key={i}>{i > 0 ? " &\u00A0" : null}<bdi>{x}</bdi></span>)}</span></h1>
-            {(badge || plan || discs.length) ? (
+            {(badge || plan) ? (
               <div className="rh-tags">
                 {badge ? <span className="rh-new" style={badge.style}>{badge.text}</span> : null}
                 {plan ? <span className="rh-new rh-plan" style={plan.style}>{plan.text}</span> : null}
-                {discs.map((x, i) => <span key={i} className="rh-disc" style={discStyle(x.d)} title={x.text}>{x.text}</span>)}
               </div>
             ) : null}
             {cuisines.length ? <div className="rh-cuis">{cuisines.map((c) => <span key={c}>{c}</span>)}</div> : null}
