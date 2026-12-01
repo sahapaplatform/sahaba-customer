@@ -6,6 +6,7 @@ const cairo = Cairo({ subsets: ["arabic", "latin"], weight: ["400", "600", "700"
 const rubik = Rubik({ subsets: ["arabic", "latin"], weight: ["600", "700"], display: "swap", variable: "--font-display" });
 import { LangProvider } from "../lib/i18n";
 import { PwaProvider, UpdateBanner } from "../components/pwa/PwaProvider";
+import NavMemory from "../components/NavMemory";
 
 export const metadata = {
   title: "سحابة | Sahaba",
@@ -22,7 +23,7 @@ export default function RootLayout({ children }) {
       <head>
         <link rel="preconnect" href="https://tarcvpgbkznnpsnyxuth.supabase.co" crossOrigin="anonymous" />
       </head>
-      <body><LangProvider><PwaProvider><UpdateBanner />{children}</PwaProvider></LangProvider></body>
+      <body><LangProvider><PwaProvider><NavMemory /><UpdateBanner />{children}</PwaProvider></LangProvider></body>
     </html>
   );
 }

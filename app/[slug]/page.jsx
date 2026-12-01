@@ -31,16 +31,25 @@ export default function Page() {
   const [showCart, setShowCart] = useState(false);
   const [showCheckout, setShowCheckout] = useState(false);
   const draftKey = "menue:checkout:" + slug;
-  const sheetOpen = showCart || showCheckout;
-  const sheetPushed = useRef(false); // the open sheet is one entry in the browser's history
-  // Closing the sheet by hand or with the back button keeps what was typed for next time.
+  // Every open sheet (item details, cart, checkout) is ONE step in the browser's history: the back
+  // button closes the sheet and stays on the restaurant, it never walks the customer out of the
+  // menu or through the sheets he passed by. Switching between sheets keeps the same step.
+  const sheetOpen = !!pick || showCart || showCheckout;
+  const sheetPushed = useRef(false);
+  // Closes the sheets without touching history: this is what the back button itself lands on.
+  // What the customer typed stays in the draft for next time.
   const closeSheets = useCallback(() => {
-    setShowCart(false); setShowCheckout(false);
-    try { const d = JSON.parse(tab.get(draftKey, "null")); if (d && typeof d === "object") { d.open = false; tab.set(draftKey, JSON.stringify(d)); } } catch {}
+    setPick(null); setShowCart(false); setShowCheckout(false);
+    try { const d = JSON.parse(tab.get(draftKey, "null")); if (d && typeof d === "object") { d.open = ""; tab.set(draftKey, JSON.stringify(d)); } } catch {}
   }, [draftKey]);
+  // The customer closed the sheet himself (✕ or the area around it): drop our history step too,
+  // so the next back press is a real page back and not a dead one.
+  const dismissSheets = useCallback(() => {
+    if (sheetPushed.current) { try { history.back(); return; } catch {} }
+    closeSheets();
+  }, [closeSheets]);
   useEffect(() => {
     if (sheetOpen && !sheetPushed.current) { sheetPushed.current = true; try { history.pushState({ menueSheet: 1 }, "", location.href); } catch {} }
-    else if (!sheetOpen && sheetPushed.current) { sheetPushed.current = false; try { history.back(); } catch {} }
   }, [sheetOpen]);
   useEffect(() => {
     const onPop = () => { if (sheetPushed.current) { sheetPushed.current = false; closeSheets(); } };
@@ -99,12 +108,52 @@ export default function Page() {
       // only keep well-formed lines so a corrupt saved cart can never crash the page
       const ok = Array.isArray(raw) ? raw.filter((l) => l && typeof l.key === "string" && typeof l.item_id === "string" && Number.isFinite(Number(l.unit)) && Number.isInteger(l.qty) && l.qty > 0 && l.qty < 100 && Array.isArray(l.mods)) : [];
       setCart(ok);
-      // the page was refreshed (or reopened) in the middle of checkout: bring it back with what was typed
+      // the page was refreshed (or reopened) in the middle of the cart or the checkout: bring the
+      // same sheet back with what was typed, instead of dropping the customer on the bare menu
       const d = JSON.parse(tab.get("menue:checkout:" + slug, "null"));
-      if (ok.length && d && d.open) setShowCheckout(true);
+      if (ok.length && d && d.open === "checkout") setShowCheckout(true);
+      else if (ok.length && d && d.open === "cart") setShowCart(true);
     } catch {}
   }, [slug]);
+  // remember which sheet is open for this tab, so a refresh reopens the same one (see above)
+  const draftWrote = useRef(false);
+  useEffect(() => {
+    if (!draftWrote.current) { draftWrote.current = true; return; }
+    try {
+      const d = JSON.parse(tab.get(draftKey, "null"));
+      const cur = d && typeof d === "object" ? d : {};
+      const next = showCheckout ? "checkout" : showCart ? "cart" : "";
+      if ((cur.open || "") !== next) tab.set(draftKey, JSON.stringify({ ...cur, open: next }));
+    } catch {}
+  }, [showCart, showCheckout, draftKey]);
   useEffect(() => { store.set("menue:cart:" + slug, JSON.stringify(cart)); }, [cart, slug]);
+
+  // Coming back to the restaurant (from the order page, or after a sheet closed) remounts this page
+  // and starts it at the top: put the customer back where he was reading.
+  const yKey = "menue:menuY:" + slug;
+  useEffect(() => {
+    let tm = 0, last = -1;
+    const save = () => {
+      clearTimeout(tm);
+      tm = setTimeout(() => {
+        const y = window.scrollY;
+        if (y === last) return;
+        last = y;
+        try { sessionStorage.setItem(yKey, String(y)); } catch {}
+      }, 150);
+    };
+    window.addEventListener("scroll", save, { passive: true });
+    return () => { window.removeEventListener("scroll", save); clearTimeout(tm); };
+  }, [yKey]);
+  const yRestored = useRef(null);
+  useEffect(() => {
+    if (!menu || yRestored.current === slug) return;
+    yRestored.current = slug;
+    try {
+      const y = Number(sessionStorage.getItem(yKey) || 0);
+      if (y > 0) requestAnimationFrame(() => window.scrollTo(0, y));
+    } catch {}
+  }, [menu, slug, yKey]);
 
   // the new-price highlight follows the discount badge color (background only, numbers stay as they are)
   const hl = discHighlight(menu && menu.restaurant && menu.restaurant.discount);
@@ -165,7 +214,7 @@ export default function Page() {
       if (i >= 0) return c.map((x, j) => (j === i ? { ...x, qty: x.qty + line.qty } : x));
       return [...c, { ...line, key: k }];
     });
-    setPick(null);
+    dismissSheets(); // the item sheet closes with its own history step
   };
   const hasOptions = (it) => (it.pricing_mode === "variants" && (it.variants || []).length > 0) || (it.modifier_groups || []).length > 0;
   // card stepper: simple items add straight to the cart; items with sizes/extras go through the detail sheet.
@@ -245,20 +294,20 @@ export default function Page() {
         </div>
       )}
 
-      {pick && <ItemSheet item={pick} t={t} readOnly={!r.is_open_for_orders} onClose={() => setPick(null)} onAdd={(l) => { if (r.is_open_for_orders) addLine(l); }} />}
+      {pick && <ItemSheet item={pick} t={t} readOnly={!r.is_open_for_orders} onClose={dismissSheets} onAdd={(l) => { if (r.is_open_for_orders) addLine(l); }} />}
 
       {showCart && (
         <CartSheet
           cart={cart} count={count} subtotal={subtotal} t={t}
           checkoutDisabled={!r.is_open_for_orders}
-          onClose={() => setShowCart(false)}
+          onClose={dismissSheets}
           onQty={setQty}
           onClear={() => { setCart([]); try { tab.del(draftKey); } catch {} }}
           onCheckout={() => { setShowCart(false); setShowCheckout(true); }}
         />
       )}
 
-      {showCheckout && <CheckoutSheet slug={slug} menu={menu} cart={cart} subtotal={subtotal} point={point} onPoint={setPoint} onClose={closeSheets} t={t} lang={lang} />}
+      {showCheckout && <CheckoutSheet slug={slug} menu={menu} cart={cart} subtotal={subtotal} point={point} onPoint={setPoint} onClose={dismissSheets} t={t} lang={lang} />}
     </main>
   );
 }

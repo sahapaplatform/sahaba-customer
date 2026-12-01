@@ -48,8 +48,12 @@ function View() {
   }, [id, token]);
 
   useEffect(() => {
+    // the restaurant this order came from: this device's own order row first (so an old order opened
+    // from طلباتي goes back to its own restaurant), then the last order placed on this device
+    const row = deviceOrders().find((x) => x.id === id);
+    if (row && row.slug) { setSlug(row.slug); return; }
     try { const l = JSON.parse(store.get("menue:last", "null")); if (l && l.slug) setSlug(l.slug); } catch {}
-  }, []);
+  }, [id]);
   useEffect(() => {
     if (!id || !token) return;
     load();

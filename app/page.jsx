@@ -10,6 +10,7 @@ import PointSheet from "../components/home/PointSheet";
 import MyOrdersButton from "../components/MyOrdersButton";
 import InstallButton from "../components/pwa/InstallButton";
 import { getPoint, gpsPosition, pointQuery, samePoint, savePoint } from "../lib/point";
+import { resumePath } from "../lib/nav";
 
 
 // desktop: click-drag to scroll a chips/tabs row (touch and wheel/trackpad scroll natively, shift+wheel too)
@@ -34,6 +35,12 @@ const sameList = (a, b) => {
 
 export default function Home() {
   const { t, lang, toggle } = useLang();
+  // التطبيق المثبت بيتفتح على "/" كل مرة، فالعميل بيتحدف للرئيسية وهو في نص الطلب.
+  // لو دي فتحة جديدة للتطبيق المثبت وفيه صفحة كان فيها، نرجّعه عليها على طول (قبل أي طلب موقع).
+  useEffect(() => {
+    const back = resumePath();
+    if (back) { try { location.replace(back); } catch {} }
+  }, []);
   // remember the scroll position of the list so coming back lands exactly where the customer left
   useEffect(() => {
     let tm = 0, last = -1;

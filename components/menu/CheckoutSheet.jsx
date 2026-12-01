@@ -59,7 +59,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   // keep the draft for this tab: a refresh, or a back from the payment page, does not lose it
   useEffect(() => {
-    try { tab.set(draftKey, JSON.stringify({ f, type, pay, applied, open: true })); } catch {}
+    try { tab.set(draftKey, JSON.stringify({ f, type, pay, applied, open: "checkout" })); } catch {}
   }, [f, type, pay, applied, draftKey]);
 
 
@@ -184,10 +184,10 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
       const url = res.payment && res.payment.checkout_url;
       if (url) {
         setGo(true);
-        // The order page takes the place of the checkout in the browser's history, so a back from
-        // the payment page lands on the order (with its pay button), never on an empty checkout.
-        try { history.replaceState(null, "", orderPath); } catch {}
-        location.href = url;
+        // The payment page takes the place of the checkout in the browser's history (location.replace),
+        // so a back from the payment page lands on the restaurant menu - never on an empty checkout or
+        // on a half-filled form. The return_url brings the customer to the order page afterwards.
+        location.replace(url);
       } else {
         // wallet and cash stay on our own pages: the order page opens and starts the payment itself
         location.replace(orderPath + (pay === "cash" ? "" : "&pay=1"));
