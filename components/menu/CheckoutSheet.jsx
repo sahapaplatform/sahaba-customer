@@ -297,6 +297,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
             {q && Number(q.discount) > 0 && <div className="r" style={{ color: "#1B7F3B", fontWeight: 800 }}><span>{t("discount")}</span><span>− {money(q.discount, t)}</span></div>}
             <div className="r total"><span>{t("total")}</span><span>{money(total, t)}</span></div>
             {pay === "cash" && <div className="note" style={{ marginTop: "var(--sp-2)" }}>💵 {cashLabel} — {cashDesc}</div>}
+            {q && Array.isArray(q.discount_notes) && q.discount_notes.map((n, i) => <div key={i} className="note" style={{ marginTop: "var(--sp-2)" }}>🏷️ {t("disc_needs_min")} {n.text_ar} {t("disc_needs_min2")} {money(n.min_order_amount, t)}</div>)}
             {minNeed > 0 && <div className="err" style={{ marginTop: "var(--sp-2)" }}>⚠️ {t("min_order")} {money(q.min_order, t)} — {t("min_order_short")} {money(minNeed, t)}</div>}
           </div>
 

@@ -34,3 +34,15 @@ test("couponCards: English uses the English text", () => {
   assert.equal(couponCards({ discounts: [{ text_ar: "خصم", text_en: "10% off" }] }, "en", t)[0].title, "10% off");
   assert.ok(PLATFORM_LOGO.startsWith("/"));
 });
+
+test("couponCards: min order and max discount make a condition line, nothing when unset", () => {
+  const t2 = (k) => ({ coupon_min: "بحد أدنى", coupon_max: "الحد الأقصى للخصم", egp: "ج.م" }[k] || k);
+  const c = couponCards({ discounts: [
+    { text_ar: "خصم 20%", min_order_amount: 150, max_discount_amount: 30 },
+    { text_ar: "خصم 10%", min_order_amount: 100 },
+    { text_ar: "خصم 5%" },
+  ] }, "ar", t2);
+  assert.equal(c[0].cond, "بحد أدنى 150 ج.م • الحد الأقصى للخصم 30 ج.م");
+  assert.equal(c[1].cond, "بحد أدنى 100 ج.م");
+  assert.equal(c[2].cond, "");
+});

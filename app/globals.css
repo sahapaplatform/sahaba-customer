@@ -636,3 +636,4 @@ a{-webkit-touch-callout:none}
 .cp-title{font-size:var(--fs-md);font-weight:800;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cp-sub{font-size:var(--fs-xs);color:var(--mute);line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cp-by{font-size:var(--fs-xs);font-weight:800;color:var(--acc);line-height:1.45}
+.cp-cond{font-size:var(--fs-xs);font-weight:700;color:#3E4441;line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

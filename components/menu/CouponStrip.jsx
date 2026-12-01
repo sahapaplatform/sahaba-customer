@@ -20,6 +20,7 @@ export default function CouponStrip({ r, lang, t }) {
             </div>
             <div className="cp-txt">
               <b className="cp-title">{c.title}</b>
+              {c.cond ? <span className="cp-cond">{c.cond}</span> : null}
               <span className="cp-sub">{c.sub}</span>
               {c.source === "platform" ? <span className="cp-by">{t("coupon_by_platform")}</span> : null}
             </div>
