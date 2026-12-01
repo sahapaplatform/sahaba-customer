@@ -339,7 +339,7 @@ export default function Page() {
               <button className="close" onClick={dismissSheets}>✕</button>
             </div>
             <div className="body">
-              <p style={{ margin: 0 }}>{switchReq.owner.name ? (<>{t("cart_other_s")} <b>{switchReq.owner.name}</b> {t("cart_other_s2")}</>) : t("cart_other_generic")}</p>
+              <p style={{ margin: 0 }}>{t("cart_other_s")}</p>
             </div>
             <div className="foot" style={{ display: "flex", gap: "var(--sp-3)" }}>
               <button className="btn" style={{ flex: 1 }} onClick={() => { try { store.del("menue:cart:" + switchReq.owner.slug); store.del(OWNER_KEY); } catch {} const run = switchReq.run; setSwitchReq(null); run(); }}>{t("cart_other_yes")}</button>
