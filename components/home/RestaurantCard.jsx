@@ -48,13 +48,13 @@ export default function RestaurantCard({ r, t, lang }) {
     <Link href={"/" + r.slug} prefetch className={"rc" + (open ? "" : " rc-off") + (busy ? " rc-busy" : "")}>
       <div className="rc-tile">
         {cover ? <img src={img(cover, 400)} alt="" loading="lazy" /> : <div className="rc-ph" aria-hidden="true" />}
-        {plan ? <PlanCrown className="rc-crown" /> : null}
         {status ? <span className="rc-status">{status}</span> : <div className="rc-logo">{r.logo_url ? <img src={img(r.logo_url, 128)} alt="" loading="lazy" /> : <span>{r.name.slice(0, 1)}</span>}</div>}
       </div>
       <div className="rc-info">
         <div className="rc-titlerow">
           <h3 className="rc-name"><span className="rc-nm"><span className="rc-nm-in">{parts.map((x, i) => <span key={i}>{i > 0 ? <span className="rc-amp"> &amp;&nbsp;</span> : null}<bdi>{x}</bdi></span>)}</span></span></h3>
           {badge ? <span className="rc-badge" style={badge.style}>{badge.text}</span> : null}
+          {plan ? <PlanCrown className="rc-badge rc-plan" /> : null}
         </div>
         {kind ? <div className="rc-row rc-kind"><span className="rc-it">{kind}</span></div> : null}
         {(hasTime || fee) ? (
