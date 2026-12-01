@@ -1,6 +1,6 @@
 "use client";
 import { discStyle } from "../../lib/price";
-import { adChip, branchLabel, nameBadge } from "../../lib/chip";
+import { adChip, branchLabel, nameBadge, planBadge } from "../../lib/chip";
 import { clockTime, closingSoon, discountBadges, minOrder, payMethods } from "../../lib/card";
 import PayIcons from "../PayIcons";
 import { img } from "../../lib/api";
@@ -16,6 +16,7 @@ import { foodCatNames } from "../../lib/cats";
 export default function RestaurantHeader({ r, delivery, t, lang }) {
   const chip = adChip(r, lang || "ar");
   const badge = nameBadge(r, t, lang || "ar");
+  const plan = planBadge(r, lang || "ar");
   const branch = branchLabel(r);
   // the branch name is part of the address line here (the chip above the logo is the admin's ad)
   const addr = [...new Set([branch, r.area_name, r.governorate_name, r.address].filter(Boolean).map((x) => x.trim()))].join(" · ");
@@ -44,9 +45,10 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
           </div>
           <div className="rh-info">
             <h1 className="rh-title"><span className="rh-nm">{nameParts(r.name).map((x, i) => <span key={i}>{i > 0 ? " &\u00A0" : null}<bdi>{x}</bdi></span>)}</span></h1>
-            {(badge || discs.length || more) ? (
+            {(badge || plan || discs.length || more) ? (
               <div className="rh-tags">
                 {badge ? <span className="rh-new" style={badge.style}>{badge.text}</span> : null}
+                {plan ? <span className="rh-new rh-plan" style={plan.style}>{plan.text}</span> : null}
                 {discs.map((x, i) => <span key={i} className="rh-disc" style={discStyle(x.d)} title={x.text}>{x.text}</span>)}
                 {more ? <span className="rh-disc rh-disc-more" title={t("more_disc")}>+{more}</span> : null}
               </div>
