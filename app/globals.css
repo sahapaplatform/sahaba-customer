@@ -114,7 +114,7 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 .qc-btn{width:0;height:40px;flex:none;overflow:hidden;font-size:24px;font-weight:700;line-height:1;opacity:0;pointer-events:none;transition:opacity .2s,width .28s}
 .qc-num{flex:1;min-width:0;text-align:center;font-size:var(--fs-base);font-weight:800;color:var(--ink)!important;transition:color .2s}
 .qc-hit{position:absolute;inset:0;width:100%;height:100%}
-.qc.plus .qc-num{color:var(--acc)!important;font-size:26px;font-weight:700;pointer-events:none}
+.qc.plus .qc-num{color:var(--acc)!important;font-size:22px;font-weight:600;pointer-events:none;display:grid;place-items:center;line-height:1}
 .qc.open{width:108px}
 .qc.open .qc-btn{opacity:1;pointer-events:auto;width:34px}
 .qc.badge{background:var(--acc);color:#fff;box-shadow:0 4px 12px rgba(15,105,68,.35)}
