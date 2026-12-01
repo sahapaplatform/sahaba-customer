@@ -602,3 +602,18 @@ a{-webkit-touch-callout:none}
 .rh-meta1 .payicons{gap:4px}
 .rh-meta1 .payicon{width:26px;height:26px;border-radius:8px}
 .rh-meta1 .payicon svg{width:18px;height:18px}
+
+/* menu category bar: plain text tabs with an underline on the active one + sections button */
+.cats-tabs{display:flex;align-items:stretch;padding:0;border-bottom:1px solid var(--line);background:rgba(255,255,255,.97)}
+.cats-tabs .scroll{flex:1;min-width:0;gap:0;padding:0 var(--sp-2);align-items:stretch}
+.ctab{flex:none;position:relative;background:none;border:0;padding:14px 12px;font-weight:700;font-size:var(--fs-sm);color:#6A726E;white-space:nowrap;cursor:pointer}
+.ctab.on{color:var(--ink)}
+.ctab.on::after{content:"";position:absolute;inset-inline:10px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--acc,#0F6944)}
+.cats-more{flex:none;width:46px;display:grid;place-items:center;background:none;border:0;border-inline-start:1px solid var(--line);color:#3E4441;cursor:pointer}
+.secsheet .head{align-items:center}
+.secsheet .x{background:none;border:0;font-size:18px;color:#3E4441;cursor:pointer;padding:4px 8px}
+.seclist{list-style:none;margin:0;padding:0 var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom))}
+.seclist button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);background:none;border:0;border-bottom:1px solid var(--line);padding:14px 4px;font-size:var(--fs-md);font-weight:700;color:var(--ink);text-align:start;cursor:pointer;position:relative}
+.seclist button.on{color:var(--acc,#0F6944)}
+.seclist button.on::before{content:"";position:absolute;inset-inline-end:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--acc,#0F6944)}
+.sl-n{color:#7C8480;font-weight:600;font-variant-numeric:tabular-nums}

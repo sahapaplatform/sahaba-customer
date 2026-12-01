@@ -268,7 +268,7 @@ export default function Page() {
 
       {!r.is_open_for_orders && <div className="pad" style={{ marginTop: "var(--sp-3)" }}><div className="note" role="status">⚠️ {t("closed")}</div></div>}
 
-      {cats.length > 1 && <CategoryNav cats={cats} active={active} onJump={jump} />}
+      {cats.length > 1 && <CategoryNav cats={cats} active={active} onJump={jump} t={t} />}
 
       {cats.map((c, ci) => (
         <section key={c.id} className="section" ref={(el) => (secs.current[c.id] = el)}>
