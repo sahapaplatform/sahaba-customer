@@ -2,8 +2,8 @@
 import { useEffect, useRef } from "react";
 import "leaflet/dist/leaflet.css";
 
-// خريطة (Leaflet) فيها دبوس واحد بيتسحب أو بيتحط بالضغط. البلاطات من CARTO basemaps (مجانية وبدون مفتاح،
-// مسموح بيها للإنتاج بالإسناد) — سيرفر OpenStreetMap العام بيحظر/بيخنق الطلبات على شبكات كتير زي موبايل مصر.
+// خريطة (Leaflet) فيها دبوس واحد بيتسحب أو بيتحط بالضغط. البلاطات من OpenStreetMap France (مجانية وبدون مفتاح،
+// وبتظهر الأسماء العربية المحلية) — سيرفر OSM العام بيخنق شبكات الموبايل، وCARTO basemaps بقى محتاج مفتاح API.
 // point = مكان الدبوس، onChange({lat,lng}) بيتنادى لما العميل يحركه. لو point اتغيّر من بره (GPS) الدبوس بيتنقل.
 const PIN = '<svg viewBox="0 0 24 34" width="34" height="46" xmlns="http://www.w3.org/2000/svg"><path d="M12 1C6 1 1.5 5.6 1.5 11.3 1.5 19 12 33 12 33s10.5-14 10.5-21.7C22.5 5.6 18 1 12 1z" fill="#0F6944" stroke="#fff" stroke-width="1.6"/><circle cx="12" cy="11.3" r="4.2" fill="#fff"/></svg>';
 
@@ -19,7 +19,7 @@ export default function MapPicker({ point, onChange, zoom = 15, height = 300, la
       const L = mod.default || mod;
       if (dead || !box.current || st.current.map) return;
       const map = L.map(box.current, { center: [point.lat, point.lng], zoom, zoomControl: true, attributionControl: true });
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png", { maxZoom: 19, subdomains: "abcd", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>' }).addTo(map);
+      L.tileLayer("https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png", { maxZoom: 19, subdomains: "abc", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://www.openstreetmap.fr/" target="_blank" rel="noopener">OSM France</a>' }).addTo(map);
       const icon = L.divIcon({ html: PIN, className: "map-pin", iconSize: [34, 46], iconAnchor: [17, 44] });
       const marker = L.marker([point.lat, point.lng], { draggable: true, icon, keyboard: false }).addTo(map);
       const emit = (ll) => cb.current && cb.current({ lat: ll.lat, lng: ll.lng });
