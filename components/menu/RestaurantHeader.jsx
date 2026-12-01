@@ -9,8 +9,7 @@ import { nameParts } from "../../lib/nameparts";
 import { foodCatNames } from "../../lib/cats";
 
 // Cover + header card of a restaurant page. The two-column header holds the name, tags,
-// categories and address. The full-width pills row follows it, so it starts at the card's
-// far right beneath the logo instead of leaving a blank strip there.
+// categories and address. The full-width pills row follows it, then a centered fulfillment row.
 export default function RestaurantHeader({ r, delivery, t, lang }) {
   const chip = adChip(r, lang || "ar");
   const badge = nameBadge(r, t, lang || "ar");
@@ -57,11 +56,11 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
           {min ? <span className="rh-fact">{t("min_order")} <b className="num-ltr">{money(min, t)}</b></span> : null}
           {closeAt ? <span className="rh-fact rh-soon">{t("closes_soon")} <b className="num-ltr">{clockTime(closeAt, lang)}</b></span> : null}
           {hasTime ? <span className="rh-fact"><span aria-hidden="true">⏱</span><b><span className="num-ltr">{dMin === dMax ? dMin : dMin + "-" + dMax}</span> {t("mins")}</b></span> : null}
-          {feeText ? <span className="rh-fact rh-feep">{feeText}</span> : null}
         </div>
         <div className="rh-meta rh-meta1">
-          <div className="rh-by"><span aria-hidden="true">🛵</span><b>{t("delivery_by")}</b></div>
           {pays.length ? <PayIcons r={r} t={t} className="rh-pay" /> : null}
+          {feeText ? <span className="rh-fact rh-feep">{feeText}</span> : null}
+          <div className="rh-by"><span aria-hidden="true">🛵</span><b>{t("delivery_by")}</b></div>
         </div>
       </div>
     </section>
