@@ -23,8 +23,8 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
   // نفس تصنيفات الأكل اللي على الكارت الخارجي بالظبط (من الأدمن، القاعدة في foodCatNames) -
   // مش سطر الكوزين الحر ولا أقسام المنيو، فالعميل بيشوف نفس التصنيفات بره وجوه
   const cuisines = foodCatNames(r, lang);
-  // the same cap as the home card: three badges, then "+N"
-  const { list: discs, more } = discountBadges(r, lang);
+  // every discount badge is drawn; a row wider than the card scrolls sideways (no "+N" chip)
+  const { list: discs } = discountBadges(r, lang, 99);
   const min = minOrder(r);
   const closeAt = closingSoon(r);
   const pays = payMethods(r);
@@ -45,12 +45,11 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
           </div>
           <div className="rh-info">
             <h1 className="rh-title"><span className="rh-nm">{nameParts(r.name).map((x, i) => <span key={i}>{i > 0 ? " &\u00A0" : null}<bdi>{x}</bdi></span>)}</span></h1>
-            {(badge || plan || discs.length || more) ? (
+            {(badge || plan || discs.length) ? (
               <div className="rh-tags">
                 {badge ? <span className="rh-new" style={badge.style}>{badge.text}</span> : null}
                 {plan ? <span className="rh-new rh-plan" style={plan.style}>{plan.text}</span> : null}
                 {discs.map((x, i) => <span key={i} className="rh-disc" style={discStyle(x.d)} title={x.text}>{x.text}</span>)}
-                {more ? <span className="rh-disc rh-disc-more" title={t("more_disc")}>+{more}</span> : null}
               </div>
             ) : null}
             {cuisines.length ? <div className="rh-cuis">{cuisines.map((c) => <span key={c}>{c}</span>)}</div> : null}
@@ -59,13 +58,13 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
               <span className={"rh-badge " + (r.is_open_for_orders ? "ok" : "bad")}><i />{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
               {min ? <span className="rh-fact">{t("min_order")} <b className="num-ltr">{money(min, t)}</b></span> : null}
               {closeAt ? <span className="rh-fact rh-soon">{t("closes_soon")} <b className="num-ltr">{clockTime(closeAt, lang)}</b></span> : null}
+              {feeText ? <span className="rh-fact rh-feep">{feeText}</span> : null}
             </div>
           </div>
         </div>
-        <div className="rh-meta">
+        <div className="rh-meta rh-meta1">
           <div className="rh-by"><span aria-hidden="true">🛵</span><b>{t("delivery_by")}</b></div>
           {hasTime ? <div className="rh-time"><span aria-hidden="true">⏱</span><b><span className="num-ltr">{dMin === dMax ? dMin : dMin + "-" + dMax}</span> {t("mins")}</b></div> : null}
-          <div className="rh-fee">{feeText}</div>
           {pays.length ? <PayIcons r={r} t={t} className="rh-pay" /> : null}
         </div>
       </div>
