@@ -171,7 +171,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
       const o = res.order;
       const orderPath = "/order?id=" + o.id + "&token=" + encodeURIComponent(o.public_token);
       store.set("menue:last", JSON.stringify({ id: o.id, token: o.public_token, slug }));
-      addActiveOrder({ id: o.id, token: o.public_token, slug, name: menu.restaurant && menu.restaurant.name, n: o.order_number, total: o.total, type: o.order_type, st: o.status });
+      addActiveOrder({ id: o.id, token: o.public_token, slug, name: menu.restaurant && menu.restaurant.name, n: o.order_number, total: o.total, type: o.order_type, st: o.status, pay: o.payment_status, pm: o.payment_method });
       // the next checkout on this device starts from these details (all editable there)
       saveProfile({
         type, pay,

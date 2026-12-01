@@ -26,7 +26,7 @@ export default function Page() {
         const d = await getOrder(a.id, a.token);
         const o = d && d.order;
         if (!o) { removeDeviceOrder(a.id); return; }
-        upsertDeviceOrder({ id: a.id, token: a.token, slug: a.slug, st: o.status, n: o.order_number, total: o.total, type: o.order_type });
+        upsertDeviceOrder({ id: a.id, token: a.token, slug: a.slug, st: o.status, n: o.order_number, total: o.total, type: o.order_type, pay: o.payment_status, pm: o.payment_method });
         if (statusChanged(seen.current[a.id], o.status)) playAlert();
         seen.current[a.id] = o.status;
       } catch (e) {
@@ -66,16 +66,20 @@ export default function Page() {
   const done = list.filter((x) => isFinished(x.st));
   const when = (ts) => { try { return new Date(ts).toLocaleString(lang === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return ""; } };
 
-  const Row = ({ r }) => (
+  const Row = ({ r }) => {
+    // طلب أونلاين لسه ماتدفعش مش طلب عادي: بيظهر بشكل مختلف لحد ما يتدفع أو يتلغي
+    const unpaid = !!r.pm && r.pm !== "cash" && r.pay === "pending" && r.st === "new";
+    return (
     <Link className="oo-row" href={"/order?id=" + r.id + "&token=" + encodeURIComponent(r.token)} data-testid={"oo-" + r.id}>
       <span className="oo-ic" aria-hidden="true">{r.type === "pickup" ? "🏬" : "🛵"}</span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span className="oo-nm"><bdi>{r.name || r.slug || t("order")}</bdi>{r.n ? <span className="mute"> #{r.n}</span> : null}</span>
         <span className="oo-sub">{r.ts ? when(r.ts) : ""}{r.total != null ? (r.ts ? " · " : "") + money(r.total, t) : ""}</span>
       </span>
-      <span className="oo-st" style={{ "--c": STATUS_COLOR[r.st] || "#6D7370" }}>{r.st ? t("s_" + r.st) : ""}</span>
+      <span className="oo-st" style={{ "--c": unpaid ? "#B45309" : STATUS_COLOR[r.st] || "#6D7370" }}>{unpaid ? "💳 " + t("pay_incomplete") : r.st ? t("s_" + r.st) : ""}</span>
     </Link>
-  );
+    );
+  };
 
   return (
     <main className="app">

@@ -47,7 +47,7 @@ function View() {
       if (statusChanged(prevStatus.current, st)) playAlert();
       if (st) prevStatus.current = st;
       if (d && d.order) {
-        upsertDeviceOrder({ id, token, st: d.order.status, n: d.order.order_number, total: d.order.total, type: d.order.order_type });
+        upsertDeviceOrder({ id, token, st: d.order.status, n: d.order.order_number, total: d.order.total, type: d.order.order_type, pay: d.order.payment_status, pm: d.order.payment_method });
         markOrdersSeen();
         if (isFinished(d.order.status)) removeActiveOrder(id);
         else addActiveOrder({ id, token, slug: (() => { try { const l = JSON.parse(store.get("menue:last", "null")); return l && l.id === id ? l.slug : undefined; } catch {} })() });
@@ -175,6 +175,7 @@ function View() {
   const steps = o.status === "cancelled" ? [] : flow.filter((s) => !(o.order_type === "pickup" && s === "out_for_delivery"));
   const cash = o.payment_method === "cash";
   const paid = o.payment_status === "paid";
+  const unpaidNew = !cash && !paid && o.status === "new"; // طلب أونلاين لسه ماتدفعش: مش طلب عادي، ده محتاج يتدفع أو يتلغي
   const failedPay = o.payment_status === "failed";
   const confirming = fromPay && !cash && !paid && !failedPay && o.status !== "cancelled" && !gaveUp;
 
@@ -191,15 +192,15 @@ function View() {
 
       <section className="status-hero">
         <div className="num">{o.order_type === "pickup" ? "🏬 " + t("pickup") : "🛵 " + t("delivery_t")}</div>
-        <h1>{t("s_" + o.status)}</h1>
-        <p style={{ opacity: 0.82, marginTop: "var(--sp-1)", fontSize: "var(--fs-sm)" }}>{t("d_" + o.status)}</p>
+        <h1>{unpaidNew ? t("pay_pending_t") : t("s_" + o.status)}</h1>
+        <p style={{ opacity: 0.82, marginTop: "var(--sp-1)", fontSize: "var(--fs-sm)" }}>{unpaidNew ? t("pay_pending_s") : t("d_" + o.status)}</p>
         <div style={{ marginTop: "var(--sp-3)", display: "flex", gap: "var(--sp-2)", flexWrap: "wrap" }}>
-          {o.status === "cancelled" ? <span className="pill bad">{t("s_cancelled")}</span> : <span className="pill live">● {t("live")}</span>}
+          {o.status === "cancelled" ? <span className="pill bad">{t("s_cancelled")}</span> : unpaidNew ? <span className="pill warn">💳 {t("pay_incomplete")}</span> : <span className="pill live">● {t("live")}</span>}
           {cash && !paid ? <span className="pill warn">💵 {o.order_type === "delivery" ? t("cash_due_d") : t("cash_due")}</span> : paid ? <span className="pill ok">✓ {t("paid")}</span> : null}
         </div>
       </section>
 
-      <div className="pad"><OrderPushCard orderId={id} token={token} finished={o.status === "delivered" || o.status === "cancelled"} /></div>
+      {!unpaidNew && <div className="pad"><OrderPushCard orderId={id} token={token} finished={o.status === "delivered" || o.status === "cancelled"} /></div>}
 
       {cash && !paid && o.status !== "cancelled" && (
         <div className="pad">
@@ -270,7 +271,7 @@ function View() {
         </div>
       )}
 
-      {steps.length > 0 && (
+      {steps.length > 0 && !unpaidNew && (
         <div className="pad">
           <div className="card">
             <ul className="tl">
