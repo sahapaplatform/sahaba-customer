@@ -437,6 +437,14 @@ a{-webkit-touch-callout:none}
 .chiprow.dragging *{pointer-events:none}
 
 /* food categories: round-image row + view-all sheet. Data comes from the admin (food_categories) */
+/* شريط التصنيف الرئيسي (أنواع المتاجر: مطاعم، ماركت، صيدلية...).
+   بيظهر بس لما يبقى فيه أكتر من نوع مفعّل من الأدمن (lib/storetypes.js). */
+.stypes{display:flex;gap:var(--sp-2);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:var(--sp-3) 0 var(--sp-1)}
+.stypes::-webkit-scrollbar{display:none}
+.stype{flex:none;display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#3E4441;font-size:var(--fs-sm);font-weight:700;line-height:1;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.stype img{width:18px;height:18px;border-radius:50%;object-fit:cover;display:block}
+.stype.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.stype.on img{box-shadow:0 0 0 1px rgba(255,255,255,.6)}
 .fcats{display:flex;gap:var(--sp-3);overflow-x:auto;scrollbar-width:none;padding:var(--sp-3) 0 var(--sp-2)}
 .fcats::-webkit-scrollbar{display:none}
 .fcat{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:64px;padding:0;background:none}

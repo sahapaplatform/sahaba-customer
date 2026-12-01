@@ -1,10 +1,12 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLang } from "../lib/i18n";
-import { fcatsKey, getFoodCategories, getRestaurants, peek, restKey } from "../lib/api";
+import { fcatsKey, getFoodCategories, getRestaurants, getStoreTypes, peek, restKey, stypesKey } from "../lib/api";
 import RestaurantCard from "../components/home/RestaurantCard";
 import { AllFace, CatItem, catName } from "../components/home/FoodCats";
 import FoodCatsSheet from "../components/home/FoodCatsSheet";
+import StoreTypes from "../components/home/StoreTypes";
+import { activeTypes, catsInType, matchesType, pickType, showTypeBar } from "../lib/storetypes";
 import PlaceLine from "../components/home/PlaceLine";
 import PointSheet from "../components/home/PointSheet";
 import MyOrdersButton from "../components/MyOrdersButton";
@@ -66,6 +68,8 @@ export default function Home() {
   const [cat, setCat] = useState("");
   const [fcats, setFcats] = useState(null); // null لسه بيحمل، مصفوفة تمام، "err" لو التحميل فشل (القايمة بتظهر من غير دواير)
   const [sheetCats, setSheetCats] = useState(false);
+  const [stypes, setStypes] = useState(null); // التصنيفات الرئيسية (أنواع المتاجر) من الأدمن
+  const [stype, setStype] = useState("");     // التصنيف الرئيسي المختار
 
   // الموقع بيتحدد لوحده من الـ GPS؛ العميل بيصححه بسحب الدبوس (src = "pin") وساعتها بيفضل محفوظ ومابنغيّروش.
   // لو المتصفح رفض أو الإشارة ضعيفة: الخريطة بتفتح والعميل يحط الدبوس بنفسه.
@@ -136,6 +140,17 @@ export default function Home() {
     return () => { live = false; };
   }, []);
 
+  // التصنيفات الرئيسية (أنواع المتاجر: مطاعم، ماركت، صيدلية...) - المفعّل بس بيرجع من الـ API
+  useEffect(() => {
+    let live = true;
+    const hit = peek(stypesKey(), 30000);
+    if (hit) setStypes(hit.store_types || []);
+    getStoreTypes()
+      .then((r) => { if (live) setStypes(r.store_types || []); })
+      .catch(() => { if (live) setStypes((v) => (Array.isArray(v) ? v : [])); });
+    return () => { live = false; };
+  }, []);
+
   const restored = useRef(false);
   useEffect(() => {
     if (!list || restored.current) return;
@@ -146,15 +161,24 @@ export default function Home() {
     } catch {}
   }, [list]);
 
-  const inType = list || [];
-  // التصنيفات الجديدة من الأدمن: اللي ليها مطاعم في القايمة الحالية بس بتظهر
+  // التصنيف الرئيسي (نوع المتجر): الشريط بيظهر لما يبقى فيه أكتر من نوع مفعّل،
+  // والقايمة والدواير بيتفلتروا على النوع المختار. بنوع واحد الشكل زي ما هو بالظبط.
+  const types = useMemo(() => activeTypes(stypes), [stypes]);
+  const typeId = pickType(types, stype);
+  const typeBar = showTypeBar(types);
+  const typeDefault = types.length ? types[0].id : "";
+  const inType = useMemo(
+    () => (list || []).filter((r) => matchesType(r, typeId, typeDefault)),
+    [list, typeId, typeDefault]
+  );
+  // التصنيفات الفرعية: بتاعة النوع المختار بس، واللي ليها متاجر في القايمة الحالية
   const serverCats = Array.isArray(fcats);
   const visibleCats = useMemo(() => {
     if (!serverCats) return [];
     const ids = new Set();
     inType.forEach((r) => (r.food_category_ids || []).forEach((id) => ids.add(id)));
-    return fcats.filter((c) => ids.has(c.id));
-  }, [fcats, inType, serverCats]);
+    return catsInType(fcats, typeId).filter((c) => ids.has(c.id));
+  }, [fcats, inType, serverCats, typeId]);
   const activeCat = serverCats && visibleCats.some((c) => c.id === cat) ? cat : "";
   const shown = serverCats
     ? inType.filter((r) => !activeCat || (r.food_category_ids || []).includes(activeCat))
@@ -178,6 +202,15 @@ export default function Home() {
 
         {point && (
           <>
+            {typeBar && (
+              <StoreTypes
+                types={types}
+                active={typeId}
+                lang={lang}
+                t={t}
+                onPick={(id) => { setStype(id); setCat(""); }}
+              />
+            )}
             {serverCats && visibleCats.length > 0 && (
               <div className="fcats" ref={dragScroll}>
                 {visibleCats.map((c) => (
