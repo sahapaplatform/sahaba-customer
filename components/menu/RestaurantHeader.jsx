@@ -30,10 +30,8 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
   const pays = payMethods(r);
   const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
   const hasTime = r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;
-  // the one final fee for this customer's point (the API computes it); no zones, no "from" price
-  const feeText = !delivery ? null
-    : delivery.fee != null ? <>{t("delivery_fee_is")} <b>{money(delivery.fee, t)}</b></>
-    : delivery.pinned ? <b>{t("out_of_range_short")}</b> : <b>{t("pickup_only")}</b>;
+  // Show only a final delivery price; omit the pill if no price is available.
+  const feeText = delivery?.fee != null ? <><span aria-hidden="true">🛵</span> <b>{money(delivery.fee, t)}</b></> : null;
   return (
     <section className="rh">
       <div className="rh-cover">{(r.cover_url || r.logo_url) ? <img src={img(r.cover_url || r.logo_url, 900)} alt="" fetchpriority="high" decoding="async" /> : null}</div>
@@ -42,6 +40,7 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
           <div className="rh-logobox">
             {chip.text ? <span className="rh-branch" title={chip.text} style={chip.style}>{chip.text}</span> : null}
             <div className="rh-logo">{r.logo_url ? <img src={img(r.logo_url, 300)} alt="" /> : <span>{r.name.slice(0, 1)}</span>}</div>
+            <span className={"rh-badge " + (r.is_open_for_orders ? "ok" : "bad")}><i />{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
           </div>
           <div className="rh-info">
             <h1 className="rh-title"><span className="rh-nm">{nameParts(r.name).map((x, i) => <span key={i}>{i > 0 ? " &\u00A0" : null}<bdi>{x}</bdi></span>)}</span></h1>
@@ -55,7 +54,6 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
             {cuisines.length ? <div className="rh-cuis">{cuisines.map((c) => <span key={c}>{c}</span>)}</div> : null}
             {addr ? <div className="rh-addr">{addr}</div> : null}
             <div className="rh-pills">
-              <span className={"rh-badge " + (r.is_open_for_orders ? "ok" : "bad")}><i />{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
               {min ? <span className="rh-fact">{t("min_order")} <b className="num-ltr">{money(min, t)}</b></span> : null}
               {closeAt ? <span className="rh-fact rh-soon">{t("closes_soon")} <b className="num-ltr">{clockTime(closeAt, lang)}</b></span> : null}
               {hasTime ? <span className="rh-fact"><span aria-hidden="true">⏱</span><b><span className="num-ltr">{dMin === dMax ? dMin : dMin + "-" + dMax}</span> {t("mins")}</b></span> : null}
