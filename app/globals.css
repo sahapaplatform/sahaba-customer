@@ -141,7 +141,7 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 .mobtn.mo-alert{animation:btnPulse 2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.mobtn.mo-alert{animation:none}}
 /* صفحة طلباتي */
-.home .home-body{padding-bottom:calc(var(--sp-4) + env(safe-area-inset-bottom))}
+.home .home-body{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 .oo-list{display:flex;flex-direction:column;gap:var(--sp-2)}
 .oo-row{display:flex;align-items:center;gap:var(--sp-3);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:var(--sp-3) var(--sp-4);text-decoration:none;box-shadow:var(--shadow)}
 .oo-row:active{transform:scale(.99)}
