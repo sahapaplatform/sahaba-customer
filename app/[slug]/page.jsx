@@ -13,6 +13,7 @@ import ItemSheet from "../../components/menu/ItemSheet";
 import CartSheet from "../../components/menu/CartSheet";
 import CheckoutSheet from "../../components/menu/CheckoutSheet";
 import MyOrdersButton from "../../components/MyOrdersButton";
+import InstallButton from "../../components/pwa/InstallButton";
 import { getPoint, gpsPosition, savePoint } from "../../lib/point";
 import { eff, lineUnit } from "../../lib/price";
 
@@ -228,6 +229,7 @@ export default function Page() {
       {!showCart && !showCheckout && (
         <div className="fab">
           <MyOrdersButton />
+          {count === 0 && <InstallButton />}
           {count > 0 && (
             <button className="pill" onClick={() => setShowCart(true)}>
               <span className="count">{count}</span>

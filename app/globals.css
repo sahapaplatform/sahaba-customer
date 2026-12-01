@@ -529,3 +529,21 @@ a{-webkit-touch-callout:none}
 .rh-soon,.rh-soon b{background:#FFF1E0;color:#B4530A}
 .rh-pay{margin-inline-start:auto}
 .rh-disc-more{background:#E8EAE8;color:#2B302D}
+
+/* PWA: شريط التحديث، زرار التثبيت، وكارت إشعارات الطلب */
+.pwa-up{position:fixed;top:0;inset-inline:0;z-index:60;display:flex;justify-content:center;padding:var(--sp-2) var(--sp-4);pointer-events:none}
+.pwa-up .in{pointer-events:auto;display:flex;align-items:center;gap:var(--sp-2);background:var(--ink);color:#fff;border-radius:16px;padding:var(--sp-2) var(--sp-3);box-shadow:0 14px 30px rgba(23,19,16,.28);width:100%;max-width:688px}
+.pwa-up .t{flex:1;font-weight:800;font-size:var(--fs-sm)}
+.pwa-up .go{background:var(--acc);color:#fff;border-radius:12px;padding:var(--sp-2) var(--sp-4);font-weight:800;font-size:var(--fs-sm)}
+.pwa-up .go:disabled{opacity:.6}
+.pwa-up .x{color:#fff;opacity:.7;font-size:var(--fs-md);padding:0 var(--sp-1)}
+.mobtn.pwa-inst{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pwa-steps{background:var(--acc-soft);border-radius:14px;padding:var(--sp-3) var(--sp-4);font-size:var(--fs-sm);line-height:var(--lh-body);margin-bottom:var(--sp-3)}
+.pushcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--sp-3) var(--sp-4);box-shadow:var(--shadow);margin-top:var(--sp-3)}
+.pushcard .pc-t{display:flex;align-items:center;gap:var(--sp-2);font-weight:800}
+.pushcard .pc-s{color:var(--mute);font-size:var(--fs-sm);margin-top:var(--sp-1)}
+.pushcard .pc-b{display:flex;align-items:center;gap:var(--sp-3);margin-top:var(--sp-3)}
+.pushcard .pc-b .btn{width:auto;flex:1;height:44px;padding:0 var(--sp-4);font-size:var(--fs-base)}
+.pushcard.ok,.pushcard.warn{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-sm);font-weight:700;box-shadow:none}
+.pushcard.ok{background:var(--ok-soft);border-color:#CBE9D8;color:var(--ok)}
+.pushcard.warn{background:var(--bad-soft);border-color:#F6D3CE;color:var(--bad)}

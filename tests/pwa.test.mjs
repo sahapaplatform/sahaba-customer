@@ -1,0 +1,61 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { b64urlToBytes, isStandalone, installHint, versionChanged } from "../lib/pwa.js";
+
+test("b64urlToBytes: VAPID key turns into the 65-byte P-256 point the browser wants", () => {
+  const key = "BPVwT5bUKToIYzsj1e63k7zs-VO-h0oLC_qxjzM5fS6VIMr-eh8V9FQ3GNCs3n3CBiczWxjcOKb75fgi8wMftVw";
+  const bytes = b64urlToBytes(key);
+  assert.equal(bytes.length, 65);
+  assert.equal(bytes[0], 4); // uncompressed point
+});
+
+test("b64urlToBytes: padding and both url-safe characters", () => {
+  assert.deepEqual([...b64urlToBytes("")], []);
+  assert.deepEqual([...b64urlToBytes("aGk")], [104, 105]); // "hi", no padding
+  assert.deepEqual([...b64urlToBytes("-_8")], [251, 255]);
+});
+
+test("isStandalone: only a real installed window counts", () => {
+  assert.equal(isStandalone(true, false), true);
+  assert.equal(isStandalone(false, true), true);
+  assert.equal(isStandalone(false, false), false);
+  assert.equal(isStandalone(undefined, undefined), false);
+});
+
+test("installHint: iPhone, Android and everything else", () => {
+  assert.equal(installHint("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)"), "ios");
+  assert.equal(installHint("Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X)"), "ios");
+  assert.equal(installHint("Mozilla/5.0 (Linux; Android 14; Pixel 8)"), "android");
+  assert.equal(installHint("Mozilla/5.0 (Windows NT 10.0; Win64; x64)"), "other");
+  assert.equal(installHint(""), "other");
+});
+
+test("versionChanged: a new deploy shows the update button, the same one never does", () => {
+  assert.equal(versionChanged("54cfed6", "54cfed6"), false);
+  assert.equal(versionChanged("54cfed6", "abc1234"), true);
+  assert.equal(versionChanged("", "abc1234"), false); // first read only records the baseline
+  assert.equal(versionChanged("abc1234", ""), false);
+});
+
+test("service worker: pushes show a notification and open the order on tap", () => {
+  const sw = readFileSync(new URL("../public/sw.js", import.meta.url), "utf8");
+  assert.match(sw, /addEventListener\("push"/);
+  assert.match(sw, /showNotification/);
+  assert.match(sw, /addEventListener\("notificationclick"/);
+  assert.match(sw, /openWindow/);
+  assert.match(sw, /SKIP_WAITING/);
+  assert.match(sw, /addEventListener\("fetch"/);
+});
+
+test("manifest: installable, Arabic, brand green, 192+512 icons", () => {
+  const m = JSON.parse(readFileSync(new URL("../public/manifest.webmanifest", import.meta.url), "utf8"));
+  assert.equal(m.dir, "rtl");
+  assert.equal(m.lang, "ar");
+  assert.equal(m.theme_color, "#0F6944");
+  assert.equal(m.display, "standalone");
+  assert.equal(m.start_url, "/");
+  const sizes = m.icons.map((i) => i.sizes);
+  assert.ok(sizes.includes("192x192") && sizes.includes("512x512"));
+  assert.ok(m.icons.some((i) => i.purpose === "maskable"));
+});

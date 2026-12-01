@@ -8,6 +8,7 @@ import FoodCatsSheet from "../components/home/FoodCatsSheet";
 import PlaceLine from "../components/home/PlaceLine";
 import PointSheet from "../components/home/PointSheet";
 import MyOrdersButton from "../components/MyOrdersButton";
+import InstallButton from "../components/pwa/InstallButton";
 import { getPoint, gpsPosition, pointQuery, samePoint, savePoint } from "../lib/point";
 
 
@@ -203,7 +204,7 @@ export default function Home() {
       />
 
       {/* السلة بتاعت العميل: طلباته من أي مطعم، عائمة على الشاشة */}
-      <div className="fab"><MyOrdersButton /></div>
+      <div className="fab"><MyOrdersButton /><InstallButton /></div>
     </main>
   );
 }
