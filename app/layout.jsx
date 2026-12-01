@@ -27,7 +27,7 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: PWA_BOOT }} />
         <link rel="preconnect" href="https://tarcvpgbkznnpsnyxuth.supabase.co" crossOrigin="anonymous" />
       </head>
-      <body><LangProvider><PwaProvider><NavMemory /><UpdateBanner /><div className="splash" id="splash" aria-hidden="true"><div className="splash-in"><span className="splash-ring" /><img className="splash-logo" src="/logo-horizontal.png" alt="" width="170" height="160" /><span className="splash-tag">اطلب من متاجرك</span><span className="splash-bar"><span /></span></div></div>{children}<SplashOut /></PwaProvider></LangProvider></body>
+      <body><LangProvider><PwaProvider><NavMemory /><UpdateBanner /><div className="splash" id="splash" aria-hidden="true"><div className="splash-in"><span className="splash-ring" /><img className="splash-logo" src="/logo-horizontal.png" alt="" width="170" height="160" /><span className="splash-tag">اطلب من سحابة</span><span className="splash-bar"><span /></span></div></div>{children}<SplashOut /></PwaProvider></LangProvider></body>
     </html>
   );
 }
