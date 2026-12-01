@@ -11,6 +11,7 @@ import CategoryNav from "../../components/menu/CategoryNav";
 import CouponStrip from "../../components/menu/CouponStrip";
 import MenuItemCard from "../../components/menu/MenuItemCard";
 import ItemSheet from "../../components/menu/ItemSheet";
+import Scrim from "../../components/menu/Scrim";
 import CartSheet from "../../components/menu/CartSheet";
 import CheckoutSheet from "../../components/menu/CheckoutSheet";
 import MyOrdersButton from "../../components/MyOrdersButton";
@@ -29,18 +30,20 @@ export default function Page() {
   const [error, setError] = useState("");
   const [cart, setCart] = useState([]);
   const [pick, setPick] = useState(null);
+  // سلة من مطعم واحد: لو فيه سلة محفوظة من مطعم تاني والعميل بيضيف من هنا، بنسأله الأول
+  const [switchReq, setSwitchReq] = useState(null);
   const [showCart, setShowCart] = useState(false);
   const [showCheckout, setShowCheckout] = useState(false);
   const draftKey = "menue:checkout:" + slug;
   // Every open sheet (item details, cart, checkout) is ONE step in the browser's history: the back
   // button closes the sheet and stays on the restaurant, it never walks the customer out of the
   // menu or through the sheets he passed by. Switching between sheets keeps the same step.
-  const sheetOpen = !!pick || showCart || showCheckout;
+  const sheetOpen = !!pick || showCart || showCheckout || !!switchReq;
   const sheetPushed = useRef(false);
   // Closes the sheets without touching history: this is what the back button itself lands on.
   // What the customer typed stays in the draft for next time.
   const closeSheets = useCallback(() => {
-    setPick(null); setShowCart(false); setShowCheckout(false);
+    setPick(null); setShowCart(false); setShowCheckout(false); setSwitchReq(null);
     try { const d = JSON.parse(tab.get(draftKey, "null")); if (d && typeof d === "object") { d.open = ""; tab.set(draftKey, JSON.stringify(d)); } } catch {}
   }, [draftKey]);
   // The customer closed the sheet himself (✕ or the area around it): drop our history step too,
@@ -127,7 +130,25 @@ export default function Page() {
       if ((cur.open || "") !== next) tab.set(draftKey, JSON.stringify({ ...cur, open: next }));
     } catch {}
   }, [showCart, showCheckout, draftKey]);
-  useEffect(() => { store.set("menue:cart:" + slug, JSON.stringify(cart)); }, [cart, slug]);
+  // السلة بتتخزن لكل مطعم لوحده، و"menue:cartOwner" بيفتكر مين صاحب السلة المليانة دلوقتي
+  const OWNER_KEY = "menue:cartOwner";
+  useEffect(() => {
+    store.set("menue:cart:" + slug, JSON.stringify(cart));
+    try {
+      const o = JSON.parse(store.get(OWNER_KEY, "null"));
+      if (cart.length) store.set(OWNER_KEY, JSON.stringify({ slug, name: (menu && menu.restaurant && menu.restaurant.name) || (o && o.slug === slug && o.name) || "" }));
+      else if (o && o.slug === slug) store.del(OWNER_KEY);
+    } catch {}
+  }, [cart, slug, menu]);
+  // صاحب السلة الحالية لو كان مطعم تاني وسلته لسه فيها حاجات
+  const otherCart = () => {
+    try {
+      const o = JSON.parse(store.get(OWNER_KEY, "null"));
+      if (!o || !o.slug || o.slug === slug) return null;
+      const c = JSON.parse(store.get("menue:cart:" + o.slug, "[]"));
+      return Array.isArray(c) && c.length ? o : null;
+    } catch { return null; }
+  };
 
   // Coming back to the restaurant (from the order page, or after a sheet closed) remounts this page
   // and starts it at the top: put the customer back where he was reading.
@@ -209,6 +230,7 @@ export default function Page() {
   }, [menu]);
 
   const addLine = (line) => {
+    if (cart.length === 0) { const o = otherCart(); if (o) { setSwitchReq({ owner: o, run: () => addLine(line) }); return; } }
     setCart((c) => {
       const k = line.item_id + "|" + (line.variant_id || "") + "|" + line.mods.slice().sort().join(",") + "|" + (line.notes || "");
       const i = c.findIndex((x) => x.key === k);
@@ -227,6 +249,7 @@ export default function Page() {
       setPick(it);
       return false;
     }
+    if (cart.length === 0) { const o = otherCart(); if (o) { setSwitchReq({ owner: o, run: () => quickInc(it, firstTap) }); return false; } }
     const line = { item_id: it.id, name: it.name, variant_id: null, mods: [], mod_names: [], unit: eff(it.base_price, it.sale_price), qty: 1, notes: "" };
     const k = it.id + "|||";
     setCart((c) => (c.some((x) => x.key === k) ? c.map((x) => (x.key === k ? { ...x, qty: x.qty + 1 } : x)) : [...c, { ...line, key: k }]));
@@ -298,6 +321,24 @@ export default function Page() {
       )}
 
       {pick && <ItemSheet item={pick} t={t} readOnly={!r.is_open_for_orders} onClose={dismissSheets} onAdd={(l) => { if (r.is_open_for_orders) addLine(l); }} />}
+      {switchReq && (
+        <Scrim onClose={dismissSheets}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="grab" />
+            <div className="head">
+              <div><h2>{t("cart_other_t")}</h2></div>
+              <button className="close" onClick={dismissSheets}>✕</button>
+            </div>
+            <div className="body">
+              <p style={{ margin: 0 }}>{t("cart_other_s")} <b>{switchReq.owner.name || t("cart_other_t")}</b> {t("cart_other_s2")}</p>
+            </div>
+            <div className="foot" style={{ display: "flex", gap: "var(--sp-3)" }}>
+              <button className="btn" style={{ flex: 1 }} onClick={() => { try { store.del("menue:cart:" + switchReq.owner.slug); store.del(OWNER_KEY); } catch {} const run = switchReq.run; setSwitchReq(null); run(); }}>{t("cart_other_yes")}</button>
+              <button className="btn ghost" style={{ flex: 1 }} onClick={dismissSheets}>{t("cart_other_no")}</button>
+            </div>
+          </div>
+        </Scrim>
+      )}
 
       {showCart && (
         <CartSheet
