@@ -319,7 +319,6 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 @media(max-width:380px){.picker-row{grid-template-columns:1fr}}
 
 .rh-pills{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center}
-.rh-pills .rh-badge{margin-top:var(--sp-2)}
 .rh-top{align-items:stretch}
 .rh-logobox{width:76px;flex:none;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:var(--sp-2)}
 .rh-branch{display:block;width:100%;box-sizing:border-box;padding:var(--sp-1) 3px;border-radius:8px;background:#F0F1F0;font-size:13.5px;font-weight:700;line-height:1.4;text-align:center;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:var(--sp-2)}
@@ -523,7 +522,7 @@ a{-webkit-touch-callout:none}
 .rh-tags{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1) var(--sp-2);margin-top:var(--sp-1)}
 .rh-tags .rh-new,.rh-tags .rh-disc{margin-top:0}
 .rh-info>*+*{margin-top:var(--sp-1)}
-.rh-info .rh-cuis,.rh-info .rh-addr,.rh-info .rh-pills{margin-top:var(--sp-1)}
+.rh-info .rh-cuis,.rh-info .rh-addr{margin-top:var(--sp-1)}
 .rh-pills .rh-badge{margin-top:0}
 
 /* ---- card extras: payment methods, minimum order, closing time (v49) ---- */
@@ -586,7 +585,8 @@ a{-webkit-touch-callout:none}
 .rh-tags>*,.rh-cuis>*,.rh-pills>*{flex:none;white-space:nowrap}
 .rh-tags .rh-disc{padding:1px 9px;font-size:var(--fs-xs);line-height:1.5}
 .rh-info>*+*{margin-top:4px}
-.rh-info .rh-cuis,.rh-info .rh-addr,.rh-info .rh-pills{margin-top:4px}
+.rh-pills{margin-top:4px}
+.rh-info .rh-cuis,.rh-info .rh-addr{margin-top:4px}
 .rh-addr{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset}
 .rh-pills .rh-badge{height:23px;padding:0 10px;margin:0;display:inline-flex;align-items:center}
 .rh-feep b{font-weight:900}

@@ -8,11 +8,9 @@ import { money } from "../../lib/i18n";
 import { nameParts } from "../../lib/nameparts";
 import { foodCatNames } from "../../lib/cats";
 
-// Cover + header card of a restaurant page. Fixed top-to-bottom order inside the info column:
-// name (one line, ellipsis), tags row (new/featured + the discount badges, wraps), food categories,
-// address, then the pills (open/closed, minimum order, "closes at" when it is about to).
-// Anything missing is simply not drawn, so nothing leaves a gap. Delivery-by, time, fee and the
-// payment methods follow.
+// Cover + header card of a restaurant page. The two-column header holds the name, tags,
+// categories and address. The full-width pills row follows it, so it starts at the card's
+// far right beneath the logo instead of leaving a blank strip there.
 export default function RestaurantHeader({ r, delivery, t, lang }) {
   const chip = adChip(r, lang || "ar");
   const badge = nameBadge(r, t, lang || "ar");
@@ -52,14 +50,14 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
             ) : null}
             {cuisines.length ? <div className="rh-cuis">{cuisines.map((c) => <span key={c}>{c}</span>)}</div> : null}
             {addr ? <div className="rh-addr">{addr}</div> : null}
-            <div className="rh-pills">
-              <span className={"rh-badge " + (r.is_open_for_orders ? "ok" : "bad")}><i />{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
-              {min ? <span className="rh-fact">{t("min_order")} <b className="num-ltr">{money(min, t)}</b></span> : null}
-              {closeAt ? <span className="rh-fact rh-soon">{t("closes_soon")} <b className="num-ltr">{clockTime(closeAt, lang)}</b></span> : null}
-              {hasTime ? <span className="rh-fact"><span aria-hidden="true">⏱</span><b><span className="num-ltr">{dMin === dMax ? dMin : dMin + "-" + dMax}</span> {t("mins")}</b></span> : null}
-              {feeText ? <span className="rh-fact rh-feep">{feeText}</span> : null}
-            </div>
           </div>
+        </div>
+        <div className="rh-pills">
+          <span className={"rh-badge " + (r.is_open_for_orders ? "ok" : "bad")}><i />{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
+          {min ? <span className="rh-fact">{t("min_order")} <b className="num-ltr">{money(min, t)}</b></span> : null}
+          {closeAt ? <span className="rh-fact rh-soon">{t("closes_soon")} <b className="num-ltr">{clockTime(closeAt, lang)}</b></span> : null}
+          {hasTime ? <span className="rh-fact"><span aria-hidden="true">⏱</span><b><span className="num-ltr">{dMin === dMax ? dMin : dMin + "-" + dMax}</span> {t("mins")}</b></span> : null}
+          {feeText ? <span className="rh-fact rh-feep">{feeText}</span> : null}
         </div>
         <div className="rh-meta rh-meta1">
           <div className="rh-by"><span aria-hidden="true">🛵</span><b>{t("delivery_by")}</b></div>
