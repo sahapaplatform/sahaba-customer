@@ -4,6 +4,7 @@ import Link from "next/link";
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import { nameParts } from "../../lib/nameparts";
+import PlanCrown from "../PlanCrown";
 import { adChip, branchLabel, nameBadge, planBadge } from "../../lib/chip";
 import { discountBadges } from "../../lib/card";
 import { foodCatNames } from "../../lib/cats";
@@ -53,7 +54,7 @@ export default function RestaurantCard({ r, t, lang }) {
         <div className="rc-titlerow">
           <h3 className="rc-name"><span className="rc-nm"><span className="rc-nm-in">{parts.map((x, i) => <span key={i}>{i > 0 ? <span className="rc-amp"> &amp;&nbsp;</span> : null}<bdi>{x}</bdi></span>)}</span></span></h3>
           {badge ? <span className="rc-badge" style={badge.style}>{badge.text}</span> : null}
-          {plan ? <span className="rc-badge rc-plan" style={plan.style}>{plan.text}</span> : null}
+          {plan ? <PlanCrown className="rc-badge rc-plan" /> : null}
         </div>
         {kind ? <div className="rc-row rc-kind"><span className="rc-it">{kind}</span></div> : null}
         {(hasTime || fee) ? (

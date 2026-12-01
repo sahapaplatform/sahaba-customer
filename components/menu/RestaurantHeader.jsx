@@ -1,5 +1,6 @@
 "use client";
 import { discStyle } from "../../lib/price";
+import PlanCrown from "../PlanCrown";
 import { adChip, branchLabel, nameBadge, planBadge } from "../../lib/chip";
 import { clockTime, closingSoon, discountBadges, minOrder, payMethods } from "../../lib/card";
 import PayIcons from "../PayIcons";
@@ -43,7 +44,7 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
             {(badge || plan || discs.length) ? (
               <div className="rh-tags">
                 {badge ? <span className="rh-new" style={badge.style}>{badge.text}</span> : null}
-                {plan ? <span className="rh-new rh-plan" style={plan.style}>{plan.text}</span> : null}
+                {plan ? <PlanCrown className="rh-new rh-plan" /> : null}
                 {discs.map((x, i) => <span key={i} className="rh-disc" style={discStyle(x.d)} title={x.text}>{x.text}</span>)}
               </div>
             ) : null}
