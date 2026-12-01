@@ -140,13 +140,22 @@ export default function Page() {
       else if (o && o.slug === slug) store.del(OWNER_KEY);
     } catch {}
   }, [cart, slug, menu]);
-  // صاحب السلة الحالية لو كان مطعم تاني وسلته لسه فيها حاجات
+  // صاحب السلة الحالية لو كان مطعم تاني وسلته لسه فيها حاجات. لو المؤشر مش موجود
+  // (سلة من قبل الخاصية دي) أو باظ، بندوّر على أي سلة مليانة من مطعم تاني في التخزين.
   const otherCart = () => {
     try {
-      const o = JSON.parse(store.get(OWNER_KEY, "null"));
-      if (!o || !o.slug || o.slug === slug) return null;
-      const c = JSON.parse(store.get("menue:cart:" + o.slug, "[]"));
-      return Array.isArray(c) && c.length ? o : null;
+      const has = (s2) => { try { const c = JSON.parse(store.get("menue:cart:" + s2, "[]")); return Array.isArray(c) && c.length > 0; } catch { return false; } };
+      let o = null;
+      try { o = JSON.parse(store.get(OWNER_KEY, "null")); } catch {}
+      if (o && o.slug && o.slug !== slug && has(o.slug)) return o;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith("menue:cart:") || k === OWNER_KEY) continue;
+        const s2 = k.slice("menue:cart:".length);
+        if (!s2 || s2 === slug) continue;
+        if (has(s2)) return { slug: s2, name: (o && o.slug === s2 && o.name) || "" };
+      }
+      return null;
     } catch { return null; }
   };
 
@@ -330,7 +339,7 @@ export default function Page() {
               <button className="close" onClick={dismissSheets}>✕</button>
             </div>
             <div className="body">
-              <p style={{ margin: 0 }}>{t("cart_other_s")} <b>{switchReq.owner.name || t("cart_other_t")}</b> {t("cart_other_s2")}</p>
+              <p style={{ margin: 0 }}>{switchReq.owner.name ? (<>{t("cart_other_s")} <b>{switchReq.owner.name}</b> {t("cart_other_s2")}</>) : t("cart_other_generic")}</p>
             </div>
             <div className="foot" style={{ display: "flex", gap: "var(--sp-3)" }}>
               <button className="btn" style={{ flex: 1 }} onClick={() => { try { store.del("menue:cart:" + switchReq.owner.slug); store.del(OWNER_KEY); } catch {} const run = switchReq.run; setSwitchReq(null); run(); }}>{t("cart_other_yes")}</button>
