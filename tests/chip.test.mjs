@@ -36,10 +36,12 @@ test("adChip: empty text means no chip; text picks the language with fallback", 
 
 import { planBadge } from "../lib/chip.js";
 
-test("planBadge: crown only, never any plan text or colors", () => {
-  const r = { plan_badge: { plan_badge_text_ar: "برو", plan_badge_text_en: "Pro", plan_badge_color: "#112233" } };
-  assert.deepEqual(planBadge(r, "ar"), { crown: true });
-  assert.deepEqual(planBadge(r, "en"), { crown: true });
+test("planBadge: language-aware text, colors only when valid, empty means none", () => {
+  const r = { plan_badge: { plan_badge_text_ar: "برو", plan_badge_text_en: "Pro", plan_badge_color: "#112233", plan_badge_text_color: "#ffffff" } };
+  assert.deepEqual(planBadge(r, "ar"), { text: "برو", style: { background: "#112233", color: "#ffffff" } });
+  assert.equal(planBadge(r, "en").text, "Pro");
+  assert.equal(planBadge({ plan_badge: { plan_badge_text_en: "Pro" } }, "ar").text, "Pro");
+  assert.deepEqual(planBadge({ plan_badge: { plan_badge_text_en: "Pro", plan_badge_color: "x" } }, "en").style, {});
   assert.equal(planBadge({ plan_badge: {} }, "ar"), null);
   assert.equal(planBadge({}, "ar"), null);
 });
