@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { store } from "../../lib/api";
-import { pushSupport, enableOrderPush, refreshOrderPush } from "../../lib/push";
+import { pushSupport, enableOrderPush, refreshOrderPush, disablePush } from "../../lib/push";
+import { installHint, isStandalone } from "../../lib/pwa";
 import { useLang } from "../../lib/i18n";
 
 // كارت الإشعارات على صفحة الطلب: بيظهر بعد ما الطلب يتعمل (أحسن وقت لطلب الإذن)،
@@ -15,11 +16,20 @@ export default function OrderPushCard({ orderId, token, finished }) {
 
   useEffect(() => {
     if (!orderId || !token) return;
+    if (finished) { setState("hidden"); return; }
     const s = pushSupport();
     if (s === "unsupported") { setState("hidden"); return; }
+    // آيفون: الإشعارات بتشتغل بس بعد تثبيت التطبيق، فمن غير معنى نطلب إذن هنا
+    const ios = installHint(typeof navigator !== "undefined" ? navigator.userAgent : "") === "ios";
+    const installed = typeof window !== "undefined" && isStandalone(window.matchMedia("(display-mode: standalone)").matches, window.navigator.standalone === true);
+    if (ios && !installed) { setState("hidden"); return; }
     if (s === "denied") { setState("denied"); return; }
-    if (s === "granted") { setState("on"); refreshOrderPush(orderId, token).catch(() => {}); return; }
-    if (store.get(OFF) === "1" || finished) { setState("hidden"); return; }
+    if (s === "granted") {
+      setState("on");
+      refreshOrderPush(orderId, token).then((r) => { if (r && r.reason === "no-subscription") setState("ask"); }).catch(() => {});
+      return;
+    }
+    if (store.get(OFF) === "1") { setState("hidden"); return; }
     setState("ask");
   }, [orderId, token, finished]);
 
@@ -37,7 +47,12 @@ export default function OrderPushCard({ orderId, token, finished }) {
 
   if (state === "hidden") return null;
   if (state === "on") {
-    return <div className="pushcard ok" data-testid="push-on"><span aria-hidden="true">🔔</span><span>{t("push_ok")}</span></div>;
+    return (
+      <div className="pushcard ok" data-testid="push-on">
+        <span aria-hidden="true">🔔</span><span className="grow">{t("push_ok")}</span>
+        <button className="linkbtn" onClick={async () => { setBusy(true); await disablePush(); setBusy(false); store.set(OFF, "1"); setState("hidden"); }} disabled={busy}>{t("push_off")}</button>
+      </div>
+    );
   }
   if (state === "denied") {
     return <div className="pushcard warn" data-testid="push-denied"><span aria-hidden="true">🔕</span><span>{t("push_denied")}</span></div>;

@@ -39,7 +39,8 @@ self.addEventListener("fetch", (event) => {
     event.respondWith((async () => {
       try {
         const fresh = await fetch(req);
-        if (fresh && fresh.ok) { const c = await caches.open(CACHE); c.put(req, fresh.clone()); }
+        // صفحات فيها كويري (زي /order?id=..&token=..) مش بتتحفظ: التوكن بيتغير ومش عايزينه في الكاش
+        if (fresh && fresh.ok && !url.search) { const c = await caches.open(CACHE); c.put(req, fresh.clone()); }
         return fresh;
       } catch {
         const hit = await caches.match(req);

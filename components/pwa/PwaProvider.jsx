@@ -13,7 +13,10 @@ const Ctx = createContext({
 
 export function PwaProvider({ children }) {
   const [installEvt, setInstallEvt] = useState(null);
-  const [installed, setInstalled] = useState(false);
+  // أول رسمة بتعرف لو التطبيق مفتوح مثبت، عشان زرار التثبيت ما يلمحش عند المثبتين
+  const [installed, setInstalled] = useState(() => {
+    try { return isStandalone(window.matchMedia("(display-mode: standalone)").matches, window.navigator.standalone === true); } catch { return false; }
+  });
   const [hint, setHint] = useState("other");
   const [updateReady, setUpdateReady] = useState(false);
   const reg = useRef(null);

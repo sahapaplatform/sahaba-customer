@@ -544,6 +544,7 @@ a{-webkit-touch-callout:none}
 .pushcard .pc-s{color:var(--mute);font-size:var(--fs-sm);margin-top:var(--sp-1)}
 .pushcard .pc-b{display:flex;align-items:center;gap:var(--sp-3);margin-top:var(--sp-3)}
 .pushcard .pc-b .btn{width:auto;flex:1;height:44px;padding:0 var(--sp-4);font-size:var(--fs-base)}
+.pushcard .grow{flex:1}
 .pushcard.ok,.pushcard.warn{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-sm);font-weight:700;box-shadow:none}
 .pushcard.ok{background:var(--ok-soft);border-color:#CBE9D8;color:var(--ok)}
 .pushcard.warn{background:var(--bad-soft);border-color:#F6D3CE;color:var(--bad)}
