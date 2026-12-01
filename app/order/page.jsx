@@ -27,7 +27,8 @@ function View() {
   const [askCancel, setAskCancel] = useState(false);
   const [slug, setSlug] = useState("");
   const [at, setAt] = useState("");
-  const [gaveUp, setGaveUp] = useState(false); // stop "confirming" after a while if the payment never confirms
+  const [gaveUp, setGaveUp] = useState(false);
+  const [logoOk, setLogoOk] = useState(true); // شعار سحابة في الهيدر، والحرف آخر حل لو الصورة ما اتحملتش // stop "confirming" after a while if the payment never confirms
   const timer = useRef(null);
   const prevStatus = useRef(null); // آخر حالة شوفناها، عشان نعرف إمتى نضرب تنبيه صوتي
   const backHref = useRef("/"); // where back goes from this page: the restaurant menu (or the home page)
@@ -168,7 +169,7 @@ function View() {
         <Link className="iconbtn" href={slug ? "/" + slug : "/"} aria-label={t("back")} data-testid="back-menu" style={{ flex: "none" }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ transform: lang === "ar" ? "scaleX(-1)" : "none" }}><path d="M15 18l-6-6 6-6" /></svg>
         </Link>
-        <div className="brand"><div className="ava">{t("brand_letter")}</div><div><div className="nm">{t("order_no")} #{o.order_number}</div><div className="sub">{t("live")} · {t("updated")} {at}</div></div></div>
+        <div className="brand"><div className="ava">{logoOk ? <img src="/logo-tile.png" alt="" style={{ objectFit: "contain" }} onError={() => setLogoOk(false)} /> : t("brand_letter")}</div><div><div className="nm">{t("order_no")} #{o.order_number}</div><div className="sub">{t("live")} · {t("updated")} {at}</div></div></div>
         <div style={{ flex: 1 }} />
         <button className="iconbtn" onClick={toggle}>{t("lang")}</button>
       </div></div>
