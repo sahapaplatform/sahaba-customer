@@ -246,6 +246,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
           <div className="sum">
             <div className="r"><span>{t("subtotal")}</span><span>{money(q ? q.subtotal : subtotal, t)}</span></div>
             <div className="r"><span>{t("service_fee")}</span><span>{money(q ? q.service_fee : fee, t)}</span></div>
+            {q && Number(q.tax) > 0 && <div className="r"><span>{t("tax")}</span><span>{money(q.tax, t)}</span></div>}
             {type === "delivery" && <div className="r"><span>{t("delivery")}</span><span>{q ? money(q.delivery_fee, t) : "—"}</span></div>}
             {q && Number(q.discount) > 0 && <div className="r" style={{ color: "#1B7F3B", fontWeight: 800 }}><span>{t("discount")}</span><span>− {money(q.discount, t)}</span></div>}
             <div className="r total"><span>{t("total")}</span><span>{money(total, t)}</span></div>

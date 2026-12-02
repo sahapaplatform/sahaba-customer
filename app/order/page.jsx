@@ -308,6 +308,7 @@ function View() {
           <div className="sum" style={{ marginTop: "var(--sp-3)", border: 0, padding: 0 }}>
             {o.subtotal != null && <div className="r"><span>{t("subtotal")}</span><span>{money(o.subtotal, t)}</span></div>}
             {o.service_fee != null && <div className="r"><span>{t("service_fee")}</span><span>{money(o.service_fee, t)}</span></div>}
+            {Number(o.tax_amount) > 0 && <div className="r"><span>{t("tax")}</span><span>{money(o.tax_amount, t)}</span></div>}
             {Number(o.delivery_fee) > 0 && <div className="r"><span>{t("delivery")}</span><span>{money(o.delivery_fee, t)}</span></div>}
             {Number(o.coupon_discount) > 0 && <div className="r"><span>{t("discount")}</span><span>−{money(o.coupon_discount, t)}</span></div>}
             <div className="r total"><span>{t("total")}</span><span data-testid="total">{money(o.total, t)}</span></div>
