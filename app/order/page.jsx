@@ -202,7 +202,7 @@ function View() {
       </section>
 
       {o.delivery_code && (
-        <div className="pad"><div style={{ display: "flex", alignItems: "center", gap: "var(--sp-3)", padding: "var(--sp-3)", borderRadius: 16, background: "linear-gradient(135deg,#F2FAF5,var(--acc-soft))", border: "1px solid rgba(15,105,68,.22)" }}>
+        <div className="pad" style={{ marginTop: "var(--sp-3)" }}><div style={{ display: "flex", alignItems: "center", gap: "var(--sp-3)", padding: "var(--sp-3)", borderRadius: 16, background: "linear-gradient(135deg,#F2FAF5,var(--acc-soft))", border: "1px solid rgba(15,105,68,.22)" }}>
           <div style={{ width: 38, height: 38, borderRadius: "50%", background: "var(--acc)", color: "#fff", display: "grid", placeItems: "center", fontSize: 18, flex: "none" }}>🛵</div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontWeight: 800, fontSize: "var(--fs-sm)" }}>{t("delivery_code_l")}</div>
