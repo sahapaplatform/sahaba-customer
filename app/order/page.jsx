@@ -194,6 +194,7 @@ function View() {
         <div className="num">{o.order_type === "pickup" ? "🏬 " + t("pickup") : "🛵 " + t("delivery_t")}</div>
         <h1>{unpaidNew ? t("pay_pending_t") : t("s_" + o.status)}</h1>
         <p style={{ opacity: 0.82, marginTop: "var(--sp-1)", fontSize: "var(--fs-sm)" }}>{unpaidNew ? t("pay_pending_s") : t("d_" + o.status)}</p>
+        {o.status === "cancelled" && o.cancellation_reason && <p style={{ marginTop: "var(--sp-2)", fontSize: "var(--fs-sm)", fontWeight: 700 }}>{t("cancel_reason_l")}: {o.cancellation_reason}</p>}
         <div style={{ marginTop: "var(--sp-3)", display: "flex", gap: "var(--sp-2)", flexWrap: "wrap" }}>
           {o.status === "cancelled" ? <span className="pill bad">{t("s_cancelled")}</span> : unpaidNew ? <span className="pill warn">💳 {t("pay_incomplete")}</span> : <span className="pill live">● {t("live")}</span>}
           {cash && !paid ? <span className="pill warn">💵 {o.order_type === "delivery" ? t("cash_due_d") : t("cash_due")}</span> : paid ? <span className="pill ok">✓ {t("paid")}</span> : null}
