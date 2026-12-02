@@ -1,7 +1,7 @@
 "use client";
 import { discStyle } from "../../lib/price";
 import { adChip, branchLabel, nameBadge, planBadge } from "../../lib/chip";
-import { clockTime, closingSoon, discountBadges, minOrder, payMethods } from "../../lib/card";
+import { clockTime, closingAt, closingSoon, discountBadges, minOrder, payMethods } from "../../lib/card";
 import PayIcons from "../PayIcons";
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
@@ -22,7 +22,9 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
   const cuisines = foodCatNames(r, lang);
   // discounts are drawn as coupon cards above the menu (CouponStrip), not as chips in this card
   const min = minOrder(r);
-  const closeAt = closingSoon(r);
+  // closing time sits at the top next to the badges (always, while open); "soon" only accents it
+  const closeTop = closingAt(r);
+  const closeSoon = closingSoon(r);
   const pays = payMethods(r);
   const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
   const hasTime = r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;
@@ -39,10 +41,11 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
           </div>
           <div className="rh-info">
             <h1 className="rh-title"><span className="rh-nm">{nameParts(r.name).map((x, i) => <span key={i}>{i > 0 ? " &\u00A0" : null}<bdi>{x}</bdi></span>)}</span></h1>
-            {(badge || plan) ? (
+            {(badge || plan || closeTop) ? (
               <div className="rh-tags">
                 {badge ? <span className="rh-new" style={badge.style}>{badge.text}</span> : null}
                 {plan ? <span className="rh-new rh-plan" style={plan.style}>{plan.text}</span> : null}
+                {closeTop ? <span className={"rh-closeat" + (closeSoon ? " soon" : "")}>{t("closes_soon")} <b className="num-ltr">{clockTime(closeTop, lang)}</b></span> : null}
               </div>
             ) : null}
             {cuisines.length ? <div className="rh-cuis">{cuisines.map((c) => <span key={c}>{c}</span>)}</div> : null}
@@ -52,7 +55,6 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
         <div className="rh-pills">
           <span className={"rh-badge " + (r.is_open_for_orders ? "ok" : "bad")}><i />{r.is_open_for_orders ? t("open_now") : t("closed_now")}</span>
           {min ? <span className="rh-fact">{t("min_order")} <b className="num-ltr">{money(min, t)}</b></span> : null}
-          {closeAt ? <span className="rh-fact rh-soon">{t("closes_soon")} <b className="num-ltr">{clockTime(closeAt, lang)}</b></span> : null}
           {hasTime ? <span className="rh-fact"><span aria-hidden="true">⏱</span><b><span className="num-ltr">{dMin === dMax ? dMin : dMin + "-" + dMax}</span> {t("mins")}</b></span> : null}
         </div>
         <div className="rh-meta rh-meta1">

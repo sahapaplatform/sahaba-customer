@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MAX_DISCOUNTS, clockTime, closingSoon, discountBadges, minOrder, payMethods } from "../lib/card.js";
+import { MAX_DISCOUNTS, clockTime, closingAt, closingSoon, discountBadges, minOrder, payMethods } from "../lib/card.js";
 
 const d = (ar, en) => ({ text_ar: ar, text_en: en });
 
@@ -30,6 +30,15 @@ test("discountBadges: language with fallback, empty text dropped", () => {
   assert.deepEqual(list.map((x) => x.text), ["20% off"]);
   assert.deepEqual(discountBadges({}, "ar"), { list: [], more: 0 });
   assert.deepEqual(discountBadges(null, "ar"), { list: [], more: 0 });
+});
+
+test("closingAt: the closing time whenever the window is live", () => {
+  assert.equal(closingAt({ closes_at: "03:00", minutes_to_close: 90 }), "03:00");
+  assert.equal(closingAt({ closes_at: "23:59", minutes_to_close: 1371 }), "23:59");
+  assert.equal(closingAt({ closes_at: "03:00", minutes_to_close: 0 }), null);
+  assert.equal(closingAt({ closes_at: null, minutes_to_close: 30 }), null);
+  assert.equal(closingAt({ closes_at: "3:00", minutes_to_close: 30 }), null);
+  assert.equal(closingAt({}), null);
 });
 
 test("closingSoon: only when the window ends within the limit", () => {
