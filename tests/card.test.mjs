@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { HEADER_CLOSING_MINUTES, MAX_DISCOUNTS, clockTime, closingAt, closingSoon, discountBadges, minOrder, payMethods } from "../lib/card.js";
+import { HEADER_CLOSING_MINUTES, MAX_DISCOUNTS, clockTime, closingAt, closingSoon, discountBadges, minOrder, openingAt, payMethods } from "../lib/card.js";
 
 const d = (ar, en) => ({ text_ar: ar, text_en: en });
 
@@ -44,6 +44,13 @@ test("closingAt: the closing time whenever the window is live", () => {
   assert.equal(closingAt({ closes_at: "03:00", minutes_to_close: 60 }, HEADER_CLOSING_MINUTES), "03:00");
   assert.equal(closingAt({ closes_at: "03:00", minutes_to_close: 45 }, HEADER_CLOSING_MINUTES), "03:00");
   assert.equal(HEADER_CLOSING_MINUTES, 60);
+});
+
+test("openingAt: the next opening time only when the API sends it", () => {
+  assert.equal(openingAt({ opens_at: "09:00" }), "09:00");
+  assert.equal(openingAt({ opens_at: null }), null);
+  assert.equal(openingAt({ opens_at: "9:00" }), null);
+  assert.equal(openingAt({}), null);
 });
 
 test("closingSoon: only when the window ends within the limit", () => {
