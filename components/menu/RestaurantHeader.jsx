@@ -1,7 +1,7 @@
 "use client";
 import { discStyle } from "../../lib/price";
 import { adChip, branchLabel, nameBadge, planBadge } from "../../lib/chip";
-import { clockTime, closingAt, closingSoon, discountBadges, minOrder, payMethods } from "../../lib/card";
+import { HEADER_CLOSING_MINUTES, clockTime, closingAt, discountBadges, minOrder, payMethods } from "../../lib/card";
 import PayIcons from "../PayIcons";
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
@@ -22,9 +22,9 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
   const cuisines = foodCatNames(r, lang);
   // discounts are drawn as coupon cards above the menu (CouponStrip), not as chips in this card
   const min = minOrder(r);
-  // closing time sits at the top next to the badges (always, while open); "soon" only accents it
-  const closeTop = closingAt(r);
-  const closeSoon = closingSoon(r);
+  // closing time sits at the top next to the badges, only in the last hour before closing,
+  // always in the urgency color while it is up
+  const closeTop = closingAt(r, HEADER_CLOSING_MINUTES);
   const pays = payMethods(r);
   const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
   const hasTime = r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;
@@ -45,7 +45,7 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
               <div className="rh-tags">
                 {badge ? <span className="rh-new" style={badge.style}>{badge.text}</span> : null}
                 {plan ? <span className="rh-new rh-plan" style={plan.style}>{plan.text}</span> : null}
-                {closeTop ? <span className={"rh-closeat" + (closeSoon ? " soon" : "")}>{t("closes_soon")} <b className="num-ltr">{clockTime(closeTop, lang)}</b></span> : null}
+                {closeTop ? <span className="rh-closeat soon">{t("closes_soon")} <b className="num-ltr">{clockTime(closeTop, lang)}</b></span> : null}
               </div>
             ) : null}
             {cuisines.length ? <div className="rh-cuis">{cuisines.map((c) => <span key={c}>{c}</span>)}</div> : null}

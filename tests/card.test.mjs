@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MAX_DISCOUNTS, clockTime, closingAt, closingSoon, discountBadges, minOrder, payMethods } from "../lib/card.js";
+import { HEADER_CLOSING_MINUTES, MAX_DISCOUNTS, clockTime, closingAt, closingSoon, discountBadges, minOrder, payMethods } from "../lib/card.js";
 
 const d = (ar, en) => ({ text_ar: ar, text_en: en });
 
@@ -39,6 +39,11 @@ test("closingAt: the closing time whenever the window is live", () => {
   assert.equal(closingAt({ closes_at: null, minutes_to_close: 30 }), null);
   assert.equal(closingAt({ closes_at: "3:00", minutes_to_close: 30 }), null);
   assert.equal(closingAt({}), null);
+  // capped: the header chip shows only in the last hour before closing
+  assert.equal(closingAt({ closes_at: "03:00", minutes_to_close: 61 }, HEADER_CLOSING_MINUTES), null);
+  assert.equal(closingAt({ closes_at: "03:00", minutes_to_close: 60 }, HEADER_CLOSING_MINUTES), "03:00");
+  assert.equal(closingAt({ closes_at: "03:00", minutes_to_close: 45 }, HEADER_CLOSING_MINUTES), "03:00");
+  assert.equal(HEADER_CLOSING_MINUTES, 60);
 });
 
 test("closingSoon: only when the window ends within the limit", () => {
