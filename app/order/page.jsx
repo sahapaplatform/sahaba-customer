@@ -324,7 +324,7 @@ function View() {
           </div>
           <div className="between" style={{ marginTop: "var(--sp-2)" }}>
             <span className="mute">{t("payment_state")}</span>
-            <span className={paid ? "pill ok" : "pill warn"} data-testid="pay">{paid ? t("paid") : cash ? (o.order_type === "delivery" ? t("cash_due_d") : t("cash_due")) : t("pending")}</span>
+            <span className={paid ? "pill ok" : "pill warn"} data-testid="pay">{o.payment_method === "cash" ? "💵 " : o.payment_method === "card" ? "💳 " : "📱 "}{paid ? t("paid") : cash ? (o.order_type === "delivery" ? t("cash_due_d") : t("cash_due")) : t("pending")}</span>
           </div>
         </div>
         <Link className="btn ghost" style={{ marginTop: "var(--sp-3)" }} href={slug ? "/" + slug : "/"}>{t("back")}</Link>
