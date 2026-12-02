@@ -12,8 +12,8 @@ import { foodCatNames } from "../../lib/cats";
 // as a small white box on its top corner, and the details stacked beside it. Every row starts at the
 // same right edge: the name first with the badge at the far left end of its row, then one meta line
 // (time • fee), food categories, discounts (one sideways-scrolling row), then branch/area. Payment methods,
-// minimum order and closing time live on the restaurant page only. A closed store that still opens later
-// today gets "يفتح في الساعة" under the "مغلق" overlay on the tile (opens_at from the API). Rows that are wider
+// minimum order and closing time live on the restaurant page only. A closed store inside the 2h
+// pre-opening window shows "يفتح في الساعة" INSTEAD of "مغلق" on the tile (opens_at from the API). Rows that are wider
 // than the card scroll horizontally (hidden scrollbar) instead of being cut. Only fields that exist
 // in the data are shown.
 
@@ -44,13 +44,13 @@ export default function RestaurantCard({ r, t, lang }) {
   // busy is a data flag the API does not send yet: only "مشغول" when the field really arrives
   const busy = r.is_busy === true;
   const status = busy ? t("card_busy") : (!open ? t("card_closed") : null);
-  // "يفتح في الساعة" تحت "مغلق" لما المكان لسه فاتح قدام النهاردة؛ القاعدة سيرفر-سايد في opening_info
+  // "يفتح في الساعة" مكان "مغلق" (مش معاها) جوه شباك الساعتين قبل الفتح؛ القاعدة سيرفر-سايد في opening_info
   const opensAt = (!open && !busy) ? openingAt(r) : null;
   return (
     <Link href={"/" + r.slug} prefetch className={"rc" + (open ? "" : " rc-off") + (busy ? " rc-busy" : "")}>
       <div className="rc-tile">
         {cover ? <img src={img(cover, 400)} alt="" loading="lazy" /> : <div className="rc-ph" aria-hidden="true" />}
-        {status ? <span className="rc-status"><span>{status}</span>{opensAt ? <span className="rc-opens">{t("opens_at_label")} <b className="num-ltr">{clockTime(opensAt, lang)}</b></span> : null}</span> : <div className="rc-logo">{r.logo_url ? <img src={img(r.logo_url, 128)} alt="" loading="lazy" /> : <span>{r.name.slice(0, 1)}</span>}</div>}
+        {status ? <span className="rc-status">{opensAt ? <span>{t("opens_at_label")} <b className="num-ltr">{clockTime(opensAt, lang)}</b></span> : <span>{status}</span>}</span> : <div className="rc-logo">{r.logo_url ? <img src={img(r.logo_url, 128)} alt="" loading="lazy" /> : <span>{r.name.slice(0, 1)}</span>}</div>}
       </div>
       <div className="rc-info">
         <div className="rc-titlerow">
