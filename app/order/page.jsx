@@ -201,6 +201,14 @@ function View() {
         </div>
       </section>
 
+      {o.delivery_code && (
+        <div className="pad"><div className="card" style={{ textAlign: "center", padding: "var(--sp-4)" }}>
+          <div style={{ fontWeight: 800 }}>{t("delivery_code_l")}</div>
+          <div dir="ltr" style={{ fontSize: 36, fontWeight: 800, letterSpacing: 10, margin: "var(--sp-2) 0" }}>{o.delivery_code}</div>
+          <div className="mute">{t("delivery_code_h")}</div>
+        </div></div>
+      )}
+
       {!unpaidNew && <div className="pad"><OrderPushCard orderId={id} token={token} finished={o.status === "delivered" || o.status === "cancelled"} /></div>}
 
       {cash && !paid && o.status !== "cancelled" && (
