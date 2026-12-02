@@ -218,6 +218,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
                 <span className="radio" />
               </button>
             ))}
+            {pay !== "cash" && <div className="note" style={{ marginTop: "var(--sp-2)" }}>🤍 {t("refund_note")}</div>}
           </div>
 
           <div className="block">
