@@ -52,3 +52,4 @@ npm run build    # تأكد إن البناء ناجح قبل أي push
 - الأسرار (في Supabase secrets، مش في الريبو): `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `PUSH_SEND_SECRET`. المفتاح العام بس هو اللي في الكود (`lib/push.js`) لأنه مش سر.
 
 النشر تلقائي على Vercel مع كل push على main. الدومين الحالي: sahabah.vercel.app
+<!-- deploy-check -->
