@@ -1,4 +1,4 @@
-# سحابة — موقع العميل (menue-customer)
+# سحابة — موقع العميل (sahaba-customer)
 
 موقع المنيو للعميل. Next.js 14 (App Router)، بيتكلم مع الـ Edge Functions `api` (المنيو والطلبات) و`push` (اشتراك إشعارات الطلب) في Supabase.
 
