@@ -297,7 +297,7 @@ function View() {
         );
       })()}
 
-      {(o.order_type === "pickup" ? o.status === "ready" : o.status === "out_for_delivery") && (
+      {(o.order_type === "pickup" ? o.status === "ready" : o.status === "out_for_delivery" && o.delivery_by !== "sahaba") && (
         <div className="pad">
           <div className="card">
             <div className="mute" style={{ marginBottom: "var(--sp-3)" }}>{t("received_ask")}</div>
