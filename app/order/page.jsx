@@ -201,6 +201,17 @@ function View() {
         </div>
       </section>
 
+      {o.refund && (
+        <div className="pad" style={{ marginTop: "var(--sp-3)" }}><div className={"paystate " + (o.refund.status === "succeeded" ? "ok" : o.refund.status === "failed" ? "bad" : "chk")}>
+          <div className="ic">{o.refund.status === "succeeded" ? "✓" : o.refund.status === "failed" ? "!" : "⟳"}</div>
+          <div>
+            <h2>{o.refund.status === "succeeded" ? t("refund_ok_t") : o.refund.status === "failed" ? t("refund_failed_t") : t("refund_wait_t")}</h2>
+            <p>{t("refund_amount")}: {money(o.refund.amount, t)}</p>
+            <p>{o.refund.status === "succeeded" ? t("refund_ok_s") : o.refund.status === "failed" ? t("refund_failed_s") : t("refund_wait_s")}</p>
+          </div>
+        </div></div>
+      )}
+
       {o.delivery_code && (
         <div className="pad" style={{ marginTop: "var(--sp-3)" }}><div style={{ display: "flex", alignItems: "center", gap: "var(--sp-3)", padding: "var(--sp-3)", borderRadius: 16, background: "linear-gradient(135deg,#F2FAF5,var(--acc-soft))", border: "1px solid rgba(15,105,68,.22)" }}>
           <div style={{ width: 38, height: 38, borderRadius: "50%", background: "var(--acc)", color: "#fff", display: "grid", placeItems: "center", fontSize: 18, flex: "none" }}>🛵</div>
