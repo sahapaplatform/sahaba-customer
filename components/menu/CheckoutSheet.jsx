@@ -49,7 +49,13 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
   const [couponBusy, setCouponBusy] = useState(false);
   const [q, setQ] = useState(null);                // server quote (totals + coupon verdict)
   const [qErr, setQErr] = useState("");
-  const key = useRef(uuid());
+  // The idempotency key lives with the draft in this tab's sessionStorage. If the network drops after the order
+  // reached the server and the customer reloads, the same draft sends the same key, so the server returns the
+  // order it already made instead of creating a second one. A new key is made only after an answer that says
+  // the order was not created, and the key is deleted together with the draft once the order exists.
+  const keyKey = draftKey + ":key";
+  const key = useRef(null);
+  if (key.current === null) { key.current = tab.get(keyKey) || uuid(); tab.set(keyKey, key.current); }
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   // keep the draft for this tab: a refresh, or a back from the payment page, does not lose it
   useEffect(() => {
@@ -135,6 +141,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
       });
       store.del("menue:cart:" + slug);
       tab.del(draftKey);
+      tab.del(keyKey);
       const url = res.payment && res.payment.checkout_url;
       if (url) {
         setGo(true);
@@ -152,7 +159,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
       setBusy(false);
       // Keep the same idempotency key when the answer never came back (network, timeout, server error):
       // the order may have been created, and retrying with the same key can never create a second one.
-      if (!(e.network || (e.status && e.status >= 500))) key.current = uuid();
+      if (!(e.network || (e.status && e.status >= 500))) { key.current = uuid(); tab.set(keyKey, key.current); }
     }
   };
 
