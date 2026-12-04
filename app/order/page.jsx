@@ -247,6 +247,18 @@ function View() {
         </div>
       )}
 
+      {cash && !paid && o.status !== "cancelled" && !["out_for_delivery", "delivered"].includes(o.status) && (
+        <div className="pad">
+          {!askCancel
+            ? <button className="btn ghost" disabled={busy} onClick={() => setAskCancel(true)}>{t("cancel_order")}</button>
+            : <div className="cancelask"><div style={{ fontWeight: 800 }}>{t("cancel_ask")}</div><div className="mute">{t("cancel_note")}</div>
+                <div style={{ display: "flex", gap: "var(--sp-2)", marginTop: "var(--sp-2)" }}>
+                  <button className="btn danger" disabled={busy} onClick={cancelIt}>{t("cancel_yes")}</button>
+                  <button className="btn ghost" disabled={busy} onClick={() => setAskCancel(false)}>{t("cancel_no")}</button>
+                </div></div>}
+        </div>
+      )}
+
       {fromPay && !cash && o.status !== "cancelled" && (
         <div className="pad">
           {paid ? <div className="paystate ok"><div className="ic">✓</div><div><h2>{t("pay_ok_t")}</h2><p>{t("pay_ok_s")}</p></div></div>
