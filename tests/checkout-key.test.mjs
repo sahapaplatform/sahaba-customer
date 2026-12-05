@@ -13,7 +13,14 @@ test("المفتاح بيتقرا من التخزين بتاع التاب قبل
 });
 
 test("المفتاح بيتغير بس بعد رد بيقول إن الطلب ماتعملش، وبيتمسح مع المسودة بعد النجاح", () => {
-  assert.match(checkout, /if \(!\(e\.network \|\| \(e\.status && e\.status >= 500\)\)\) \{ key\.current = uuid\(\); tab\.set\(keyKey, key\.current\); \}/);
+  assert.match(checkout, /const unanswered = e\.network \|\| \(e\.status && e\.status >= 500\) \|\| e\.code === "QUEUE_TIMEOUT";/);
+  assert.match(checkout, /if \(!unanswered\) \{ key\.current = uuid\(\); tab\.set\(keyKey, key\.current\); \}/);
   const ok = checkout.indexOf("tab.del(draftKey);");
   assert.ok(ok > 0 && checkout.slice(ok, ok + 60).includes("tab.del(keyKey)"));
+});
+
+test("انتهاء مهلة الطابور مش رد نهائي: المفتاح بيفضل عشان ميتعملش طلب تاني", () => {
+  // لو الطابور ما خلصش في ٣٠ ثانية، الطلب ممكن يتخلق بعدها بلحظة — نفس المفتاح بيمنع التكرار
+  assert.match(checkout, /e\.code === "QUEUE_TIMEOUT"/);
+  assert.doesNotMatch(checkout, /if \(!\(e\.network \|\| \(e\.status && e\.status >= 500\)\)\) \{ key\.current = uuid\(\)/);
 });
