@@ -194,7 +194,7 @@ function View() {
         <div className="num">{o.order_type === "pickup" ? "🏬 " + t("pickup") : "🛵 " + t("delivery_t")}</div>
         <h1>{unpaidNew ? t("pay_pending_t") : t("s_" + o.status)}</h1>
         <p style={{ opacity: 0.82, marginTop: "var(--sp-1)", fontSize: "var(--fs-sm)" }}>{unpaidNew ? t("pay_pending_s") : t("d_" + o.status)}</p>
-        {o.status === "cancelled" && o.cancellation_reason && <p style={{ marginTop: "var(--sp-2)", fontSize: "var(--fs-sm)", fontWeight: 700 }}>{t("cancel_reason_l")}: {o.cancellation_reason}</p>}
+        {o.status === "cancelled" && o.cancellation_reason && <p style={{ marginTop: "var(--sp-2)", fontSize: "var(--fs-sm)", fontWeight: 700 }}>{t("cancel_reason_l")}: {cancelReasonText(o.cancellation_reason, t)}</p>}
         <div style={{ marginTop: "var(--sp-3)", display: "flex", gap: "var(--sp-2)", flexWrap: "wrap" }}>
           {o.status === "cancelled" ? <span className="pill bad">{t("s_cancelled")}</span> : unpaidNew ? <span className="pill warn">💳 {t("pay_incomplete")}</span> : <span className="pill live">● {t("live")}</span>}
           {cash && !paid ? <span className="pill warn">💵 {o.order_type === "delivery" ? t("cash_due_d") : t("cash_due")}</span> : paid ? <span className="pill ok">✓ {t("paid")}</span> : null}
@@ -371,4 +371,13 @@ function View() {
     </main>
   );
 }
+// raw codes (store_cancelled, payment_timeout...) never reach the customer: known ones get a label, other codes show "system". Free text typed by the store is shown as written.
+function cancelReasonText(code, t) {
+  const c = String(code || "").trim();
+  if (!/^[a-z0-9_ ]+$/i.test(c)) return c;
+  const k = "cr_" + c.toLowerCase().replace(/ /g, "_");
+  const v = t(k);
+  return v && v !== k ? v : t("cr_system");
+}
+
 export default function Page() { return <Suspense fallback={null}><View /></Suspense>; }
