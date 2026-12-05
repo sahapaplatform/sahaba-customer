@@ -374,10 +374,12 @@ function View() {
 // raw codes (store_cancelled, payment_timeout...) never reach the customer: known ones get a label, other codes show "system". Free text typed by the store is shown as written.
 function cancelReasonText(code, t) {
   const c = String(code || "").trim();
-  if (!/^[a-z0-9_ ]+$/i.test(c)) return c;
+  if (!c) return "";
   const k = "cr_" + c.toLowerCase().replace(/ /g, "_");
   const v = t(k);
-  return v && v !== k ? v : t("cr_system");
+  // كود معروف من أكوادنا: الترجمة العربية. نص كتبه المتجر: يظهر زي ما هو،
+  // مش تسمية من عندنا ممكن تكون غلط.
+  return v && v !== k ? v : c;
 }
 
 export default function Page() { return <Suspense fallback={null}><View /></Suspense>; }
