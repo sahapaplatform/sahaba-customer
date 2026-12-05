@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { getOrder, getMenu, img, payOrder, cancelOrder, switchMethod, markReceived, store, addActiveOrder, removeActiveOrder, upsertDeviceOrder, deviceOrders, isFinished, markOrdersSeen } from "../../lib/api";
+import { getOrder, getMenu, img, payOrder, cancelOrder, switchMethod, markReceived, store, addActiveOrder, removeActiveOrder, upsertDeviceOrder, deviceOrders, orderToken, isFinished, markOrdersSeen } from "../../lib/api";
 import { useLang, money } from "../../lib/i18n";
 import PayScreen from "../../components/PayScreen";
 import OrderPushCard from "../../components/push/OrderPushCard";
@@ -13,7 +13,18 @@ const ICON = { new: "🧾", confirmed: "✅", preparing: "👨‍🍳", ready: "
 
 function View() {
   const sp = useSearchParams();
-  const id = sp.get("id"), token = sp.get("token"), fromPay = sp.get("from") === "pay";
+  const id = sp.get("id"), urlToken = sp.get("token"), fromPay = sp.get("from") === "pay";
+  // توكن الطلب مابيتحطش في الـURL: بنجيبه من سجل طلبات الجهاز، ولو اللينك قديم وفيه توكن بنقراه مرة
+  // وبعدين بنشيله من شريط العنوان والهيستوري على طول.
+  const [token] = useState(() => urlToken || orderToken(id));
+  useEffect(() => {
+    if (!urlToken || typeof window === "undefined") return;
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.delete("token");
+      window.history.replaceState(window.history.state, "", u.pathname + (u.search || "") + u.hash);
+    } catch {}
+  }, [urlToken]);
   const [autoPay] = useState(() => sp.get("pay") === "1"); // checkout sends the customer here to start the payment
   const [autoPaying, setAutoPaying] = useState(autoPay); // keep the branded hand-off screen up until the payment page opens
   const payStarted = useRef(false);
