@@ -207,7 +207,10 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
       setBusy(false);
       // Keep the same idempotency key when the answer never came back (network, timeout, server error):
       // the order may have been created, and retrying with the same key can never create a second one.
-      if (!(e.network || (e.status && e.status >= 500))) { key.current = uuid(); tab.set(keyKey, key.current); }
+      // QUEUE_TIMEOUT is the same case: the queue row is still there and the worker can create the order
+      // a moment after the checkout gave up waiting, so a fresh key here would allow a second order.
+      const unanswered = e.network || (e.status && e.status >= 500) || e.code === "QUEUE_TIMEOUT";
+      if (!unanswered) { key.current = uuid(); tab.set(keyKey, key.current); }
     }
   };
 
