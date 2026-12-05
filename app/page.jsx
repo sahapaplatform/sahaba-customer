@@ -114,7 +114,7 @@ export default function Home() {
         .catch((e) => { if (live) { setList((l) => l || []); setListErr(t(e.code) !== e.code ? t(e.code) : t("err")); } });
     };
     load();
-    const iv = setInterval(load, 10000);
+    const iv = setInterval(load, 30000);
     const wake = () => { if (!document.hidden) load(); };
     document.addEventListener("visibilitychange", wake);
     window.addEventListener("focus", wake);

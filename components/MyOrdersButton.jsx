@@ -39,7 +39,7 @@ export default function MyOrdersButton() {
     };
     read();
     poll();
-    const iv = setInterval(poll, 12000);
+    const iv = setInterval(poll, 30000);
     const quick = setInterval(read, 4000);
     const vis = () => { if (!document.hidden) poll(); };
     document.addEventListener("visibilitychange", vis);

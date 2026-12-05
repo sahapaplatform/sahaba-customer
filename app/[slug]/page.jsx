@@ -93,7 +93,7 @@ export default function Page() {
         .catch((e) => { if (alive && !shown) setError(e.status === 404 ? t("notfound") : t(e.code) !== e.code ? t(e.code) : t("err")); });
     };
     load();
-    const iv = setInterval(load, 8000);
+    const iv = setInterval(load, 20000);
     const wake = () => { if (!document.hidden) load(); };
     document.addEventListener("visibilitychange", wake);
     window.addEventListener("focus", wake);

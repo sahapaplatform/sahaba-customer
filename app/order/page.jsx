@@ -79,9 +79,28 @@ function View() {
   useEffect(() => {
     if (!id || !token) return;
     load();
-    timer.current = setInterval(load, fromPay && !gaveUp ? 2500 : 5000);
+    // الدورة بطيئة قصدًا: التحديث الحقيقى بيجى من البوش أو رجوع التاب أو أى أكشن.
+    // بعد الدفع بسؤال أسرع شوية (٥ ثوانى) لحد ما الدفع يتأكد، وبعد ٣٠ ثانية يرجع لـ١٠.
+    timer.current = setInterval(load, fromPay && !gaveUp ? 5000 : 10000);
     return () => clearInterval(timer.current);
   }, [id, token, load, fromPay, gaveUp]);
+  // رجوع التاب أو رجوع الصفحة من الـbfcache: تحديث فورى بدل انتظار الدورة
+  useEffect(() => {
+    if (!id || !token) return;
+    const wake = () => { if (!document.hidden) load(); };
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("focus", wake);
+    window.addEventListener("pageshow", wake);
+    return () => { document.removeEventListener("visibilitychange", wake); window.removeEventListener("focus", wake); window.removeEventListener("pageshow", wake); };
+  }, [id, token, load]);
+  // بوش الويب: السيرفس وركر بيبلّغ التاب المفتوح، فحالة الطلب تتحدث لحظتها
+  useEffect(() => {
+    if (!id || !token) return;
+    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+    const onMsg = (e) => { const d = e && e.data ? e.data : {}; if (d.type === "ORDER_PUSH") load(); };
+    navigator.serviceWorker.addEventListener("message", onMsg);
+    return () => navigator.serviceWorker.removeEventListener("message", onMsg);
+  }, [id, token, load]);
   useEffect(() => { if (!fromPay) return; const x = setTimeout(() => setGaveUp(true), 30000); return () => clearTimeout(x); }, [fromPay]);
 
   // المتصفحات ما بتسمحش بالصوت قبل تفاعل: أول لمسة أو ضغطة مفتاح بتفتح الصوت

@@ -40,7 +40,7 @@ export default function Page() {
 
   useEffect(() => {
     refresh();
-    const iv = setInterval(refresh, 12000);
+    const iv = setInterval(refresh, 30000);
     const vis = () => { if (!document.hidden) refresh(); };
     document.addEventListener("visibilitychange", vis);
     return () => { clearInterval(iv); document.removeEventListener("visibilitychange", vis); };

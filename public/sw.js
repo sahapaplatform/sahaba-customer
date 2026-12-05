@@ -67,19 +67,24 @@ self.addEventListener("push", (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch { d = { body: event.data ? event.data.text() : "" }; }
   const title = d.title || "سحابة | Sahaba";
-  event.waitUntil(self.registration.showNotification(title, {
-    body: d.body || "",
-    icon: "/icon-192.png",
-    badge: "/favicon-32.png",
-    tag: d.tag || "order",
-    renotify: true,
-    requireInteraction: true, // يفضل على الشاشة لحد ما العميل يتصرف
-    vibrate: [280, 120, 280, 120, 520],
-    timestamp: Date.now(),
-    dir: "rtl",
-    lang: "ar",
-    data: { url: d.url || "/" },
-  }));
+  event.waitUntil((async () => {
+    await self.registration.showNotification(title, {
+      body: d.body || "",
+      icon: "/icon-192.png",
+      badge: "/favicon-32.png",
+      tag: d.tag || "order",
+      renotify: true,
+      requireInteraction: true, // يفضل على الشاشة لحد ما العميل يتصرف
+      vibrate: [280, 120, 280, 120, 520],
+      timestamp: Date.now(),
+      dir: "rtl",
+      lang: "ar",
+      data: { url: d.url || "/" },
+    });
+    // بلّغ التابات المفتوحة، عشان صفحة الطلب تتحدث فورًا من غير ما تستنى الدورة
+    const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const c of all) { try { c.postMessage({ type: "ORDER_PUSH", url: d.url || "/" }); } catch { /* تاب مقفول */ } }
+  })());
 });
 
 self.addEventListener("notificationclick", (event) => {
