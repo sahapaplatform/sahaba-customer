@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { createOrder, quote, uuid, store, tab, addActiveOrder, getProfile, saveProfile } from "../../lib/api";
+import { createOrder, quote, uuid, store, tab, addActiveOrder, getProfile, saveProfile, getQueued } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import Scrim from "./Scrim";
 import PayScreen from "../PayScreen";
@@ -42,7 +42,8 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
   });
   const [mapOpen, setMapOpen] = useState(false); // the customer fixes his pin on the map
   const [busy, setBusy] = useState(false);
-  const [go, setGo] = useState(false);              // handing the customer over to the payment page
+  const [go, setGo] = useState(false);
+  const [queued, setQueued] = useState(false);              // handing the customer over to the payment page
   useEffect(() => { const back = (e) => { if (e.persisted) { setGo(false); setBusy(false); submitting.current = false; } }; window.addEventListener("pageshow", back); return () => window.removeEventListener("pageshow", back); }, []);
   const [err, setErr] = useState("");
   const [applied, setApplied] = useState(typeof draft.applied === "string" ? draft.applied : ""); // coupon code that the server accepted
@@ -127,7 +128,24 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
     };
     if (type === "delivery") Object.assign(body, { delivery_lat: point.lat, delivery_lng: point.lng, delivery_address: f.delivery_address, address_landmark: f.address_landmark || undefined, building_number: f.building_number || undefined, floor_number: f.floor_number || undefined, apartment_number: f.apartment_number || undefined });
     try {
-      const res = await createOrder(body, key.current);
+      let res = await createOrder(body, key.current);
+      // The API accepts instantly and hands back the order number; the order itself is created a
+      // moment later by the queue worker, so the checkout waits on the queue row and shows قيد التجهيز.
+      if (res.queue_id && !res.order) {
+        setQueued(true);
+        const t0 = Date.now();
+        let q = null;
+        while (Date.now() - t0 < 30000) {
+          try { q = await getQueued(res.queue_id); } catch { q = null; }
+          if (q && (q.status === "done" || q.status === "failed")) break;
+          await new Promise((r) => setTimeout(r, 800));
+        }
+        setQueued(false);
+        if (!q || q.status === "failed" || q.status === "timeout" || !q.order) {
+          throw Object.assign(new Error((q && q.error_code) || "QUEUE_TIMEOUT"), { code: (q && q.error_code) || "QUEUE_TIMEOUT" });
+        }
+        res = { order: q.order, payment: (q.result && q.result.payment) || null };
+      }
       const o = res.order;
       const orderPath = "/order?id=" + o.id + "&token=" + encodeURIComponent(o.public_token);
       store.set("menue:last", JSON.stringify({ id: o.id, token: o.public_token, slug }));
@@ -163,7 +181,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
     }
   };
 
-  if (go) return <PayScreen title={t("pay_go_t")} sub={t("pay_go_s")} secure={t("pay_secure")} brand={t("brand")} />;
+  if (go) return <PayScreen title={t(queued ? "queued_t" : "pay_go_t")} sub={t(queued ? "queued_s" : "pay_go_s")} secure={t("pay_secure")} brand={t("brand")} />;
   return (
     <Scrim onClose={busy ? () => {} : onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
