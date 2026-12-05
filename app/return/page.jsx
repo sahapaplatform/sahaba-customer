@@ -9,7 +9,7 @@ export default function Return() {
   useEffect(() => {
     try {
       const l = JSON.parse(store.get("menue:last", "null"));
-      if (l && l.id) return location.replace("/order?id=" + l.id + "&token=" + encodeURIComponent(l.token) + "&from=pay");
+      if (l && l.id) return location.replace("/order?id=" + l.id + "&from=pay");
     } catch {}
     setNone(true);
   }, []);

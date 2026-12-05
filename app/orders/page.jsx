@@ -70,7 +70,7 @@ export default function Page() {
     // طلب أونلاين لسه ماتدفعش مش طلب عادي: بيظهر بشكل مختلف لحد ما يتدفع أو يتلغي
     const unpaid = !!r.pm && r.pm !== "cash" && r.pay === "pending" && r.st === "new";
     return (
-    <Link className="oo-row" href={"/order?id=" + r.id + "&token=" + encodeURIComponent(r.token)} data-testid={"oo-" + r.id}>
+    <Link className="oo-row" href={"/order?id=" + r.id} data-testid={"oo-" + r.id}>
       <span className="oo-ic" aria-hidden="true">{r.type === "pickup" ? "🏬" : "🛵"}</span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span className="oo-nm"><bdi>{r.name || r.slug || t("order")}</bdi>{r.n ? <span className="mute"> #{r.n}</span> : null}</span>
