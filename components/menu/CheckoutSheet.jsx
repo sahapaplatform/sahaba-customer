@@ -124,10 +124,29 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
     if (type === "delivery") { if (!point) { setMapOpen(true); return setErr(t("need_pin")); } if (!f.delivery_address.trim()) return setErr(t("need_addr")); }
     submitting.current = true;
     setBusy(true);
+    // إجمالي اللحظة: بنجيب اقتباس جديد قبل إنشاء الطلب، والتوكن الموقّع بتاعه هو اللي بيتبعت.
+    // لو الإجمالي اتغير عن اللي العميل شايفه، مفيش طلب بيتعمل: بنعرض السعر الجديد وهو بيأكد تاني.
+    let fresh;
+    try {
+      fresh = await quote(quoteBody(applied));
+    } catch (e) {
+      setErr(t(e.code) !== e.code ? t(e.code) : t("quote_failed"));
+      submitting.current = false;
+      setBusy(false);
+      return;
+    }
+    setQ(fresh);
+    setQErr("");
+    if (serverTotal != null && Math.abs(Number(fresh.total) - serverTotal) > 0.004) {
+      setErr(t("price_changed"));
+      submitting.current = false;
+      setBusy(false);
+      return;
+    }
     const body = {
       slug, order_type: type, payment_method: pay, customer_name: f.customer_name.trim(), customer_phone: f.customer_phone,
       customer_notes: f.customer_notes || undefined, coupon_code: applied || undefined,
-      items: items(),
+      items: items(), quote_token: fresh.quote_token,
       return_url: location.origin + "/return",
     };
     if (type === "delivery") Object.assign(body, { delivery_lat: point.lat, delivery_lng: point.lng, delivery_address: f.delivery_address, address_landmark: f.address_landmark || undefined, building_number: f.building_number || undefined, floor_number: f.floor_number || undefined, apartment_number: f.apartment_number || undefined });
@@ -176,7 +195,14 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
         location.replace(orderPath + (pay === "cash" ? "" : "&pay=1"));
       }
     } catch (e) {
-      setErr(t(e.code) !== e.code ? t(e.code) : t("err"));
+      if (e.code === "PRICE_CHANGED" || e.code === "QUOTE_REQUIRED") {
+        // السعر اتغير بين الاقتباس والطلب: بنجيب الاقتباس الجديد ونعرضه، والعميل بيأكد على السعر الجديد
+        try { setQ(await quote(quoteBody(applied))); } catch {}
+        setQErr("");
+        setErr(t("price_changed"));
+      } else {
+        setErr(t(e.code) !== e.code ? t(e.code) : t("err"));
+      }
       submitting.current = false;
       setBusy(false);
       // Keep the same idempotency key when the answer never came back (network, timeout, server error):
