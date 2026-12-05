@@ -14,6 +14,9 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
   // delivery is offered unless the API already says this store does not reach the customer's point
   const canDeliver = menu.delivery ? menu.delivery.fee != null : true;
   const methods = (menu.payment_methods && menu.payment_methods.length ? menu.payment_methods : ["cash", "card", "wallet"]);
+  // The store can close while the checkout is open: the live menu refresh flips this, the banner shows and
+  // the order button is blocked here, the same way the server quote and the order answer RESTAURANT_CLOSED.
+  const closed = !!(menu.restaurant && menu.restaurant.is_open_for_orders === false);
   const ordered = ["cash", "card", "wallet"].filter((m) => methods.includes(m));
   // What the customer already typed is kept for this tab, so a refresh or coming back to the page
   // reopens the checkout with the same name, phone, address, payment choice and coupon.
@@ -115,6 +118,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
   const submit = async () => {
     if (submitting.current) return; // double tap: only the first tap goes through
     setErr("");
+    if (closed) return setErr(t("closed"));
     if (!f.customer_name.trim()) return setErr(t("need_name"));
     if (!/^01\d{9}$/.test(f.customer_phone)) return setErr(t("bad_phone"));
     if (type === "delivery") { if (!point) { setMapOpen(true); return setErr(t("need_pin")); } if (!f.delivery_address.trim()) return setErr(t("need_addr")); }
@@ -188,6 +192,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
         <div className="grab" />
         <div className="head"><div><h2>{t("checkout")}</h2><div className="mute">{cart.reduce((s, l) => s + l.qty, 0)} {t("items")} · {money(total, t)}</div></div><button className="close" onClick={onClose} disabled={busy}>✕</button></div>
         <div className="body">
+          {closed && <div className="note" role="status" style={{ marginBottom: "var(--sp-3)" }}>⚠️ {t("closed")}</div>}
           <div className="block" style={{ marginTop: "var(--sp-1)" }}>
             <div className="lbl">{t("order_type")}</div>
             <div className="grid2">
@@ -282,7 +287,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
           </div>
 
           {err && <div className="err">{err}</div>}
-          <button className="btn" style={{ marginTop: "var(--sp-3)" }} disabled={busy || minNeed > 0} onClick={submit}>
+          <button className="btn" style={{ marginTop: "var(--sp-3)" }} disabled={busy || minNeed > 0 || closed} onClick={submit}>
             {busy ? t("working") : pay === "cash" ? t("place") + " · " + money(total, t) : t("place_pay") + " · " + money(total, t)}
           </button>
         </div>
