@@ -693,7 +693,7 @@ a{-webkit-touch-callout:none}
 .ads-head{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 0 8px;text-align:center}
 .ads-sub{font-size:12px;color:var(--mute);font-weight:600}
 .ads-tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:var(--acc-soft);color:var(--acc);font-size:var(--fs-xs);font-weight:800}
-/* شبكة الإعلانات: عمودين، ٢×٢ كحد أقصى */
+/* شبكة الإعلانات: عمودين، ٣ صفوف كحد أقصى (٦ كروت) */
 .ads-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding-bottom:2px}
 /* كارت واحد = ياخد عرض الصف كله تلقائياً؛ اتنين أو أكتر = ٢ فى الصف */
 .ads-grid>.rc:only-child{grid-column:1/-1}
