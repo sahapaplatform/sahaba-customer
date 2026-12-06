@@ -61,27 +61,27 @@ export default function RestaurantCard({ r, t, lang, variant = "row", onPick }) 
         ) : (
           <div className="rc-ph" aria-hidden="true" />
         )}
-        {status ? <span className="rc-status">{opensAt ? <span>{t("opens_at_label")} <b className="num-ltr">{clockTime(opensAt, lang)}</b></span> : <span>{status}</span>}</span> : (compact ? null : <div className="rc-logo">{r.logo_url ? <img src={img(r.logo_url, 128)} alt="" loading="lazy" /> : <span>{r.name.slice(0, 1)}</span>}</div>)}
+        {status ? <span className="rc-status">{opensAt ? <span>{t("opens_at_label")} <b className="num-ltr">{clockTime(opensAt, lang)}</b></span> : <span>{status}</span>}</span> : <div className="rc-logo">{r.logo_url ? <img src={img(r.logo_url, 128)} alt="" loading="lazy" /> : <span>{r.name.slice(0, 1)}</span>}</div>}
       </div>
       <div className="rc-info">
         <div className="rc-titlerow">
           <h3 className="rc-name"><span className="rc-nm"><span className="rc-nm-in">{parts.map((x, i) => <span key={i}>{i > 0 ? <span className="rc-amp"> &amp;&nbsp;</span> : null}<bdi>{x}</bdi></span>)}</span></span></h3>
-          {!compact && badge ? <span className="rc-badge" style={badge.style}>{badge.text}</span> : null}
-          {!compact && plan ? <span className="rc-badge rc-plan" style={plan.style}>{plan.text}</span> : null}
+          {badge ? <span className="rc-badge" style={badge.style}>{badge.text}</span> : null}
+          {plan ? <span className="rc-badge rc-plan" style={plan.style}>{plan.text}</span> : null}
         </div>
-        {!compact && kind ? <div className="rc-row rc-kind"><span className="rc-it">{kind}</span></div> : null}
+        {kind ? <div className="rc-row rc-kind"><span className="rc-it">{kind}</span></div> : null}
         {(hasTime || fee) ? (
           <div className="rc-row rc-meta">
             {fee ? <span className="rc-it" title={t("delivery_fee_title")}><svg className="rc-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5l3-6h5l2 6M8.5 10.5l-1-2.5H5M13.5 10.5l1.5-4h2.5"/></svg>{fee}</span> : null}
             {hasTime ? <span className="rc-it" title={t("delivery_time")}><svg className="rc-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span className="num-ltr">{range}</span></span> : null}
           </div>
         ) : null}
-        {!compact && discs.length ? (
+        {discs.length ? (
           <div className={"rc-disc" + (discs.length > 1 ? " multi" : "")}>
             {discs.map((x, i) => <span key={i} title={x.text} style={discStyle(x.d)}>{x.text}</span>)}
           </div>
         ) : null}
-        {!compact && (chip.text || showBranch || place) ? (
+        {(chip.text || showBranch || place) ? (
           <div className="rc-row rc-sub">
             {chip.text ? <span className="rc-branch" style={chip.style}>{chip.text}</span> : null}
             {showBranch ? <span className="rc-branch">{branch}</span> : null}
