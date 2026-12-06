@@ -1,8 +1,10 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLang } from "../lib/i18n";
-import { fcatsKey, getFoodCategories, getRestaurants, getStoreTypes, peek, restKey, stypesKey } from "../lib/api";
+import { adClick, fcatsKey, getAdsPick, getFoodCategories, getRestaurants, getStoreTypes, peek, restKey, stypesKey } from "../lib/api";
 import RestaurantCard from "../components/home/RestaurantCard";
+import AdsRow from "../components/home/AdsRow";
+import { dragScroll } from "../lib/dragscroll";
 import { AllFace, CatItem, catName } from "../components/home/FoodCats";
 import FoodCatsSheet from "../components/home/FoodCatsSheet";
 import StoreTypes from "../components/home/StoreTypes";
@@ -15,25 +17,16 @@ import { getPoint, gpsPosition, pointQuery, samePoint, savePoint } from "../lib/
 import { resumePath } from "../lib/nav";
 
 
-// desktop: click-drag to scroll a chips/tabs row (touch and wheel/trackpad scroll natively, shift+wheel too)
-const dragScroll = (el) => {
-  if (!el || el.__ds) return;
-  el.__ds = true;
-  let down = false, moved = false, x0 = 0, s0 = 0;
-  el.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.button !== 0) return; down = true; moved = false; x0 = e.clientX; s0 = el.scrollLeft; });
-  window.addEventListener("pointermove", (e) => { if (!down) return; const d = e.clientX - x0; if (Math.abs(d) > 4) { moved = true; el.classList.add("dragging"); } if (moved) el.scrollLeft = s0 - d; });
-  window.addEventListener("pointerup", () => { if (!down) return; down = false; setTimeout(() => el.classList.remove("dragging"), 0); });
-  el.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
-  // plain vertical wheel over an overflowing row scrolls it sideways
-  el.addEventListener("wheel", (e) => { if (el.scrollWidth <= el.clientWidth || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; el.scrollLeft += e.deltaY; e.preventDefault(); }, { passive: false });
-};
-
 // نفس القايمة؟ منع إعادة رسم كل الكروت كل ما الـ poll يرجع نفس البيانات
 const sameList = (a, b) => {
   if (a === b) return true;
   if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
   try { return JSON.stringify(a) === JSON.stringify(b); } catch { return false; }
 };
+
+// بلوك المتاجر المميزة: كارت بيتكرر كل AD_EVERY متجر، وAD_BLOCK كارت فى البلوك الواحد
+const AD_EVERY = 7;
+const AD_BLOCK = 4;
 
 export default function Home() {
   const { t, lang, toggle } = useLang();
@@ -70,6 +63,7 @@ export default function Home() {
   const [sheetCats, setSheetCats] = useState(false);
   const [stypes, setStypes] = useState(null); // التصنيفات الرئيسية (أنواع المتاجر) من الأدمن
   const [stype, setStype] = useState("");     // التصنيف الرئيسي المختار
+  const [ads, setAds] = useState([]);          // بلوك المتاجر المميزة (فاضى = مفيش بلوك خالص)
 
   // الموقع بيتحدد لوحده من الـ GPS؛ العميل بيصححه بسحب الدبوس (src = "pin") وساعتها بيفضل محفوظ ومابنغيّروش.
   // لو المتصفح رفض أو الإشارة ضعيفة: الخريطة بتفتح والعميل يحط الدبوس بنفسه.
@@ -198,9 +192,48 @@ export default function Home() {
     return catsInType(fcats, typeId).filter((c) => ids.has(c.id));
   }, [fcats, inType, serverCats, typeId]);
   const activeCat = serverCats && visibleCats.some((c) => c.id === cat) ? cat : "";
-  const shown = serverCats
-    ? inType.filter((r) => !activeCat || (r.food_category_ids || []).includes(activeCat))
-    : inType;
+  const shown = useMemo(
+    () => (serverCats ? inType.filter((r) => !activeCat || (r.food_category_ids || []).includes(activeCat)) : inType),
+    [inType, activeCat, serverCats]
+  );
+
+  // بلوك المتاجر المميزة: نداء منفصل تماماً عن /restaurants، ومبلمسش public_restaurants.
+  // فشل أو نتيجة فاضية = صفر أثر على الصفحة: مفيش spinner ومفيش مساحة محجوزة.
+  const catsKey = (activeCat ? [activeCat] : visibleCats.slice(0, 6).map((c) => c.id)).join(",");
+  const shownKey = shown.map((r) => r.id).join(",");
+  useEffect(() => {
+    if (!point || !shownKey || !catsKey) { setAds([]); return; }
+    let live = true;
+    const ids = shownKey.split(",");
+    const blocks = Math.ceil(ids.length / AD_EVERY) + 1;
+    const limit = Math.min(10, blocks * AD_BLOCK);
+    const cats = catsKey.split(",");
+    Promise.all(cats.map((c) => getAdsPick(c, ids, activeCat ? limit : 1).catch(() => null)))
+      .then((res) => {
+        if (!live) return;
+        const seen = new Set();
+        const out = [];
+        for (const r of res) for (const x of (r && r.campaigns) || []) {
+          const id = x && x.restaurant && x.restaurant.id;
+          if (!id || seen.has(id)) continue;
+          seen.add(id);
+          out.push(x);
+        }
+        setAds(out);
+      })
+      .catch(() => { if (live) setAds([]); });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shownKey, catsKey, activeCat, point && point.lat, point && point.lng]);
+  // الصف الكامل للمتجر من القايمة نفسها (فيه الرسوم والحالة والخصومات) بدل الحقول المختصرة من ads/pick
+  const byId = useMemo(() => new Map(shown.map((r) => [r.id, r])), [shown]);
+  const adItems = useMemo(
+    () => ads.map((x) => ({ campaign_id: x.campaign_id, r: byId.get(x.restaurant.id) || x.restaurant })),
+    [ads, byId]
+  );
+  const adIds = useMemo(() => new Set(ads.map((x) => x.restaurant.id)), [ads]);
+  // المتجر المميز مبيتكررش فى القايمة العادية: بيتشال منها فى العميل بالـid
+  const plain = useMemo(() => shown.filter((r) => !adIds.has(r.id)), [shown, adIds]);
 
   return (
     <main className="app home">
@@ -243,7 +276,17 @@ export default function Home() {
             {listErr && <div className="err">{listErr}</div>}
             {!list && !listErr && <div className="rc-skel" aria-hidden="true">{[0, 1, 2].map((i) => <div key={i} className="skel rc-skel-row" />)}</div>}
             {list && list.length === 0 && !listErr && <div className="note">{t("no_restaurants")}</div>}
-            <div className="rc-list anim" key={activeCat}>{shown.map((r) => <RestaurantCard key={r.id} r={r} t={t} lang={lang} />)}</div>
+            <div className="rc-list anim" key={activeCat}>
+              {adItems.length >= 2 && <AdsRow items={adItems} t={t} lang={lang} onPick={adClick} />}
+              {plain.map((r, i) => (
+                <Fragment key={r.id}>
+                  <RestaurantCard r={r} t={t} lang={lang} />
+                  {adItems.length >= 2 && (i + 1) % AD_EVERY === 0 && i + 1 < plain.length && (
+                    <AdsRow items={adItems} t={t} lang={lang} onPick={adClick} repeat />
+                  )}
+                </Fragment>
+              ))}
+            </div>
           </>
         )}
 
