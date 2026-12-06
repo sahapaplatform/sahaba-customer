@@ -57,7 +57,7 @@ export default function RestaurantCard({ r, t, lang, variant = "row", onPick }) 
         ) : compact && r.logo_url ? (
           <img className="rc-tile-logo" src={img(r.logo_url, 200)} alt="" loading="lazy" />
         ) : compact ? (
-          <div className="rc-tile-init" aria-hidden="true">{r.name.slice(0, 1)}</div>
+          <div className="rc-tile-init" aria-hidden="true">{(r.name.replace(/^[^\p{L}\p{N}]+/u, "") || r.name).slice(0, 1)}</div>
         ) : (
           <div className="rc-ph" aria-hidden="true" />
         )}
