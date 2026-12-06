@@ -690,8 +690,11 @@ a{-webkit-touch-callout:none}
 /* شريط ممتد بعرض الشاشة (full-bleed) بخلفية خضرا واضحة بيلف العنوان والسطر والكروت، من غير برواز */
 .ads-block{grid-column:1/-1;margin:8px calc(var(--page-gap,6px) * -1) 12px;background:#CFE7DA;padding:10px var(--page-gap,6px)}
 .ads-repeat{margin-top:0}
-.ads-head{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 0 8px;text-align:center}
-.ads-sub{font-size:12px;color:#2C5C45;font-weight:700}
+/* العنوان والوصف على اليمين (قرار أحمد ٦:٣٢): الاتنين محاذيين لبعض بالظبط.
+   align-items:flex-start فى RTL = يمين. الوصف بياخد نفس الـ10px بتاعة حشو الكبسولة
+   عشان نص الوصف يبدأ تحت نص العنوان بالظبط، مش تحت حافة الكبسولة. */
+.ads-head{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:0 0 8px;text-align:start}
+.ads-sub{font-size:12px;color:#2C5C45;font-weight:700;padding-inline-start:10px}
 .ads-tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:#fff;color:var(--acc);font-size:var(--fs-xs);font-weight:800}
 /* البلوك: عمود واحد عريض فيه ٣ كروت فوق بعض، والعمود اللى بعده بيتكشف بالسحب الأفقى
    (بنسيب طرف منه باين عشان الناس تعرف إنه بيتسحب). RTL: البداية من اليمين */
