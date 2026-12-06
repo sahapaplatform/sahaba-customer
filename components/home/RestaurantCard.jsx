@@ -69,7 +69,7 @@ export default function RestaurantCard({ r, t, lang, variant = "row", onPick }) 
           {badge ? <span className="rc-badge" style={badge.style}>{badge.text}</span> : null}
           {plan ? <span className="rc-badge rc-plan" style={plan.style}>{plan.text}</span> : null}
         </div>
-        {kind ? <div className="rc-row rc-kind"><span className="rc-it">{kind}</span></div> : null}
+        {kind && !compact ? <div className="rc-row rc-kind"><span className="rc-it">{kind}</span></div> : null}
         {(hasTime || fee) ? (
           <div className="rc-row rc-meta">
             {fee ? <span className="rc-it" title={t("delivery_fee_title")}><svg className="rc-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5l3-6h5l2 6M8.5 10.5l-1-2.5H5M13.5 10.5l1.5-4h2.5"/></svg>{fee}</span> : null}
@@ -81,11 +81,11 @@ export default function RestaurantCard({ r, t, lang, variant = "row", onPick }) 
             {discs.map((x, i) => <span key={i} title={x.text} style={discStyle(x.d)}>{x.text}</span>)}
           </div>
         ) : null}
-        {(chip.text || showBranch || place) ? (
+        {(chip.text || showBranch || (place && !compact)) ? (
           <div className="rc-row rc-sub">
             {chip.text ? <span className="rc-branch" style={chip.style}>{chip.text}</span> : null}
             {showBranch ? <span className="rc-branch">{branch}</span> : null}
-            {place ? <span className="rc-place">{place}</span> : null}
+            {place && !compact ? <span className="rc-place">{place}</span> : null}
           </div>
         ) : null}
       </div>
