@@ -15,9 +15,16 @@ export default function AdCard({ r, t, lang, onPick }) {
   return (
     <Link href={"/" + r.slug} prefetch className={"ad-card" + (open ? "" : " ad-off")} onClick={() => { if (onPick) onPick(); }}>
       <div className="ad-cover">
-        {r.cover_url ? <img src={img(r.cover_url, 400)} alt="" loading="lazy" /> : <div className="ad-ph" aria-hidden="true" />}
+        {/* غلاف -> لوجو بديل -> أول حرف. مفيش مستطيل فاضى فى أى حالة. */}
+        {r.cover_url ? (
+          <img src={img(r.cover_url, 400)} alt="" loading="lazy" />
+        ) : r.logo_url ? (
+          <span className="ad-cover-logo"><img src={img(r.logo_url, 400)} alt="" loading="lazy" /></span>
+        ) : (
+          <span className="ad-cover-init" aria-hidden="true">{r.name.slice(0, 1)}</span>
+        )}
         {open ? null : <span className="ad-status">{t("card_closed")}</span>}
-        {r.logo_url ? <span className="ad-logo"><img src={img(r.logo_url, 128)} alt="" loading="lazy" /></span> : null}
+        {r.cover_url && r.logo_url ? <span className="ad-logo"><img src={img(r.logo_url, 128)} alt="" loading="lazy" /></span> : null}
       </div>
       <div className="ad-name">
         {parts.map((x, i) => (
