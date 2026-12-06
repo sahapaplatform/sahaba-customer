@@ -26,7 +26,8 @@ const sameList = (a, b) => {
 
 // بلوك المتاجر المميزة: كارت بيتكرر كل AD_EVERY متجر، وAD_BLOCK كارت فى البلوك الواحد
 const AD_EVERY = 7;
-const AD_BLOCK = 4;
+const AD_BLOCK = 20;      // حجم البلوك: ٢٠ متجر (قرار أحمد ٣:٤٧)
+const AD_MAX_BLOCKS = 3;  // سقف البلوكات: واحد فوق + اتنين بين الكروت = ٦٠ متجر أقصى
 
 export default function Home() {
   const { t, lang, toggle } = useLang();
@@ -64,6 +65,7 @@ export default function Home() {
   const [stypes, setStypes] = useState(null); // التصنيفات الرئيسية (أنواع المتاجر) من الأدمن
   const [stype, setStype] = useState("");     // التصنيف الرئيسي المختار
   const [ads, setAds] = useState([]);          // بلوك المتاجر المميزة (فاضى = مفيش بلوك خالص)
+  const [adTitle, setAdTitle] = useState("");    // عنوان البلوك من إعدادات الأدمن (فاضى = من غير عنوان)
 
   // الموقع بيتحدد لوحده من الـ GPS؛ العميل بيصححه بسحب الدبوس (src = "pin") وساعتها بيفضل محفوظ ومابنغيّروش.
   // لو المتصفح رفض أو الإشارة ضعيفة: الخريطة بتفتح والعميل يحط الدبوس بنفسه.
@@ -202,26 +204,32 @@ export default function Home() {
   const catsKey = (activeCat ? [activeCat] : visibleCats.slice(0, 6).map((c) => c.id)).join(",");
   const shownKey = shown.map((r) => r.id).join(",");
   useEffect(() => {
-    if (!point || !shownKey || !catsKey) { setAds([]); return; }
+    if (!point || !shownKey || !catsKey) { setAds([]); setAdTitle(""); return; }
     let live = true;
     const ids = shownKey.split(",");
-    const blocks = Math.ceil(ids.length / AD_EVERY) + 1;
-    const limit = Math.min(10, blocks * AD_BLOCK);
+    const blocks = Math.min(AD_MAX_BLOCKS, Math.ceil(ids.length / AD_EVERY) + 1);
+    const limit = Math.min(AD_MAX_BLOCKS * AD_BLOCK, blocks * AD_BLOCK);
     const cats = catsKey.split(",");
-    Promise.all(cats.map((c) => getAdsPick(c, ids, activeCat ? limit : 1).catch(() => null)))
+    const perCat = activeCat ? limit : Math.ceil(limit / Math.max(cats.length, 1));
+    Promise.all(cats.map((c) => getAdsPick(c, ids, perCat).catch(() => null)))
       .then((res) => {
         if (!live) return;
         const seen = new Set();
         const out = [];
-        for (const r of res) for (const x of (r && r.campaigns) || []) {
-          const id = x && x.restaurant && x.restaurant.id;
-          if (!id || seen.has(id)) continue;
-          seen.add(id);
-          out.push(x);
+        let ttl = null;
+        for (const r of res) {
+          if (ttl === null && r && typeof r.title === "string") ttl = r.title;
+          for (const x of (r && r.campaigns) || []) {
+            const id = x && x.restaurant && x.restaurant.id;
+            if (!id || seen.has(id)) continue;
+            seen.add(id);
+            out.push(x);
+          }
         }
         setAds(out);
+        setAdTitle(ttl ?? "");
       })
-      .catch(() => { if (live) setAds([]); });
+      .catch(() => { if (live) { setAds([]); setAdTitle(""); } });
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shownKey, catsKey, activeCat, point && point.lat, point && point.lng]);
@@ -277,12 +285,19 @@ export default function Home() {
             {!list && !listErr && <div className="rc-skel" aria-hidden="true">{[0, 1, 2].map((i) => <div key={i} className="skel rc-skel-row" />)}</div>}
             {list && list.length === 0 && !listErr && <div className="note">{t("no_restaurants")}</div>}
             <div className="rc-list anim" key={activeCat}>
-              {adItems.length >= 2 && <AdsRow items={adItems} t={t} lang={lang} onPick={adClick} />}
+              {adItems.length >= 2 && <AdsRow items={adItems.slice(0, AD_BLOCK)} t={t} lang={lang} onPick={adClick} title={adTitle} />}
               {plain.map((r, i) => (
                 <Fragment key={r.id}>
                   <RestaurantCard r={r} t={t} lang={lang} />
-                  {adItems.length >= 2 && (i + 1) % AD_EVERY === 0 && i + 1 < plain.length && (
-                    <AdsRow items={adItems} t={t} lang={lang} onPick={adClick} repeat />
+                  {adItems.length >= 2 && (i + 1) % AD_EVERY === 0 && (i + 1) / AD_EVERY <= AD_MAX_BLOCKS - 1 && i + 1 < plain.length && (
+                    <AdsRow
+                      items={adItems.slice(((i + 1) / AD_EVERY) * AD_BLOCK, ((i + 1) / AD_EVERY) * AD_BLOCK + AD_BLOCK)}
+                      t={t}
+                      lang={lang}
+                      onPick={adClick}
+                      title={adTitle}
+                      repeat
+                    />
                   )}
                 </Fragment>
               ))}
