@@ -698,7 +698,7 @@ a{-webkit-touch-callout:none}
 /* كارت واحد = ياخد عرض الصف كله تلقائياً؛ اتنين أو أكتر = ٢ فى الصف */
 .ads-grid>.rc:only-child{grid-column:1/-1}
 /* الكارت المصغّر: نفس كارت المتجر العادى بحجم أصغر — صورة مربعة على اليمين والتفاصيل جنبها */
-.ads-grid .rc{margin-bottom:0;min-height:0;padding:0;gap:var(--sp-2)}
+.ads-grid .rc{margin-bottom:0;min-height:0;padding:6px;gap:8px;background:#fff;border:1px solid #E7EDE9;border-radius:14px;box-shadow:0 1px 3px rgba(23,19,16,.06)}
 .ads-grid .rc-tile{width:58px;height:58px;border-radius:15px}
 .ads-grid .rc-tile>img,.ads-grid .rc-ph{border-radius:15px}
 .ads-grid .rc-name{font-size:13.5px;line-height:1.3}
