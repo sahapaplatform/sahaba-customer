@@ -285,11 +285,11 @@ export default function Home() {
             {!list && !listErr && <div className="rc-skel" aria-hidden="true">{[0, 1, 2].map((i) => <div key={i} className="skel rc-skel-row" />)}</div>}
             {list && list.length === 0 && !listErr && <div className="note">{t("no_restaurants")}</div>}
             <div className="rc-list anim" key={activeCat}>
-              {adItems.length >= 2 && <AdsRow items={adItems.slice(0, AD_BLOCK)} t={t} lang={lang} onPick={adClick} title={adTitle} />}
+              {adItems.length >= 1 && <AdsRow items={adItems.slice(0, AD_BLOCK)} t={t} lang={lang} onPick={adClick} title={adTitle} />}
               {plain.map((r, i) => (
                 <Fragment key={r.id}>
                   <RestaurantCard r={r} t={t} lang={lang} />
-                  {adItems.length >= 2 && AD_AT.indexOf(i + 1) >= 0 && AD_AT.indexOf(i + 1) <= AD_MAX_BLOCKS - 2 && i + 1 < plain.length && (
+                  {adItems.length >= 1 && AD_AT.indexOf(i + 1) >= 0 && AD_AT.indexOf(i + 1) <= AD_MAX_BLOCKS - 2 && i + 1 < plain.length && (
                     <AdsRow
                       items={adItems.slice((AD_AT.indexOf(i + 1) + 1) * AD_BLOCK, (AD_AT.indexOf(i + 1) + 2) * AD_BLOCK)}
                       t={t}
