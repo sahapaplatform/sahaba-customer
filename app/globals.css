@@ -695,7 +695,7 @@ a{-webkit-touch-callout:none}
 .ads-tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:#fff;color:var(--acc);font-size:var(--fs-xs);font-weight:800}
 /* البلوك: عمود واحد عريض فيه ٣ كروت فوق بعض، والعمود اللى بعده بيتكشف بالسحب الأفقى
    (بنسيب طرف منه باين عشان الناس تعرف إنه بيتسحب). RTL: البداية من اليمين */
-.ads-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,minmax(0,auto));grid-auto-columns:86%;gap:10px 12px;padding-bottom:2px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:stretch}
+.ads-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,minmax(0,auto));grid-auto-columns:calc(100% - 48px);gap:10px 12px;padding-bottom:2px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:stretch}
 .ads-grid::-webkit-scrollbar{display:none}
 /* الكارت العريض: صورة مربعة كبيرة على اليمين واخدة ارتفاع الكارت، والتفاصيل جنبها */
 .ads-grid>.rc{margin-bottom:0;min-height:0;padding:6px;gap:10px;background:#fff;border:0;border-radius:16px;box-shadow:0 2px 8px rgba(15,105,68,.12);align-items:stretch}
