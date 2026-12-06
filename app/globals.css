@@ -699,7 +699,7 @@ a{-webkit-touch-callout:none}
    عايز الكارت يقل ١ بكسل؟ زوّد --ad-card-peek واحد. مكان واحد بس. */
   --ad-card-gap:14px;--ad-card-peek:88px;
   display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,minmax(0,auto));
-  grid-auto-columns:calc(100% - var(--ad-card-gap) - var(--ad-card-peek));gap:10px 12px;padding-bottom:2px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:stretch}
+  grid-auto-columns:calc(100% - var(--ad-card-gap) - var(--ad-card-peek));gap:10px 14px;padding-bottom:2px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:stretch}
 .ads-grid::-webkit-scrollbar{display:none}
 /* الكارت العريض المصغّر: 84 بكسل (أقل من كارت القايمة 112)، صورة مربعة على اليمين واخدة الارتفاع
    كله، وجنبها الاسم سطر واحد + وقت • رسوم + شيب الخصم/الفرع. مش بنكبّر الكارت عشان التفاصيل */
