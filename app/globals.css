@@ -693,10 +693,11 @@ a{-webkit-touch-callout:none}
 .ads-head{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 0 8px;text-align:center}
 .ads-sub{font-size:12px;color:var(--mute);font-weight:600}
 .ads-tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:var(--acc-soft);color:var(--acc);font-size:var(--fs-xs);font-weight:800}
-/* شبكة الإعلانات: عمودين، ٣ صفوف كحد أقصى (٦ كروت) */
-.ads-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding-bottom:2px}
-/* كارت واحد = ياخد عرض الصف كله تلقائياً؛ اتنين أو أكتر = ٢ فى الصف */
-.ads-grid>.rc:only-child{grid-column:1/-1}
+/* بلوك الإعلانات: شريط أفقى بـ٣ صفوف — عمودين ظاهرين والزيادة بتتسحب أفقيًا (RTL: البداية يمين) */
+.ads-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,minmax(0,auto));grid-auto-columns:calc((100% - 12px) / 2);gap:10px 12px;padding-bottom:2px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:start}
+.ads-grid::-webkit-scrollbar{display:none}
+/* كارت واحد بس = ياخد عرض الشريط كله بدل ما يسيب فراغ */
+.ads-grid>.rc:only-child{grid-column:1/-1;grid-row:1}
 /* الكارت المصغّر: نفس كارت المتجر العادى بحجم أصغر — صورة مربعة على اليمين والتفاصيل جنبها */
 .ads-grid .rc{margin-bottom:0;min-height:0;padding:7px;gap:8px;background:#fff;border:1px solid #E7EDE9;border-radius:14px;box-shadow:0 1px 3px rgba(23,19,16,.06);align-items:flex-start}
 .ads-grid .rc-tile{width:64px;height:64px;border-radius:14px}
