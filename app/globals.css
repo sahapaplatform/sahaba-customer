@@ -703,12 +703,12 @@ a{-webkit-touch-callout:none}
 .ads-grid::-webkit-scrollbar{display:none}
 /* الكارت العريض المصغّر: 84 بكسل (أقل من كارت القايمة 112)، صورة مربعة على اليمين واخدة الارتفاع
    كله، وجنبها الاسم سطر واحد + وقت • رسوم + شيب الخصم/الفرع. مش بنكبّر الكارت عشان التفاصيل */
-.ads-grid>.rc{margin-bottom:0;min-height:0;height:88px;padding:3px 5px;gap:8px;background:#fff;border:0;border-radius:14px;box-shadow:0 2px 8px rgba(15,105,68,.12);align-items:stretch;overflow:hidden}
-.ads-grid .rc-tile{width:82px;height:100%;border-radius:10px;align-self:stretch}
-.ads-grid .rc-tile>img,.ads-grid .rc-ph{border-radius:10px;height:100%}
+.ads-grid>.rc{margin-bottom:0;min-height:0;height:88px;padding:0 0 0 5px;gap:8px;background:#fff;border:0;border-radius:14px;box-shadow:0 2px 8px rgba(15,105,68,.12);align-items:stretch;overflow:hidden}
+.ads-grid .rc-tile{width:82px;height:100%;border-radius:0;align-self:stretch;overflow:hidden}
+.ads-grid .rc-tile>img,.ads-grid .rc-ph{border-radius:0;height:100%;width:100%;object-fit:cover;display:block}
 /* الصورة هى البطلة: من غير صندوق لوجو فوقها */
 .ads-grid .rc-logo{display:none}
-.ads-grid .rc-info{gap:2px;justify-content:center;overflow:hidden}
+.ads-grid .rc-info{gap:2px;justify-content:center;overflow:hidden;padding:3px 0}
 .ads-grid .rc-titlerow{min-height:0;align-items:center;gap:6px}
 .ads-grid .rc-name{font-size:12.5px;line-height:1.25;font-weight:800;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
 .ads-grid .rc-badge{height:16px;line-height:16px;font-size:9.5px;padding:0 6px;max-width:56px;margin-top:0}
