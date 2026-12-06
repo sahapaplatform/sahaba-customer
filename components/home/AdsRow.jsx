@@ -13,7 +13,7 @@ export default function AdsRow({ items, t, lang, onPick, repeat, title }) {
   useEffect(() => {
     if (slide) dragScroll(ref.current);
   }, [slide, items.length]);
-  if (items.length < 2) return null;
+  if (!items.length) return null;
   return (
     <div className={"ads-block" + (repeat ? " ads-repeat" : "")}>
       {/* العنوان جاى من إعدادات الأدمن (ads.block_title). فاضى = بلوك من غير عنوان، مش نص فاضى. */}
