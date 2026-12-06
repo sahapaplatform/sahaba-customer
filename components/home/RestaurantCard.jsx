@@ -52,7 +52,15 @@ export default function RestaurantCard({ r, t, lang, variant = "row", onPick }) 
   return (
     <Link href={"/" + r.slug} prefetch className={"rc" + (compact ? " rc-compact" : "") + (open ? "" : " rc-off") + (busy ? " rc-busy" : "")} onClick={() => { if (onPick) onPick(); }}>
       <div className="rc-tile">
-        {cover ? <img src={img(cover, 400)} alt="" loading="lazy" /> : <div className="rc-ph" aria-hidden="true" />}
+        {cover ? (
+          <img src={img(cover, 400)} alt="" loading="lazy" />
+        ) : compact && r.logo_url ? (
+          <img className="rc-tile-logo" src={img(r.logo_url, 200)} alt="" loading="lazy" />
+        ) : compact ? (
+          <div className="rc-tile-init" aria-hidden="true">{r.name.slice(0, 1)}</div>
+        ) : (
+          <div className="rc-ph" aria-hidden="true" />
+        )}
         {status ? <span className="rc-status">{opensAt ? <span>{t("opens_at_label")} <b className="num-ltr">{clockTime(opensAt, lang)}</b></span> : <span>{status}</span>}</span> : (compact ? null : <div className="rc-logo">{r.logo_url ? <img src={img(r.logo_url, 128)} alt="" loading="lazy" /> : <span>{r.name.slice(0, 1)}</span>}</div>)}
       </div>
       <div className="rc-info">
