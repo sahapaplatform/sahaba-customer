@@ -24,8 +24,8 @@ const sameList = (a, b) => {
   try { return JSON.stringify(a) === JSON.stringify(b); } catch { return false; }
 };
 
-// بلوك المتاجر المميزة: كارت بيتكرر كل AD_EVERY متجر، وAD_BLOCK كارت فى البلوك الواحد
-const AD_EVERY = 7;
+// بلوك المتاجر المميزة: مواضع معتمدة من أحمد ٣:٤٨ — [0, 6, 13]، وكل بلوك لحد ٢٠ متجر.
+const AD_AT = [6, 13];    // بعد كام كارت عادى يبدأ البلوك التالى (١ = أول كارت)
 const AD_BLOCK = 20;      // حجم البلوك: ٢٠ متجر (قرار أحمد ٣:٤٧)
 const AD_MAX_BLOCKS = 3;  // سقف البلوكات: واحد فوق + اتنين بين الكروت = ٦٠ متجر أقصى
 
@@ -207,7 +207,7 @@ export default function Home() {
     if (!point || !shownKey || !catsKey) { setAds([]); setAdTitle(""); return; }
     let live = true;
     const ids = shownKey.split(",");
-    const blocks = Math.min(AD_MAX_BLOCKS, Math.ceil(ids.length / AD_EVERY) + 1);
+    const blocks = Math.min(AD_MAX_BLOCKS, 1 + AD_AT.filter((n) => ids.length >= n).length);
     const limit = Math.min(AD_MAX_BLOCKS * AD_BLOCK, blocks * AD_BLOCK);
     const cats = catsKey.split(",");
     const perCat = activeCat ? limit : Math.ceil(limit / Math.max(cats.length, 1));
@@ -289,9 +289,9 @@ export default function Home() {
               {plain.map((r, i) => (
                 <Fragment key={r.id}>
                   <RestaurantCard r={r} t={t} lang={lang} />
-                  {adItems.length >= 2 && (i + 1) % AD_EVERY === 0 && (i + 1) / AD_EVERY <= AD_MAX_BLOCKS - 1 && i + 1 < plain.length && (
+                  {adItems.length >= 2 && AD_AT.indexOf(i + 1) >= 0 && AD_AT.indexOf(i + 1) <= AD_MAX_BLOCKS - 2 && i + 1 < plain.length && (
                     <AdsRow
-                      items={adItems.slice(((i + 1) / AD_EVERY) * AD_BLOCK, ((i + 1) / AD_EVERY) * AD_BLOCK + AD_BLOCK)}
+                      items={adItems.slice((AD_AT.indexOf(i + 1) + 1) * AD_BLOCK, (AD_AT.indexOf(i + 1) + 2) * AD_BLOCK)}
                       t={t}
                       lang={lang}
                       onPick={adClick}
