@@ -270,6 +270,8 @@ export default function Home() {
                 onPick={(id) => { setStype(id); setCat(""); }}
               />
             )}
+            {/* أول بلوك مميز فوق التصنيفات (طلب أحمد) — البلوكات التانية بتفضل بعد ٦-٧ متاجر */}
+            {adItems.length >= 1 && <AdsRow items={adItems.slice(0, AD_BLOCK)} t={t} lang={lang} onPick={adClick} title={adTitle} />}
             {serverCats && visibleCats.length > 0 && (
               <div className="fcats" ref={dragScroll}>
                 {visibleCats.map((c) => (
@@ -285,7 +287,6 @@ export default function Home() {
             {!list && !listErr && <div className="rc-skel" aria-hidden="true">{[0, 1, 2].map((i) => <div key={i} className="skel rc-skel-row" />)}</div>}
             {list && list.length === 0 && !listErr && <div className="note">{t("no_restaurants")}</div>}
             <div className="rc-list anim" key={activeCat}>
-              {adItems.length >= 1 && <AdsRow items={adItems.slice(0, AD_BLOCK)} t={t} lang={lang} onPick={adClick} title={adTitle} />}
               {plain.map((r, i) => (
                 <Fragment key={r.id}>
                   <RestaurantCard r={r} t={t} lang={lang} />
