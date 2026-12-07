@@ -419,7 +419,9 @@ a{-webkit-touch-callout:none}
 /* home page side gap: ONE variable controls the space between the screen edge and every home block
    (cards, tabs, chips, boxes). Set --page-gap to 0px for full-bleed. Running text sits --text-inset from the edge
    in total, so its own padding is only the difference (never gap + inset doubled). Card design untouched. */
-.home{--page-gap:6px;--text-inset:8px;--text-pad:max(0px,calc(var(--text-inset) - var(--page-gap)))}
+/* قرار أحمد ٨/١٢: الكروت كانت بتلمس حرف الشاشة على الديسكتوب (٦px). الهواية بقت ١٢px على الموبايل
+   و٢٤px من ١١٠٠px وفوق. الكونتينر لسه edge-to-edge — بنغيّر الفاصل بس، مش العرض. */
+.home{--page-gap:12px;--text-inset:12px;--text-pad:max(0px,calc(var(--text-inset) - var(--page-gap)))}
 .home .pad{padding-inline:var(--page-gap)}
 .home .section{padding-inline:0}
 .home .list-sec{margin-inline:0}
@@ -432,7 +434,7 @@ a{-webkit-touch-callout:none}
 @media (min-width:760px){.home{border-inline:0}}
 /* wide screens: no capped container and as many grid columns as fit, so the list is edge to edge on big monitors too */
 @media (min-width:700px){.rc-list{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}}
-@media (min-width:1100px){.home{max-width:none}}
+@media (min-width:1100px){.home{max-width:none;--page-gap:24px;--text-inset:24px}}
 /* scroll rows: swipe/drag/wheel sideways, hidden scrollbar, first and last item fully reachable (works in RTL) */
 .chiprow{overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding-inline:var(--page-gap,6px);cursor:grab;user-select:none;-webkit-user-select:none}
 .chiprow::after{content:"";flex:0 0 var(--page-gap,6px)}
