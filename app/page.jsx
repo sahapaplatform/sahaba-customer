@@ -292,7 +292,9 @@ export default function Home() {
             )}
             {listErr && <div className="err">{listErr}</div>}
             {!list && !listErr && <div className="rc-skel" aria-hidden="true">{[0, 1, 2].map((i) => <div key={i} className="skel rc-skel-row" />)}</div>}
-            {list && list.length > 0 && zoneOk === false && <div className="note">{t("out_of_zone")}</div>}
+            {/* «مش بنوصّل منطقتك» بتظهر بس لما مفيش ولا متجر بيوصّل للنقطة دى (السطر اللى تحت).
+                متجر بيوصّل بمندوبه هو مش محتاج منطقة المنصة، فلو مداه واصل العميل يشوف المتجر
+                من غير ما نقوله إننا مش بنوصّل منطقته. */}
             {list && list.length === 0 && !listErr && <div className="note">{zoneOk === false ? t("out_of_zone") : t("no_restaurants")}</div>}
             <div className="rc-list anim" key={activeCat}>
               {plain.map((r, i) => (
