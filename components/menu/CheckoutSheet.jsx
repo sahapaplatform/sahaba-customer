@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { createOrder, quote, uuid, store, tab, addActiveOrder, getProfile, saveProfile, getQueued } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import { deliverySettings, minOrderGap } from "../../lib/card";
-import Scrim from "./Scrim";
+import Sheet from "../ui/Sheet";
+import MoneyRow from "../ui/MoneyRow";
 import PayScreen from "../PayScreen";
 import PointSheet from "../home/PointSheet";
 
@@ -223,120 +224,119 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
 
   if (go) return <PayScreen title={t(queued ? "queued_t" : "pay_go_t")} sub={t(queued ? "queued_s" : "pay_go_s")} secure={t("pay_secure")} brand={t("brand")} />;
   return (
-    <Scrim onClose={busy ? () => {} : onClose}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="grab" />
-        <div className="head"><div><h2>{t("checkout")}</h2><div className="mute">{cart.reduce((s, l) => s + l.qty, 0)} {t("items")} · {money(total, t)}</div></div><button className="close" onClick={onClose} disabled={busy}>✕</button></div>
-        <div className="body">
-          {closed && <div className="note" role="status" style={{ marginBottom: "var(--sp-3)" }}>⚠️ {t("closed")}</div>}
-          {ds.enabled && outOfRange && (
-            <div className="note" role="status" style={{ marginBottom: "var(--sp-3)" }}>🛵 {t("out_of_range_short")} — {t("pickup_only")}</div>
+    <Sheet
+      onClose={onClose}
+      locked={busy}
+      closeDisabled={busy}
+      left={<div><h2>{t("checkout")}</h2><div className="mute">{cart.reduce((s, l) => s + l.qty, 0)} {t("items")} · {money(total, t)}</div></div>}
+      after={<PointSheet open={mapOpen} point={point} t={t}
+        onApply={(p) => { onPoint(p); setMapOpen(false); setErr(""); }} onClose={() => setMapOpen(false)} />}
+    >
+      {closed && <div className="note" role="status" style={{ marginBottom: "var(--sp-3)" }}>⚠️ {t("closed")}</div>}
+      {ds.enabled && outOfRange && (
+        <div className="note" role="status" style={{ marginBottom: "var(--sp-3)" }}>🛵 {t("out_of_range_short")} — {t("pickup_only")}</div>
+      )}
+      <div className="block" style={{ marginTop: "var(--sp-1)" }}>
+        <div className="lbl">{t("order_type")}</div>
+        <div className="grid2">
+          {canDeliver && (
+          <button className={"pay" + (type === "delivery" ? " on" : "")} onClick={() => setType("delivery")} style={{ margin: 0 }}>
+            <span className="ico">🛵</span>
+            <span style={{ textAlign: "start" }}><span className="nm" style={{ display: "block" }}>{t("delivery_t")}</span><span className="ds">{t("delivery_hint")}</span></span>
+          </button>
           )}
-          <div className="block" style={{ marginTop: "var(--sp-1)" }}>
-            <div className="lbl">{t("order_type")}</div>
-            <div className="grid2">
-              {canDeliver && (
-              <button className={"pay" + (type === "delivery" ? " on" : "")} onClick={() => setType("delivery")} style={{ margin: 0 }}>
-                <span className="ico">🛵</span>
-                <span style={{ textAlign: "start" }}><span className="nm" style={{ display: "block" }}>{t("delivery_t")}</span><span className="ds">{t("delivery_hint")}</span></span>
-              </button>
-              )}
-              <button className={"pay" + (type === "pickup" ? " on" : "")} onClick={() => setType("pickup")} style={{ margin: 0 }}>
-                <span className="ico">🏬</span>
-                <span style={{ textAlign: "start" }}><span className="nm" style={{ display: "block" }}>{t("pickup")}</span><span className="ds">{t("pickup_hint")}</span></span>
-              </button>
-            </div>
-          </div>
-
-          <div className="block">
-            <div className="lbl">{t("your_details")}</div>
-            <div className="field" style={{ marginTop: 0 }}><label>{t("name")}</label><input className="input" value={f.customer_name} onChange={set("customer_name")} autoComplete="name" placeholder={t("name_ph")} /></div>
-            <div className="field"><label>{t("phone")}</label><input className="input" value={f.customer_phone} onChange={set("customer_phone")} inputMode="numeric" maxLength={11} autoComplete="tel" dir="ltr" placeholder={t("phone_ph")} /></div>
-          </div>
-
-          {type === "delivery" && (
-            <div className="block">
-              <div className="lbl">{t("address_section")}</div>
-              <div className="field" style={{ marginTop: 0 }}>
-                <label>{t("your_location")}</label>
-                <button type="button" className="placebar" style={{ marginTop: 0 }} onClick={() => setMapOpen(true)}>
-                  <svg className="pin" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z" /><circle cx="12" cy="10" r="2.6" /></svg>
-                  <span className={"txt" + (point ? "" : " dim")}>{point ? t("delivery_to_pin") : t("set_location")}</span>
-                  <span className="chg">{point ? t("change") : t("set_short")}</span>
-                </button>
-              </div>
-              <div className="field"><label>{t("address")}</label><input className="input" value={f.delivery_address} onChange={set("delivery_address")} placeholder={t("address_ph")} /></div>
-              <div className="field"><label>{t("landmark")}</label><input className="input" value={f.address_landmark} onChange={set("address_landmark")} /></div>
-              <div className="grid3" style={{ marginTop: "var(--sp-3)" }}>
-                <div><label style={{ fontSize: "var(--fs-sm)", fontWeight: 800, color: "var(--ink-2)" }}>{t("building")}</label><input className="input" value={f.building_number} onChange={set("building_number")} /></div>
-                <div><label style={{ fontSize: "var(--fs-sm)", fontWeight: 800, color: "var(--ink-2)" }}>{t("floor")}</label><input className="input" value={f.floor_number} onChange={set("floor_number")} /></div>
-                <div><label style={{ fontSize: "var(--fs-sm)", fontWeight: 800, color: "var(--ink-2)" }}>{t("apt")}</label><input className="input" value={f.apartment_number} onChange={set("apartment_number")} /></div>
-              </div>
-            </div>
-          )}
-
-          <div className="block">
-            <div className="lbl">{t("payment")}</div>
-            {ordered.map((m) => (
-              <button key={m} className={"pay" + (pay === m ? " on" : "")} onClick={() => setPay(m)} style={{ width: "100%" }}>
-                <span className="ico">{m === "cash" ? "💵" : m === "card" ? "💳" : "📱"}</span>
-                <span style={{ flex: 1, textAlign: "start" }}>
-                  <span className="nm" style={{ display: "block" }}>{m === "cash" ? cashLabel : t(m)}</span>
-                  <span className="ds">{m === "cash" ? cashDesc : t(m + "_desc")}</span>
-                </span>
-                <span className="radio" />
-              </button>
-            ))}
-            {pay !== "cash" && <div className="note" style={{ marginTop: "var(--sp-2)" }}>🤍 {t("refund_note")}</div>}
-          </div>
-
-          <div className="block">
-            <div className="lbl">{t("coupon")}</div>
-            <div style={{ display: "flex", gap: "var(--sp-2)" }}>
-              <input className="input" style={{ flex: 1 }} value={f.coupon_code} dir="ltr" placeholder={t("coupon_ph")}
-                onChange={(e) => { setF({ ...f, coupon_code: e.target.value }); if (!e.target.value.trim()) setApplied(""); }}
-                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(); } }} />
-              <button className="btn ghost" style={{ width: "auto", padding: "0 16px" }} disabled={couponBusy} onClick={applyCoupon}>
-                {couponBusy ? t("coupon_checking") : t("coupon_apply")}
-              </button>
-            </div>
-            {!f.coupon_code.trim() && <div className="mute" style={{ fontSize: "var(--fs-xs)", marginTop: "var(--sp-2)" }}>{t("coupon_hint")}</div>}
-            {couponBusy && <div className="mute" style={{ fontSize: "var(--fs-xs)", marginTop: "var(--sp-2)" }}>{t("coupon_checking")}</div>}
-            {couponChecked && coupon && coupon.ok && (
-              <div style={{ marginTop: "var(--sp-2)", color: "var(--ok-strong)", fontWeight: 700 }}>✅ {t("coupon_ok")} {money(coupon.discount, t)}</div>
-            )}
-            {couponChecked && coupon && !coupon.ok && (
-              <div className="err" style={{ marginTop: "var(--sp-2)" }}>❌ {t(coupon.error) !== coupon.error ? t(coupon.error) : t("INVALID_COUPON")}</div>
-            )}
-            {qErr && <div className="err" style={{ marginTop: "var(--sp-2)" }}>{qErr}</div>}
-            <div className="lbl" style={{ marginTop: "var(--sp-3)" }}>{t("notes_order")}</div>
-            <textarea className="input" rows={2} value={f.customer_notes} onChange={set("customer_notes")} placeholder={t("notes_order_ph")} />
-          </div>
-
-          <div className="sum">
-            <div className="r"><span>{t("subtotal")}</span><span>{money(q ? q.subtotal : subtotal, t)}</span></div>
-            <div className="r"><span>{t("service_fee")}</span><span>{money(q ? q.service_fee : fee, t)}</span></div>
-            {q && Number(q.tax) > 0 && <div className="r"><span>{t("tax")}</span><span>{money(q.tax, t)}</span></div>}
-            {type === "delivery" && <div className="r"><span>{t("delivery")}</span><span>{q ? money(q.delivery_fee, t) : "—"}</span></div>}
-            {q && Number(q.discount) > 0 && <div className="r" style={{ color: "var(--ok-strong)", fontWeight: 800 }}><span>{t("discount")}</span><span>− {money(q.discount, t)}</span></div>}
-            <div className="r total"><span>{t("total")}</span><span>{money(total, t)}</span></div>
-            {pay === "cash" && <div className="note" style={{ marginTop: "var(--sp-2)" }}>💵 {cashLabel} — {cashDesc}</div>}
-            {q && Array.isArray(q.discount_notes) && q.discount_notes.map((n, i) => <div key={i} className="note" style={{ marginTop: "var(--sp-2)" }}>🏷️ {t("disc_needs_min")} {n.text_ar} {t("disc_needs_min2")} {money(n.min_order_amount, t)}</div>)}
-            {(minGap || minNeed > 0) && (
-              <div className="err" style={{ marginTop: "var(--sp-2)" }}>
-                ⚠️ {t("min_order")} {money(minGap ? minGap.min : q.min_order, t)} — {t("min_order_short")} {money(minGap ? minGap.missing : minNeed, t)}
-              </div>
-            )}
-          </div>
-
-          {err && <div className="err">{err}</div>}
-          <button className="btn" style={{ marginTop: "var(--sp-3)" }} disabled={busy || minNeed > 0 || !!minGap || closed} onClick={submit}>
-            {busy ? t("working") : pay === "cash" ? t("place") + " · " + money(total, t) : t("place_pay") + " · " + money(total, t)}
+          <button className={"pay" + (type === "pickup" ? " on" : "")} onClick={() => setType("pickup")} style={{ margin: 0 }}>
+            <span className="ico">🏬</span>
+            <span style={{ textAlign: "start" }}><span className="nm" style={{ display: "block" }}>{t("pickup")}</span><span className="ds">{t("pickup_hint")}</span></span>
           </button>
         </div>
       </div>
-      <PointSheet open={mapOpen} point={point} t={t}
-        onApply={(p) => { onPoint(p); setMapOpen(false); setErr(""); }} onClose={() => setMapOpen(false)} />
-    </Scrim>
+
+      <div className="block">
+        <div className="lbl">{t("your_details")}</div>
+        <div className="field" style={{ marginTop: 0 }}><label>{t("name")}</label><input className="input" value={f.customer_name} onChange={set("customer_name")} autoComplete="name" placeholder={t("name_ph")} /></div>
+        <div className="field"><label>{t("phone")}</label><input className="input" value={f.customer_phone} onChange={set("customer_phone")} inputMode="numeric" maxLength={11} autoComplete="tel" dir="ltr" placeholder={t("phone_ph")} /></div>
+      </div>
+
+      {type === "delivery" && (
+        <div className="block">
+          <div className="lbl">{t("address_section")}</div>
+          <div className="field" style={{ marginTop: 0 }}>
+            <label>{t("your_location")}</label>
+            <button type="button" className="placebar" style={{ marginTop: 0 }} onClick={() => setMapOpen(true)}>
+              <svg className="pin" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z" /><circle cx="12" cy="10" r="2.6" /></svg>
+              <span className={"txt" + (point ? "" : " dim")}>{point ? t("delivery_to_pin") : t("set_location")}</span>
+              <span className="chg">{point ? t("change") : t("set_short")}</span>
+            </button>
+          </div>
+          <div className="field"><label>{t("address")}</label><input className="input" value={f.delivery_address} onChange={set("delivery_address")} placeholder={t("address_ph")} /></div>
+          <div className="field"><label>{t("landmark")}</label><input className="input" value={f.address_landmark} onChange={set("address_landmark")} /></div>
+          <div className="grid3" style={{ marginTop: "var(--sp-3)" }}>
+            <div><label style={{ fontSize: "var(--fs-sm)", fontWeight: 800, color: "var(--ink-2)" }}>{t("building")}</label><input className="input" value={f.building_number} onChange={set("building_number")} /></div>
+            <div><label style={{ fontSize: "var(--fs-sm)", fontWeight: 800, color: "var(--ink-2)" }}>{t("floor")}</label><input className="input" value={f.floor_number} onChange={set("floor_number")} /></div>
+            <div><label style={{ fontSize: "var(--fs-sm)", fontWeight: 800, color: "var(--ink-2)" }}>{t("apt")}</label><input className="input" value={f.apartment_number} onChange={set("apartment_number")} /></div>
+          </div>
+        </div>
+      )}
+
+      <div className="block">
+        <div className="lbl">{t("payment")}</div>
+        {ordered.map((m) => (
+          <button key={m} className={"pay" + (pay === m ? " on" : "")} onClick={() => setPay(m)} style={{ width: "100%" }}>
+            <span className="ico">{m === "cash" ? "💵" : m === "card" ? "💳" : "📱"}</span>
+            <span style={{ flex: 1, textAlign: "start" }}>
+              <span className="nm" style={{ display: "block" }}>{m === "cash" ? cashLabel : t(m)}</span>
+              <span className="ds">{m === "cash" ? cashDesc : t(m + "_desc")}</span>
+            </span>
+            <span className="radio" />
+          </button>
+        ))}
+        {pay !== "cash" && <div className="note" style={{ marginTop: "var(--sp-2)" }}>🤍 {t("refund_note")}</div>}
+      </div>
+
+      <div className="block">
+        <div className="lbl">{t("coupon")}</div>
+        <div style={{ display: "flex", gap: "var(--sp-2)" }}>
+          <input className="input" style={{ flex: 1 }} value={f.coupon_code} dir="ltr" placeholder={t("coupon_ph")}
+            onChange={(e) => { setF({ ...f, coupon_code: e.target.value }); if (!e.target.value.trim()) setApplied(""); }}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(); } }} />
+          <button className="btn ghost" style={{ width: "auto", padding: "0 16px" }} disabled={couponBusy} onClick={applyCoupon}>
+            {couponBusy ? t("coupon_checking") : t("coupon_apply")}
+          </button>
+        </div>
+        {!f.coupon_code.trim() && <div className="mute" style={{ fontSize: "var(--fs-xs)", marginTop: "var(--sp-2)" }}>{t("coupon_hint")}</div>}
+        {couponBusy && <div className="mute" style={{ fontSize: "var(--fs-xs)", marginTop: "var(--sp-2)" }}>{t("coupon_checking")}</div>}
+        {couponChecked && coupon && coupon.ok && (
+          <div style={{ marginTop: "var(--sp-2)", color: "var(--ok-strong)", fontWeight: 700 }}>✅ {t("coupon_ok")} {money(coupon.discount, t)}</div>
+        )}
+        {couponChecked && coupon && !coupon.ok && (
+          <div className="err" style={{ marginTop: "var(--sp-2)" }}>❌ {t(coupon.error) !== coupon.error ? t(coupon.error) : t("INVALID_COUPON")}</div>
+        )}
+        {qErr && <div className="err" style={{ marginTop: "var(--sp-2)" }}>{qErr}</div>}
+        <div className="lbl" style={{ marginTop: "var(--sp-3)" }}>{t("notes_order")}</div>
+        <textarea className="input" rows={2} value={f.customer_notes} onChange={set("customer_notes")} placeholder={t("notes_order_ph")} />
+      </div>
+
+      <div className="sum">
+        <MoneyRow label={t("subtotal")} value={money(q ? q.subtotal : subtotal, t)} />
+        <MoneyRow label={t("service_fee")} value={money(q ? q.service_fee : fee, t)} />
+        {q && Number(q.tax) > 0 && <MoneyRow label={t("tax")} value={money(q.tax, t)} />}
+        {type === "delivery" && <MoneyRow label={t("delivery")} value={q ? money(q.delivery_fee, t) : "—"} />}
+        {q && Number(q.discount) > 0 && <MoneyRow label={t("discount")} value={"− " + money(q.discount, t)} style={{ color: "var(--ok-strong)", fontWeight: 800 }} />}
+        <MoneyRow total label={t("total")} value={money(total, t)} />
+        {pay === "cash" && <div className="note" style={{ marginTop: "var(--sp-2)" }}>💵 {cashLabel} — {cashDesc}</div>}
+        {q && Array.isArray(q.discount_notes) && q.discount_notes.map((n, i) => <div key={i} className="note" style={{ marginTop: "var(--sp-2)" }}>🏷️ {t("disc_needs_min")} {n.text_ar} {t("disc_needs_min2")} {money(n.min_order_amount, t)}</div>)}
+        {(minGap || minNeed > 0) && (
+          <div className="err" style={{ marginTop: "var(--sp-2)" }}>
+            ⚠️ {t("min_order")} {money(minGap ? minGap.min : q.min_order, t)} — {t("min_order_short")} {money(minGap ? minGap.missing : minNeed, t)}
+          </div>
+        )}
+      </div>
+
+      {err && <div className="err">{err}</div>}
+      <button className="btn" style={{ marginTop: "var(--sp-3)" }} disabled={busy || minNeed > 0 || !!minGap || closed} onClick={submit}>
+        {busy ? t("working") : pay === "cash" ? t("place") + " · " + money(total, t) : t("place_pay") + " · " + money(total, t)}
+      </button>
+    </Sheet>
   );
 }

@@ -7,6 +7,7 @@ import { useLang, money } from "../../lib/i18n";
 import PayScreen from "../../components/PayScreen";
 import OrderPushCard from "../../components/push/OrderPushCard";
 import { statusChanged, playAlert, unlockAlerts } from "../../lib/alerts";
+import MoneyRow from "../../components/ui/MoneyRow";
 
 const FLOW = ["new", "confirmed", "preparing", "ready", "out_for_delivery", "delivered"];
 const ICON = { new: "🧾", confirmed: "✅", preparing: "👨‍🍳", ready: "🔔", out_for_delivery: "🛵", delivered: "🎉", cancelled: "✕" };
@@ -385,12 +386,12 @@ function View() {
             </div>
           ))}
           <div className="sum" style={{ marginTop: "var(--sp-3)", border: 0, padding: 0 }}>
-            {o.subtotal != null && <div className="r"><span>{t("subtotal")}</span><span>{money(o.subtotal, t)}</span></div>}
-            {o.service_fee != null && <div className="r"><span>{t("service_fee")}</span><span>{money(o.service_fee, t)}</span></div>}
-            {Number(o.tax_amount) > 0 && <div className="r"><span>{t("tax")}</span><span>{money(o.tax_amount, t)}</span></div>}
-            {Number(o.delivery_fee) > 0 && <div className="r"><span>{t("delivery")}</span><span>{money(o.delivery_fee, t)}</span></div>}
-            {Number(o.coupon_discount) > 0 && <div className="r"><span>{t("discount")}</span><span>−{money(o.coupon_discount, t)}</span></div>}
-            <div className="r total"><span>{t("total")}</span><span data-testid="total">{money(o.total, t)}</span></div>
+            {o.subtotal != null && <MoneyRow label={t("subtotal")} value={money(o.subtotal, t)} />}
+            {o.service_fee != null && <MoneyRow label={t("service_fee")} value={money(o.service_fee, t)} />}
+            {Number(o.tax_amount) > 0 && <MoneyRow label={t("tax")} value={money(o.tax_amount, t)} />}
+            {Number(o.delivery_fee) > 0 && <MoneyRow label={t("delivery")} value={money(o.delivery_fee, t)} />}
+            {Number(o.coupon_discount) > 0 && <MoneyRow label={t("discount")} value={"−" + money(o.coupon_discount, t)} />}
+            <MoneyRow total label={t("total")} value={money(o.total, t)} testId="total" />
           </div>
           <div className="between" style={{ marginTop: "var(--sp-2)" }}>
             <span className="mute">{t("payment_state")}</span>

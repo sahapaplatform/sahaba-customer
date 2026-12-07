@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Scrim from "./Scrim";
+import Sheet from "../ui/Sheet";
 
 // Sticky text tabs: the active tab (set by scroll position) has an underline and is kept in view by
 // scrolling the tab bar (works in RTL). The list button at the end opens a sheet with every section
@@ -31,22 +31,18 @@ export default function CategoryNav({ cats, active, onJump, t }) {
         </div>
       </nav>
       {open ? (
-        <Scrim onClose={() => setOpen(false)}>
-          <div className="sheet secsheet" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
-            <div className="grab" />
-            <div className="head"><h2>{title}</h2><button className="x" aria-label="close" onClick={() => setOpen(false)}>✕</button></div>
-            <ul className="seclist">
-              {cats.map((c) => (
-                <li key={c.id}>
-                  <button className={active === c.id ? "on" : ""} onClick={() => { setOpen(false); onJump(c.id); }}>
-                    <span className="sl-name">{c.name}</span>
-                    <span className="sl-n">{c.items.length}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Scrim>
+        <Sheet onClose={() => setOpen(false)} className="secsheet" title={title} dialog label={title} closeClass="x" closeAria="close" bodyClass={null}>
+          <ul className="seclist">
+            {cats.map((c) => (
+              <li key={c.id}>
+                <button className={active === c.id ? "on" : ""} onClick={() => { setOpen(false); onJump(c.id); }}>
+                  <span className="sl-name">{c.name}</span>
+                  <span className="sl-n">{c.items.length}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Sheet>
       ) : null}
     </>
   );

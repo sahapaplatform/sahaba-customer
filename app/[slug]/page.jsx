@@ -11,7 +11,7 @@ import CategoryNav from "../../components/menu/CategoryNav";
 import CouponStrip from "../../components/menu/CouponStrip";
 import MenuItemCard from "../../components/menu/MenuItemCard";
 import ItemSheet from "../../components/menu/ItemSheet";
-import Scrim from "../../components/menu/Scrim";
+import Sheet from "../../components/ui/Sheet";
 import CartSheet from "../../components/menu/CartSheet";
 import CheckoutSheet from "../../components/menu/CheckoutSheet";
 import MyOrdersButton from "../../components/MyOrdersButton";
@@ -352,22 +352,17 @@ export default function Page() {
 
       {pick && <ItemSheet item={pick} t={t} readOnly={!r.is_open_for_orders || pick.is_available === false} onClose={dismissSheets} onAdd={(l) => { if (r.is_open_for_orders) addLine(l); }} />}
       {switchReq && (
-        <Scrim onClose={dismissSheets}>
-          <div className="sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="grab" />
-            <div className="head">
-              <div><h2>{t("cart_other_t")}</h2></div>
-              <button className="close" onClick={dismissSheets}>✕</button>
-            </div>
-            <div className="body">
-              <p style={{ margin: 0 }}>{switchReq.owner.name ? (<>{t("cart_other_from")} <b>{switchReq.owner.name}</b>. </>) : null}{t("cart_other_s")}</p>
-            </div>
-            <div className="foot" style={{ display: "flex", gap: "var(--sp-3)" }}>
-              <button className="btn" style={{ flex: 1 }} onClick={() => { try { store.del("menue:cart:" + switchReq.owner.slug); store.del(OWNER_KEY); } catch {} const run = switchReq.run; setSwitchReq(null); run(); }}>{t("cart_other_yes")}</button>
-              <button className="btn ghost" style={{ flex: 1 }} onClick={dismissSheets}>{t("cart_other_no")}</button>
-            </div>
-          </div>
-        </Scrim>
+        <Sheet
+          onClose={dismissSheets}
+          left={<div><h2>{t("cart_other_t")}</h2></div>}
+          footStyle={{ display: "flex", gap: "var(--sp-3)" }}
+          foot={<>
+            <button className="btn" style={{ flex: 1 }} onClick={() => { try { store.del("menue:cart:" + switchReq.owner.slug); store.del(OWNER_KEY); } catch {} const run = switchReq.run; setSwitchReq(null); run(); }}>{t("cart_other_yes")}</button>
+            <button className="btn ghost" style={{ flex: 1 }} onClick={dismissSheets}>{t("cart_other_no")}</button>
+          </>}
+        >
+          <p style={{ margin: 0 }}>{switchReq.owner.name ? (<>{t("cart_other_from")} <b>{switchReq.owner.name}</b>. </>) : null}{t("cart_other_s")}</p>
+        </Sheet>
       )}
 
       {showCart && (
