@@ -35,6 +35,7 @@
 | --- | --- | --- |
 | الكمية، الحذف عند الصفر، والإجمالي | `features/cart/useCart.js` + `features/cart/CartSheet.jsx` | لقطة `s1-cart` |
 | توصيل/استلام حسب المتجر ونقطة العميل | `core/lib/card.js` + `features/checkout/CheckoutSheet.jsx` | تست `card` |
+| متجر استلام فقط (`accepts_delivery = false`): تنبيه «استلام من المكان فقط» فوق طريقة الاستلام، بدل ما زرار التوصيل يختفي من غير تفسير | `features/checkout/CheckoutSheet.jsx` | لقطة `s26-pickup-only` |
 | أقل طلب: التحذير جنب «المجموع» اللي بيتحسب عليه، بنص «قبل التوصيل والرسوم» | `features/checkout/CheckoutSheet.jsx` | لقطة `s15-pay-cash` |
 | طرق الدفع: اللي رجع من السيرفر بس، غير المتاح مبيظهرش، سطر محايد لو طريقة واحدة، وحالة «مش متاح دلوقتي» بزرار إعادة محاولة | `core/lib/pay.js` + `features/checkout/CheckoutSheet.jsx` | تست `payment-methods` + لقطات `s15-pay-*` |
 | الزرار المقفول شكله مقفول (رمادي) والمفتوح أخضر | `app/globals.css` (`.btn.off`) | لقطتا `s15-pay-cash` (مقفول) و `s16-pay-card-ok` (مفتوح) |

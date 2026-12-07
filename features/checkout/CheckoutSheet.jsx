@@ -220,6 +220,9 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
         onApply={(p) => { onPoint(p); setMapOpen(false); setErr(""); }} onClose={() => setMapOpen(false)} />}
     >
       {closed && <div className="note" role="status" style={{ marginBottom: "var(--sp-3)" }}>⚠️ {t("closed")}</div>}
+      {!ds.enabled && (
+        <div className="note" role="status" style={{ marginBottom: "var(--sp-3)" }}>🏬 {t("pickup_only")}</div>
+      )}
       {ds.enabled && outOfRange && (
         <div className="note" role="status" style={{ marginBottom: "var(--sp-3)" }}>🛵 {t("out_of_range_short")} — {t("pickup_only")}</div>
       )}
