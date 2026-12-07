@@ -101,8 +101,9 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
   // مفيش تقدير محلي للفلوس: كل رقم بيظهر بعد ما الاقتباس يوصل، عشان رقمين مختلفين لنفس الطلب بيكسرا ثقة العميل
   const serverTotal = q ? Number(q.total) : null;
   const total = serverTotal;
-  // الزرار مقفول: شغال/مفيش طريقة دفع/أقل من الحد الأدنى/المتجر مقفول
-  const blocked = busy || noPay || minNeed > 0 || !!minGap || closed;
+  // الزرار مقفول: شغال/مفيش طريقة دفع/أقل من الحد الأدنى/المتجر مقفول/مفيش اقتباس.
+  // من غير اقتباس مفيش إجمالي معروض، فمينفعش العميل يتخوّل لدفع وهو مش شايف رقم.
+  const blocked = busy || noPay || minNeed > 0 || !!minGap || closed || !q;
   const totalTxt = total != null ? " · " + money(total, t) : "";
   // الاقتباس لو اتأخر أكتر من ثانية بنعرض skeleton بدل النص الثابت، عشان الشيك أوت مايبانش واقف
   const amount = (v) => (v != null ? money(v, t) : qErr ? "—" : slow ? <span className="skel skel-amt" aria-hidden="true" /> : t("calc_at_confirm"));
