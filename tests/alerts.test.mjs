@@ -46,7 +46,7 @@ test("صفحة الطلب: صوت تنبيه عند تغيّر الحالة + ف
 });
 
 test("كارت الإشعارات: \"مش دلوقتي\" بيسكت الطلب ده بس", () => {
-  const card = readFileSync(new URL("../components/push/OrderPushCard.jsx", import.meta.url), "utf8");
+  const card = readFileSync(new URL("../features/orders/OrderPushCard.jsx", import.meta.url), "utf8");
   assert.match(card, /const OFF = \(id\) => "menue:push:off:" \+ id/);
   assert.doesNotMatch(card, /store\.get\(OFF\)/);
 });

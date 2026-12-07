@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Sheet from "../ui/Sheet";
+import Sheet from "../../components/ui/Sheet";
 import { CatItem, catName } from "./FoodCats";
 
 // شيت كل التصنيفات: شبكة دواير، زرار إغلاق، "اختيار الكل" بيلغي التحديد، و"عرض النتائج" بيطبق.

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
-import Sheet from "../ui/Sheet";
+import Sheet from "../../components/ui/Sheet";
 import { addState, eff, hasSale } from "../../lib/price";
 
 // Item detail sheet: size, extras, notes and quantity, opened from a menu item.

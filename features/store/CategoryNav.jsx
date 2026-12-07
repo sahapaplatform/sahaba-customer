@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Sheet from "../ui/Sheet";
+import Sheet from "../../components/ui/Sheet";
 
 // Sticky text tabs: the active tab (set by scroll position) has an underline and is kept in view by
 // scrolling the tab bar (works in RTL). The list button at the end opens a sheet with every section

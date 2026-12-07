@@ -6,7 +6,7 @@ import { deliverySettings, minOrderGap } from "../../lib/card";
 import Sheet from "../../components/ui/Sheet";
 import MoneyRow from "../../components/ui/MoneyRow";
 import PayScreen from "../../components/PayScreen";
-import PointSheet from "../../components/home/PointSheet";
+import PointSheet from "../home/PointSheet";
 
 // Checkout sheet: order type, customer details, address, payment, coupon and totals.
 // Totals always come from the server quote, so they match what the order will use.

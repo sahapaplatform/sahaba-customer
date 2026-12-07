@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { getOrder, getMenu, img, payOrder, cancelOrder, switchMethod, markReceived, store, addActiveOrder, removeActiveOrder, upsertDeviceOrder, deviceOrders, orderToken, isFinished, markOrdersSeen } from "../../lib/api";
 import { useLang, money } from "../../lib/i18n";
 import PayScreen from "../../components/PayScreen";
-import OrderPushCard from "../../components/push/OrderPushCard";
+import OrderPushCard from "../../features/orders/OrderPushCard";
 import { statusChanged, playAlert, unlockAlerts } from "../../lib/alerts";
 import MoneyRow from "../../components/ui/MoneyRow";
 

@@ -2,7 +2,7 @@
 import { discStyle } from "../../lib/price";
 import { adChip, branchLabel, nameBadge, planBadge } from "../../lib/chip";
 import { HEADER_CLOSING_MINUTES, clockTime, closingAt, deliveryFeeNote, deliverySettings, discountBadges, minOrder, payMethods } from "../../lib/card";
-import PayIcons from "../PayIcons";
+import PayIcons from "../../components/PayIcons";
 import { img } from "../../lib/api";
 import { money, num } from "../../lib/i18n";
 import { nameParts } from "../../lib/nameparts";
