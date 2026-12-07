@@ -32,6 +32,8 @@ export default function Page() {
   const [pick, setPick] = useState(null);
   // سلة من مطعم واحد: لو فيه سلة محفوظة من مطعم تاني والعميل بيضيف من هنا، بنسأله الأول
   const [switchReq, setSwitchReq] = useState(null);
+  // صنف خلص وهو في السلة: بنشيله ونقول للعميل، بدل ما يوصله رفض من الخادم وقت الطلب
+  const [soldOut, setSoldOut] = useState("");
   const [showCart, setShowCart] = useState(false);
   const [showCheckout, setShowCheckout] = useState(false);
   const draftKey = "menue:checkout:" + slug;
@@ -199,7 +201,9 @@ export default function Page() {
     if (!menu) return;
     setCart((c) => {
       let changed = false;
-      const next = c.map((l) => { const u = lineUnit(menu, l); if (u != null && Math.abs(u - l.unit) > 0.001) { changed = true; return { ...l, unit: u }; } return l; });
+      // الصنف اللي بقى غير متاح (أو اتشال من المنيو) بيتشال من السلة، والعميل بيشوف سبب واضح
+      const kept = c.filter((l) => { const ok = availOf(l.item_id); if (!ok) { changed = true; setSoldOut(t("item_unavailable")); } return ok; });
+      const next = kept.map((l) => { const u = lineUnit(menu, l); if (u != null && Math.abs(u - l.unit) > 0.001) { changed = true; return { ...l, unit: u }; } return l; });
       return changed ? next : c;
     });
   }, [menu]);
@@ -238,7 +242,13 @@ export default function Page() {
     return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf); };
   }, [menu]);
 
+  // توفر الصنف من المنيو الحي: الصنف المقفول مايتضافش للسلة من أي مسار (كارت، شيت، أو سلة قديمة)
+  const availOf = (itemId) => {
+    for (const c of (menu && menu.categories) || []) for (const i of c.items || []) if (i.id === itemId) return i.is_available !== false;
+    return false;
+  };
   const addLine = (line) => {
+    if (!availOf(line.item_id)) { setSoldOut(t("item_unavailable")); return; }
     if (cart.length === 0) { const o = otherCart(); if (o) { setSwitchReq({ owner: o, run: () => addLine(line) }); return; } }
     setCart((c) => {
       const k = line.item_id + "|" + (line.variant_id || "") + "|" + line.mods.slice().sort().join(",") + "|" + (line.notes || "");
@@ -252,6 +262,7 @@ export default function Page() {
   // card stepper: simple items add straight to the cart; items with sizes/extras go through the detail sheet.
   // returns true when the stepper should open (a line was added), false when the sheet opened instead.
   const quickInc = (it, firstTap) => {
+    if (it.is_available === false) { setSoldOut(t("item_unavailable")); return false; }
     if (hasOptions(it)) {
       const last = cart.filter((l) => l.item_id === it.id).slice(-1)[0];
       if (last && !firstTap) { setCart((c) => c.map((x) => (x.key === last.key ? { ...x, qty: x.qty + 1 } : x))); return true; }
@@ -288,6 +299,12 @@ export default function Page() {
 
   return (
     <main className="app">
+      {soldOut ? (
+        <div className="soldoutbar" role="status">
+          <span>{soldOut}</span>
+          <button type="button" aria-label="close" onClick={() => setSoldOut("")}>✕</button>
+        </div>
+      ) : null}
       <div className="topbar"><div className="in">
         <div className="brand">
           <div className="ava">{r.logo_url ? <img src={r.logo_url} alt="" /> : r.name.slice(0, 1)}</div>
@@ -332,7 +349,7 @@ export default function Page() {
         </div>
       )}
 
-      {pick && <ItemSheet item={pick} t={t} readOnly={!r.is_open_for_orders} onClose={dismissSheets} onAdd={(l) => { if (r.is_open_for_orders) addLine(l); }} />}
+      {pick && <ItemSheet item={pick} t={t} readOnly={!r.is_open_for_orders || pick.is_available === false} onClose={dismissSheets} onAdd={(l) => { if (r.is_open_for_orders) addLine(l); }} />}
       {switchReq && (
         <Scrim onClose={dismissSheets}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>

@@ -205,6 +205,8 @@ function View() {
   const steps = o.status === "cancelled" ? [] : flow.filter((s) => !(o.order_type === "pickup" && s === "out_for_delivery"));
   const cash = o.payment_method === "cash";
   const paid = o.payment_status === "paid";
+  // دفعة وصلت بمبلغ/عملة مش مطابقين: مش نجاح ومش فشل — تحت المراجعة، والطلب مش هيتحضّر لحد ما تخلص
+  const review = o.payment_status === "under_review";
   const unpaidNew = !cash && !paid && o.status === "new"; // طلب أونلاين لسه ماتدفعش: مش طلب عادي، ده محتاج يتدفع أو يتلغي
   const failedPay = o.payment_status === "failed";
   const confirming = fromPay && !cash && !paid && !failedPay && o.status !== "cancelled" && !gaveUp;
@@ -222,11 +224,11 @@ function View() {
 
       <section className="status-hero">
         <div className="num">{o.order_type === "pickup" ? "🏬 " + t("pickup") : "🛵 " + t("delivery_t")}</div>
-        <h1>{unpaidNew ? t("pay_pending_t") : t("s_" + o.status)}</h1>
-        <p style={{ opacity: 0.82, marginTop: "var(--sp-1)", fontSize: "var(--fs-sm)" }}>{unpaidNew ? t("pay_pending_s") : t("d_" + o.status)}</p>
+        <h1>{review ? t("pay_review") : unpaidNew ? t("pay_pending_t") : t("s_" + o.status)}</h1>
+        <p style={{ opacity: 0.82, marginTop: "var(--sp-1)", fontSize: "var(--fs-sm)" }}>{review ? t("pay_review_s") : unpaidNew ? t("pay_pending_s") : t("d_" + o.status)}</p>
         {o.status === "cancelled" && o.cancellation_reason && <p style={{ marginTop: "var(--sp-2)", fontSize: "var(--fs-sm)", fontWeight: 700 }}>{t("cancel_reason_l")}: {cancelReasonText(o.cancellation_reason, t)}</p>}
         <div style={{ marginTop: "var(--sp-3)", display: "flex", gap: "var(--sp-2)", flexWrap: "wrap" }}>
-          {o.status === "cancelled" ? <span className="pill bad">{t("s_cancelled")}</span> : unpaidNew ? <span className="pill warn">💳 {t("pay_incomplete")}</span> : <span className="pill live">● {t("live")}</span>}
+          {o.status === "cancelled" ? <span className="pill bad">{t("s_cancelled")}</span> : review ? <span className="pill warn">⏳ {t("pay_review")}</span> : unpaidNew ? <span className="pill warn">💳 {t("pay_incomplete")}</span> : <span className="pill live">● {t("live")}</span>}
           {cash && !paid ? <span className="pill warn">💵 {o.order_type === "delivery" ? t("cash_due_d") : t("cash_due")}</span> : paid ? <span className="pill ok">✓ {t("paid")}</span> : null}
         </div>
       </section>
@@ -298,7 +300,7 @@ function View() {
         </div>
       )}
 
-      {!cash && !paid && !confirming && o.status !== "cancelled" && (() => {
+      {!cash && !paid && !review && !confirming && o.status !== "cancelled" && (() => {
         const opts = (data.payment_methods && data.payment_methods.length ? data.payment_methods : [o.payment_method]).filter((m, i, a) => a.indexOf(m) === i);
         if (!opts.includes(o.payment_method)) opts.unshift(o.payment_method);
         const cur = sel && opts.includes(sel) ? sel : o.payment_method;
