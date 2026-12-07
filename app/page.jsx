@@ -2,6 +2,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLang } from "../lib/i18n";
 import { adClick, fcatsKey, getAdsPick, getFoodCategories, getRestaurants, getStoreTypes, peek, restKey, stypesKey } from "../lib/api";
+import { adBlockItems } from "../lib/ads";
 import RestaurantCard from "../components/home/RestaurantCard";
 import AdsRow from "../components/home/AdsRow";
 import { dragScroll } from "../lib/dragscroll";
@@ -239,11 +240,10 @@ export default function Home() {
   }, [shownKey, catsKey, activeCat, point && point.lat, point && point.lng]);
   // الصف الكامل للمتجر من القايمة نفسها (فيه الرسوم والحالة والخصومات) بدل الحقول المختصرة من ads/pick
   const byId = useMemo(() => new Map(shown.map((r) => [r.id, r])), [shown]);
-  const adItems = useMemo(
-    () => ads.map((x) => ({ campaign_id: x.campaign_id, r: byId.get(x.restaurant.id) || x.restaurant })),
-    [ads, byId]
-  );
-  const adIds = useMemo(() => new Set(ads.map((x) => x.restaurant.id)), [ads]);
+  // المتجر المقفول مبيظهرش فى البلوك خالص (lib/ads.js): البلوك بياخد صفوف القايمة الفاتحة بس
+  const adItems = useMemo(() => adBlockItems(ads, byId), [ads, byId]);
+  // اللى اتشال من البلوك (متجر مقفول) مبيتشالش من القايمة العادية
+  const adIds = useMemo(() => new Set(adItems.map((x) => x.r.id)), [adItems]);
   // المتجر المميز مبيتكررش فى القايمة العادية: بيتشال منها فى العميل بالـid
   const plain = useMemo(() => shown.filter((r) => !adIds.has(r.id)), [shown, adIds]);
 

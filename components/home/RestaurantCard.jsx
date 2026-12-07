@@ -52,12 +52,17 @@ export default function RestaurantCard({ r, t, lang, variant = "row", onPick }) 
   return (
     <Link href={"/" + r.slug} prefetch className={"rc" + (compact ? " rc-compact" : "") + (open ? "" : " rc-off") + (busy ? " rc-busy" : "")} onClick={() => { if (onPick) onPick(); }}>
       <div className="rc-tile">
-        {cover ? (
+        {/* كارت الإعلان بيعرض الشعار بدل الغلاف (قرار أحمد ٧ ديسمبر)، والغلاف بديل لو مفيش شعار */}
+        {compact ? (
+          r.logo_url ? (
+            <img className="rc-tile-logo" src={img(r.logo_url, 300)} alt="" loading="lazy" />
+          ) : cover ? (
+            <img src={img(cover, 400)} alt="" loading="lazy" />
+          ) : (
+            <div className="rc-tile-init" aria-hidden="true">{(r.name.replace(/^\s*\[[^\]]*\]\s*/, "").replace(/^[^\p{L}\p{N}]+/u, "") || r.name).slice(0, 1)}</div>
+          )
+        ) : cover ? (
           <img src={img(cover, 400)} alt="" loading="lazy" />
-        ) : compact && r.logo_url ? (
-          <img className="rc-tile-logo" src={img(r.logo_url, 200)} alt="" loading="lazy" />
-        ) : compact ? (
-          <div className="rc-tile-init" aria-hidden="true">{(r.name.replace(/^\s*\[[^\]]*\]\s*/, "").replace(/^[^\p{L}\p{N}]+/u, "") || r.name).slice(0, 1)}</div>
         ) : (
           <div className="rc-ph" aria-hidden="true" />
         )}
