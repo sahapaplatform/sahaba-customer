@@ -2,8 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { getOrder, deviceOrders, upsertDeviceOrder, isFinished, flagStatusChanges, unseenOrders } from "../../lib/api";
-import { useLang } from "../../lib/i18n";
+import { getOrder, deviceOrders, upsertDeviceOrder, isFinished, flagStatusChanges, unseenOrders } from "../../core/lib/api";
+import { useLang } from "../../core/lib/i18n";
 
 // Floating "طلباتي" button: the single entry to the orders this device placed. The badge counts
 // orders still on their way. While any of them is on this page it checks their status every 12s;

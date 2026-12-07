@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { img } from "../../lib/api";
-import { money } from "../../lib/i18n";
-import { itemFrom } from "../../lib/price";
+import { img } from "../../core/lib/api";
+import { money } from "../../core/lib/i18n";
+import { itemFrom } from "../../core/lib/price";
 
 // One menu item row: name, description, price, and the thumbnail with the quantity control on it.
 // Control states: round "+" (nothing in cart) -> pill stepper (just touched) -> round count badge (after 2s idle).

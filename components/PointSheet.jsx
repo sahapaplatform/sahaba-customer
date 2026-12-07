@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import Sheet from "../../components/ui/Sheet";
+import Sheet from "./ui/Sheet";
 import MapPicker from "./MapPicker";
-import { DEFAULT_CENTER, gpsPosition } from "../../lib/point";
+import { DEFAULT_CENTER, gpsPosition } from "../core/lib/point";
 
 // شيت "موقعك": خريطة فيها دبوس العميل. بيفتح على موقعه من الـ GPS، والعميل يسحب الدبوس لو المكان غلط،
 // وبعدين يدوس "تأكيد". مفيش اختيار من قوايم. مستخدم في الرئيسية وفي الشيك أوت.

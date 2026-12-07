@@ -1,11 +1,11 @@
 "use client";
-import { nameParts } from "../../lib/nameparts";
+import { nameParts } from "../../core/lib/nameparts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { getMenu, peek, store, tab } from "../../lib/api";
-import { useLang, money } from "../../lib/i18n";
-import { discHighlight } from "../../lib/price";
+import { getMenu, peek, store, tab } from "../../core/lib/api";
+import { useLang, money } from "../../core/lib/i18n";
+import { discHighlight } from "../../core/lib/price";
 import RestaurantHeader from "../../features/store/RestaurantHeader";
 import CategoryNav from "../../features/store/CategoryNav";
 import CouponStrip from "../../features/store/CouponStrip";
@@ -16,9 +16,9 @@ import CartSheet from "../../features/cart/CartSheet";
 import CheckoutSheet from "../../features/checkout/CheckoutSheet";
 import MyOrdersButton from "../../features/orders/MyOrdersButton";
 import InstallButton from "../../features/pwa/InstallButton";
-import { getPoint, gpsPosition, savePoint } from "../../lib/point";
-import { eff, lineUnit } from "../../lib/price";
-import { minOrder } from "../../lib/card";
+import { getPoint, gpsPosition, savePoint } from "../../core/lib/point";
+import { eff, lineUnit } from "../../core/lib/price";
+import { minOrder } from "../../core/lib/card";
 
 const EMOJI = ["🍔", "🍗", "🍟", "🥤", "🍰", "🍕", "🥗", "🌮", "🍜", "☕"];
 

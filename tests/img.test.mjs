@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { img } from "../lib/api.js";
+import { img } from "../core/lib/api.js";
 
 const S = "https://tarcvpgbkznnpsnyxuth.supabase.co/storage/v1/object/public/menu-media/m/a.jpg";
 test("storage photos go through the optimizer at a fitting width", () => {

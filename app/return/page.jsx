@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useLang } from "../../lib/i18n";
-import { store } from "../../lib/api";
+import { useLang } from "../../core/lib/i18n";
+import { store } from "../../core/lib/api";
 import PayScreen from "../../components/PayScreen";
 export default function Return() {
   const { t } = useLang();

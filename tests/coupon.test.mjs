@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { couponCards, PLATFORM_LOGO } from "../lib/coupon.js";
+import { couponCards, PLATFORM_LOGO } from "../core/lib/coupon.js";
 
 const T = { coupon_all_menu: "على كل المنيو", coupon_some_items: "على منتجات مختارة", coupon_until: "حتى" };
 const t = (k) => T[k] || k;

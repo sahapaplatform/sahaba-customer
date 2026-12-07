@@ -1,5 +1,5 @@
 "use client";
-import { useSheetLock } from "../../lib/sheet-lock";
+import { useSheetLock } from "../../core/lib/sheet-lock";
 
 // الخلفية المعتمة تحت أي شيت. بتقفل السحب-للتحديث وقت ما شيت مفتوح، وبتقفل الشيت لما تدوس برّه.
 export default function Scrim({ children, onClose }) {

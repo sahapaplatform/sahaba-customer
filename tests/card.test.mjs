@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { HEADER_CLOSING_MINUTES, MAX_DISCOUNTS, cardDeliveryFee, clockTime, closingAt, closingSoon, deliveryFeeNote, deliverySettings, discountBadges, minOrder, minOrderGap, openingAt, payMethods } from "../lib/card.js";
+import { HEADER_CLOSING_MINUTES, MAX_DISCOUNTS, cardDeliveryFee, clockTime, closingAt, closingSoon, deliveryFeeNote, deliverySettings, discountBadges, minOrder, minOrderGap, openingAt, payMethods } from "../core/lib/card.js";
 
 const d = (ar, en) => ({ text_ar: ar, text_en: en });
 

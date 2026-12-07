@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { chipStyle, hexToRgba, adChip } from "../lib/chip.js";
+import { chipStyle, hexToRgba, adChip } from "../core/lib/chip.js";
 
 test("hexToRgba: opaque and alpha hex colors", () => {
   assert.equal(hexToRgba("#112233"), "rgba(17,34,51,1.000)");
@@ -34,7 +34,7 @@ test("adChip: empty text means no chip; text picks the language with fallback", 
   assert.equal(adChip(r, "ar").style.background, "#ff0000");
 });
 
-import { planBadge } from "../lib/chip.js";
+import { planBadge } from "../core/lib/chip.js";
 
 test("planBadge: language-aware text, colors only when valid, empty means none", () => {
   const r = { plan_badge: { plan_badge_text_ar: "برو", plan_badge_text_en: "Pro", plan_badge_color: "#112233", plan_badge_text_color: "#ffffff" } };

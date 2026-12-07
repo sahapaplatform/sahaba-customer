@@ -1,9 +1,9 @@
 "use client";
 import { useState } from "react";
-import { img } from "../../lib/api";
-import { money } from "../../lib/i18n";
+import { img } from "../../core/lib/api";
+import { money } from "../../core/lib/i18n";
 import Sheet from "../../components/ui/Sheet";
-import { addState, eff, hasSale } from "../../lib/price";
+import { addState, eff, hasSale } from "../../core/lib/price";
 
 // Item detail sheet: size, extras, notes and quantity, opened from a menu item.
 export default function ItemSheet({ item, onClose, onAdd, t, readOnly }) {

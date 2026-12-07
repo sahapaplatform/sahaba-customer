@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { isStandalone, installHint, versionChanged } from "../../lib/pwa";
-import { useLang } from "../../lib/i18n";
+import { isStandalone, installHint, versionChanged } from "../../core/lib/pwa";
+import { useLang } from "../../core/lib/i18n";
 
 // أساس الـPWA في الموقع كله: بيسجّل عامل الخدمة، بيلمّ دعوة تثبيت المتصفح
 // (beforeinstallprompt)، وبيتابع نسخة الموقع عشان يطلّع زرار "فيه تحديث".

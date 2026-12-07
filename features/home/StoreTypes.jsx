@@ -1,5 +1,5 @@
 "use client";
-import { typeName } from "../../lib/storetypes";
+import { typeName } from "../../core/lib/storetypes";
 
 // شريط التصنيف الرئيسي: مطاعم، ماركت، صيدلية، إلكترونيات، ملابس...
 // بيظهر بس لما يبقى فيه أكتر من نوع مفعّل (showTypeBar في lib/storetypes.js).

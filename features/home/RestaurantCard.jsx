@@ -1,12 +1,12 @@
 "use client";
-import { discStyle } from "../../lib/price";
+import { discStyle } from "../../core/lib/price";
 import Link from "next/link";
-import { img } from "../../lib/api";
-import { money } from "../../lib/i18n";
-import { nameParts } from "../../lib/nameparts";
-import { adChip, branchLabel, nameBadge, planBadge } from "../../lib/chip";
-import { cardDeliveryFee, clockTime, deliverySettings, discountBadges, openingAt } from "../../lib/card";
-import { foodCatNames } from "../../lib/cats";
+import { img } from "../../core/lib/api";
+import { money } from "../../core/lib/i18n";
+import { nameParts } from "../../core/lib/nameparts";
+import { adChip, branchLabel, nameBadge, planBadge } from "../../core/lib/chip";
+import { cardDeliveryFee, clockTime, deliverySettings, discountBadges, openingAt } from "../../core/lib/card";
+import { foodCatNames } from "../../core/lib/cats";
 
 // One restaurant row in the home list (RTL): a rounded square cover tile on the right with the logo
 // as a small white box on its top corner, and the details stacked beside it. Every row starts at the

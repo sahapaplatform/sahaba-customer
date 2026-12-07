@@ -1,6 +1,6 @@
 "use client";
-import { couponCards, PLATFORM_LOGO } from "../../lib/coupon";
-import { img } from "../../lib/api";
+import { couponCards, PLATFORM_LOGO } from "../../core/lib/coupon";
+import { img } from "../../core/lib/api";
 
 // Ticket-style discount cards above the menu. One card per active discount; with more than one the strip
 // scrolls sideways and the next card peeks in. The logo on the side says who gives the discount:

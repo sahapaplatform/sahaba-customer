@@ -4,10 +4,10 @@ import { Cairo, Rubik } from "next/font/google";
 const cairo = Cairo({ subsets: ["arabic", "latin"], weight: ["400", "600", "700", "800", "900"], display: "swap", variable: "--font-cairo" });
 // display face for restaurant names: Rubik carries both Arabic and Latin, so mixed names stay even
 const rubik = Rubik({ subsets: ["arabic", "latin"], weight: ["600", "700"], display: "swap", variable: "--font-display" });
-import { LangProvider } from "../lib/i18n";
+import { LangProvider } from "../core/lib/i18n";
 import { PwaProvider, UpdateBanner } from "../features/pwa/PwaProvider";
 import NavMemory from "../components/NavMemory";
-import { PWA_BOOT } from "../lib/pwa-boot";
+import { PWA_BOOT } from "../core/lib/pwa-boot";
 import SplashOut from "../components/SplashOut";
 import { BRAND } from "../core/i18n/static.js";
 import { THEME_COLOR } from "../core/theme/colors.js";

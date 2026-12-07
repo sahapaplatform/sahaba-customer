@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addState, eff, hasSale, itemFrom, lineUnit, discStyle, discHighlight } from "../lib/price.js";
+import { addState, eff, hasSale, itemFrom, lineUnit, discStyle, discHighlight } from "../core/lib/price.js";
 
 test("eff: sale price wins only when lower", () => {
   assert.equal(eff(90, 81), 81);

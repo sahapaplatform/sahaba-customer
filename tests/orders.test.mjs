@@ -8,7 +8,7 @@ global.localStorage = {
   setItem: (k, v) => { mem[k] = String(v); },
   removeItem: (k) => { delete mem[k]; },
 };
-const api = await import("../lib/api.js");
+const api = await import("../core/lib/api.js");
 const { deviceOrders, upsertDeviceOrder, addActiveOrder, removeActiveOrder, removeDeviceOrder, clearFinishedOrders, getProfile, saveProfile, isFinished } = api;
 
 const reset = () => { Object.keys(mem).forEach((k) => delete mem[k]); };

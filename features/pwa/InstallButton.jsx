@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 import { usePwa } from "./PwaProvider";
-import { useSheetLock } from "../../lib/sheet-lock";
-import { useLang } from "../../lib/i18n";
+import { useSheetLock } from "../../core/lib/sheet-lock";
+import { useLang } from "../../core/lib/i18n";
 
 // زرار "ثبت التطبيق" العائم. بيظهر لما المتصفح يسمح بالتثبيت (beforeinstallprompt)،
 // ولو المتصفح مش بيدّي الدعوة (آيفون مثلًا) بيفتح خطوات التثبيت اليدوية.

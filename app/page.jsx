@@ -1,21 +1,21 @@
 "use client";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLang } from "../lib/i18n";
-import { adClick, fcatsKey, getAdsPick, getFoodCategories, getRestaurants, getStoreTypes, peek, restKey, stypesKey } from "../lib/api";
-import { adBlockItems } from "../lib/ads";
+import { useLang } from "../core/lib/i18n";
+import { adClick, fcatsKey, getAdsPick, getFoodCategories, getRestaurants, getStoreTypes, peek, restKey, stypesKey } from "../core/lib/api";
+import { adBlockItems } from "../core/lib/ads";
 import RestaurantCard from "../features/home/RestaurantCard";
 import AdsRow from "../features/home/AdsRow";
-import { dragScroll } from "../lib/dragscroll";
+import { dragScroll } from "../core/lib/dragscroll";
 import { AllFace, CatItem, catName } from "../features/home/FoodCats";
 import FoodCatsSheet from "../features/home/FoodCatsSheet";
 import StoreTypes from "../features/home/StoreTypes";
-import { activeTypes, catsInType, matchesType, pickType, showTypeBar } from "../lib/storetypes";
+import { activeTypes, catsInType, matchesType, pickType, showTypeBar } from "../core/lib/storetypes";
 import PlaceLine from "../features/home/PlaceLine";
-import PointSheet from "../features/home/PointSheet";
+import PointSheet from "../components/PointSheet";
 import MyOrdersButton from "../features/orders/MyOrdersButton";
 import InstallButton from "../features/pwa/InstallButton";
-import { getPoint, gpsPosition, pointQuery, samePoint, savePoint } from "../lib/point";
-import { resumePath } from "../lib/nav";
+import { getPoint, gpsPosition, pointQuery, samePoint, savePoint } from "../core/lib/point";
+import { resumePath } from "../core/lib/nav";
 
 
 // نفس القايمة؟ منع إعادة رسم كل الكروت كل ما الـ poll يرجع نفس البيانات

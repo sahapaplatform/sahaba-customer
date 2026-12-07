@@ -5,23 +5,25 @@
 ## هيكل الكود
 
 ```
-app/                    الصفحات (راوتس) — كل صفحة رفيعة وبتجمّع مكونات
-  page.jsx              الرئيسية: اختيار المحافظة/الحي/المنطقة وقائمة المطاعم
-  [slug]/page.jsx       صفحة المطعم: الهيدر، الأقسام، الأصناف، السلة
-  order/page.jsx        تتبع الطلب
-  return/page.jsx       رجوع الدفع من Paymob
-  layout.jsx            الخطوط، الاتجاه RTL، LangProvider
-components/
-  home/                 مكونات الرئيسية: PlacePicker, RestaurantCard
-  menu/                 مكونات صفحة المطعم: RestaurantHeader, CategoryNav,
-                        MenuItemCard, ItemSheet, CartSheet, CheckoutSheet, Scrim
-lib/
-  api.js                كل نداءات الـ API + التخزين المحلي (localStorage)
-  i18n.js               الترجمة عربي/إنجليزي (LangProvider وt() وmoney)
-  pwa/                  PwaProvider (تسجيل العامل + دعوة التثبيت + شريط التحديث)، InstallButton
-  push/                 OrderPushCard (طلب إذن الإشعارات وربطها بالطلب)
+app/                    الصفحات (راوتس)
+  page.jsx              الرئيسية          [slug]/page.jsx   صفحة المطعم
+  order/page.jsx        تتبع الطلب       orders/page.jsx    طلباتي
+  return/page.jsx       رجوع الدفع        error.jsx  layout.jsx  globals.css
+components/             المشترك بين أكتر من فيتشر
+  ui/                   Sheet · Scrim · MoneyRow
+  PointSheet.jsx  MapPicker.jsx  PayScreen.jsx  PayIcons.jsx  SplashOut.jsx  NavMemory.jsx
+core/
+  api/                  http · endpoints · storage · media — كل نداءات السيرفر
+  i18n/                 ar · en · index — t() وmoney() وLangProvider
+  lib/                  منطق نقي مختبَر: price · card · point · nav · chip · cats · ads
+                        · coupon · storetypes · nameparts · dragscroll · sheet-lock · pwa · alerts · push
+  theme/                tokens.css (كل المتغيرات) · colors.js (ألوان الـJS)
+features/               كل فيتشر في مجلده: home · store · cart · checkout · orders · pwa
+tests/                  node --test
 public/                 الأيقونات والمانيفست (PWA) وsw.js عامل الخدمة
 ```
+
+قاعدة: **مفيش فيتشر بيستورد من فيتشر**. اللي بينهم بيتحط في `components/` أو `core/`.
 
 ## قواعد التوسعة
 

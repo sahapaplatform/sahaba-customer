@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { ACCENT, WHITE } from "../../core/theme/colors.js";
+import { ACCENT, WHITE } from "../core/theme/colors.js";
 import "leaflet/dist/leaflet.css";
 
 // خريطة (Leaflet) فيها دبوس واحد بيتسحب أو بيتحط بالضغط. البلاطات من OpenStreetMap France (مجانية وبدون مفتاح،

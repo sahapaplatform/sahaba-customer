@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { statusChanged, alertPattern, vibratePattern } from "../lib/alerts.js";
+import { statusChanged, alertPattern, vibratePattern } from "../core/lib/alerts.js";
 
 test("statusChanged: أول قراءة للطلب مش تغيير", () => {
   assert.equal(statusChanged(null, "new"), false);

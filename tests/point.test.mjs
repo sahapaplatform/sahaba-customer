@@ -7,7 +7,7 @@ global.localStorage = {
   setItem: (k, v) => { mem[k] = String(v); },
   removeItem: (k) => { delete mem[k]; },
 };
-const { getPoint, savePoint, samePoint, pointQuery } = await import("../lib/point.js");
+const { getPoint, savePoint, samePoint, pointQuery } = await import("../core/lib/point.js");
 const reset = () => Object.keys(mem).forEach((k) => delete mem[k]);
 
 test("no saved point reads as null", () => {

@@ -13,7 +13,7 @@ test("السحب للتحديث شغال على الموقع، ومتقفول ب
 test("الشيت هو اللي بيقفل السحب للتحديث ويفتحه تاني لما يقفل", () => {
   const scrim = readFileSync(new URL("../components/ui/Scrim.jsx", import.meta.url), "utf8");
   assert.match(scrim, /useSheetLock\(\)/);
-  const lock = readFileSync(new URL("../lib/sheet-lock.js", import.meta.url), "utf8");
+  const lock = readFileSync(new URL("../core/lib/sheet-lock.js", import.meta.url), "utf8");
   assert.match(lock, /SHEET_LOCK_CLASS = "sheet-open"/);
   assert.match(lock, /classList\.add\(SHEET_LOCK_CLASS\)/);
   assert.match(lock, /classList\.remove\(SHEET_LOCK_CLASS\)/);

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { rememberPath } from "../lib/nav";
+import { rememberPath } from "../core/lib/nav";
 
 // بيتذكر آخر صفحة جوّه الموقع (بالكويري بتاعها، زي توكن صفحة الطلب) عشان التطبيق المثبت
 // لما يفتح من الأول على "/" يرجع العميل لنفس الصفحة اللي كان فيها بدل الرئيسية.

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { b64urlToBytes, isStandalone, installHint, versionChanged } from "../lib/pwa.js";
+import { b64urlToBytes, isStandalone, installHint, versionChanged } from "../core/lib/pwa.js";
 
 test("b64urlToBytes: VAPID key turns into the 65-byte P-256 point the browser wants", () => {
   const key = "BPVwT5bUKToIYzsj1e63k7zs-VO-h0oLC_qxjzM5fS6VIMr-eh8V9FQ3GNCs3n3CBiczWxjcOKb75fgi8wMftVw";
@@ -61,7 +61,7 @@ test("manifest: installable, Arabic, brand green, 192+512 icons", () => {
 });
 
 test("التثبيت: السكربت اللي في <head> بيمسك الدعوة قبل React ويسجّل العامل بدري", () => {
-  const boot = readFileSync(new URL("../lib/pwa-boot.js", import.meta.url), "utf8");
+  const boot = readFileSync(new URL("../core/lib/pwa-boot.js", import.meta.url), "utf8");
   const src = boot.slice(boot.indexOf("`") + 1, boot.lastIndexOf("`"));
   assert.doesNotThrow(() => new Function(src), "السكربت نفسه سليم");
   assert.match(src, /addEventListener\('beforeinstallprompt'/);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { rememberPath, lastPath, freshLaunch, resumePath, standalone } from "../lib/nav.js";
+import { rememberPath, lastPath, freshLaunch, resumePath, standalone } from "../core/lib/nav.js";
 
 const fakeStore = () => {
   const m = new Map();

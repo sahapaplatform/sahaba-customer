@@ -1,12 +1,12 @@
 "use client";
-import { discStyle } from "../../lib/price";
-import { adChip, branchLabel, nameBadge, planBadge } from "../../lib/chip";
-import { HEADER_CLOSING_MINUTES, clockTime, closingAt, deliveryFeeNote, deliverySettings, discountBadges, minOrder, payMethods } from "../../lib/card";
+import { discStyle } from "../../core/lib/price";
+import { adChip, branchLabel, nameBadge, planBadge } from "../../core/lib/chip";
+import { HEADER_CLOSING_MINUTES, clockTime, closingAt, deliveryFeeNote, deliverySettings, discountBadges, minOrder, payMethods } from "../../core/lib/card";
 import PayIcons from "../../components/PayIcons";
-import { img } from "../../lib/api";
-import { money, num } from "../../lib/i18n";
-import { nameParts } from "../../lib/nameparts";
-import { foodCatNames } from "../../lib/cats";
+import { img } from "../../core/lib/api";
+import { money, num } from "../../core/lib/i18n";
+import { nameParts } from "../../core/lib/nameparts";
+import { foodCatNames } from "../../core/lib/cats";
 
 // Cover + header card of a restaurant page. The two-column header holds the name, tags,
 // categories and address. The full-width pills row follows it, then a centered fulfillment row.

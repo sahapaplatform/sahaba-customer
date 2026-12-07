@@ -1,4 +1,4 @@
-import { BADGE_INK, WHITE } from "../core/theme/colors.js";
+import { BADGE_INK, WHITE } from "../theme/colors.js";
 
 // One shared style for every admin-controlled chip/badge (branch chip, discount badge, ...):
 // background hex with optional alpha, text color, font weight. Empty or invalid values keep

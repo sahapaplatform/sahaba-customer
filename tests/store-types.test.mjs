@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { activeTypes, catsInType, matchesType, pickType, showTypeBar, typeName } from "../lib/storetypes.js";
+import { activeTypes, catsInType, matchesType, pickType, showTypeBar, typeName } from "../core/lib/storetypes.js";
 
 const R = "type-restaurants";
 const M = "type-market";

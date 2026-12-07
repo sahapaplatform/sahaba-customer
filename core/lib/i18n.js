@@ -1,4 +1,4 @@
 "use client";
 // نقطة واحدة للنصوص واللغة زي ما كانت بالحرف: الملف ده بيعيد تصدير core/i18n.
-// أي استيراد قديم (from "../lib/i18n") بيفضل شغال.
-export * from "../core/i18n/index.js";
+// الاستيراد من core/lib/i18n بيفضل شغال من أي مكان.
+export * from "../i18n/index.js";

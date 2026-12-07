@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import { store } from "../../lib/api";
-import { pushSupport, enableOrderPush, refreshOrderPush, disablePush } from "../../lib/push";
-import { installHint, isStandalone } from "../../lib/pwa";
-import { useLang } from "../../lib/i18n";
+import { store } from "../../core/lib/api";
+import { pushSupport, enableOrderPush, refreshOrderPush, disablePush } from "../../core/lib/push";
+import { installHint, isStandalone } from "../../core/lib/pwa";
+import { useLang } from "../../core/lib/i18n";
 
 // كارت الإشعارات على صفحة الطلب: بيظهر بعد ما الطلب يتعمل (أحسن وقت لطلب الإذن)،
 // والعميل بيدوس زرار واحد بس. الإذن متفعّل خلاص = الطلب الجديد بيتربط بالاشتراك لوحده.

@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { getOrder, getMenu, img, payOrder, cancelOrder, switchMethod, markReceived, store, addActiveOrder, removeActiveOrder, upsertDeviceOrder, deviceOrders, orderToken, isFinished, markOrdersSeen } from "../../lib/api";
-import { useLang, money } from "../../lib/i18n";
+import { getOrder, getMenu, img, payOrder, cancelOrder, switchMethod, markReceived, store, addActiveOrder, removeActiveOrder, upsertDeviceOrder, deviceOrders, orderToken, isFinished, markOrdersSeen } from "../../core/lib/api";
+import { useLang, money } from "../../core/lib/i18n";
 import PayScreen from "../../components/PayScreen";
 import OrderPushCard from "../../features/orders/OrderPushCard";
-import { statusChanged, playAlert, unlockAlerts } from "../../lib/alerts";
+import { statusChanged, playAlert, unlockAlerts } from "../../core/lib/alerts";
 import MoneyRow from "../../components/ui/MoneyRow";
 
 const FLOW = ["new", "confirmed", "preparing", "ready", "out_for_delivery", "delivered"];

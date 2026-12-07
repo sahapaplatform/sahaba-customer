@@ -2,10 +2,10 @@
 import { STATUS_COLOR } from "../../core/theme/colors.js";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getOrder, deviceOrders, upsertDeviceOrder, removeDeviceOrder, clearFinishedOrders, isFinished, markOrdersSeen } from "../../lib/api";
-import { useLang, money } from "../../lib/i18n";
-import { statusChanged, playAlert, unlockAlerts } from "../../lib/alerts";
-import { pushSupport, refreshOrderPush } from "../../lib/push";
+import { getOrder, deviceOrders, upsertDeviceOrder, removeDeviceOrder, clearFinishedOrders, isFinished, markOrdersSeen } from "../../core/lib/api";
+import { useLang, money } from "../../core/lib/i18n";
+import { statusChanged, playAlert, unlockAlerts } from "../../core/lib/alerts";
+import { pushSupport, refreshOrderPush } from "../../core/lib/push";
 
 
 // طلباتي: every order this device placed, newest first. Statuses refresh live for orders still on

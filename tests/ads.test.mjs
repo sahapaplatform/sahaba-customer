@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { adBlockItems } from "../lib/ads.js";
+import { adBlockItems } from "../core/lib/ads.js";
 
 const ad = (id, campaign = "c-" + id) => ({ campaign_id: campaign, restaurant: { id } });
 

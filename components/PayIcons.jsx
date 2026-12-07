@@ -1,5 +1,5 @@
 "use client";
-import { payMethods } from "../lib/card";
+import { payMethods } from "../core/lib/card";
 import { PAY_ICON as P } from "../core/theme/colors.js";
 
 // The payment methods a restaurant accepts, as small line icons on the restaurant card and the

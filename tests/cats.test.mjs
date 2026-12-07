@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { foodCatNames } from "../lib/cats.js";
+import { foodCatNames } from "../core/lib/cats.js";
 
 const fc = (ar, en) => ({ id: ar, name_ar: ar, name_en: en ?? null });
 
