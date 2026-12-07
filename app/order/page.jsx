@@ -23,7 +23,7 @@ function View() {
   const [sel, setSel] = useState("");        // payment method picked on this screen
   const [askCancel, setAskCancel] = useState(false);
   // الطلب نفسه (التوكن، القراءة، التحديث الدوري، البوش، سجل الجهاز، وأفعال الدفع/الإلغاء) جوه hook لوحده
-  const { token, data, err, busy, walletWait, waitSec, at, gaveUp, load, confirmReceived, cancelIt, retry } =
+  const { token, data, err, busy, walletWait, setWalletWait, waitSec, at, gaveUp, load, confirmReceived, cancelIt, retry } =
     useOrder({ id, urlToken, fromPay, t, sel, onAskCancel: setAskCancel });
   const [slug, setSlug] = useState("");
   // الهيدر بيجيب لوجو المطعم اللي الطلب منه؛ لو مفيش أو وقع تحميله يحط شعار سحابة،

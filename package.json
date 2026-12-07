@@ -7,7 +7,8 @@
     "test": "node --experimental-default-type=module --test tests/*.test.mjs",
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "lint": "eslint app components features core"
   },
   "keywords": [],
   "author": "",
@@ -17,5 +18,10 @@
     "next": "^14.2.35",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0"
   }
 }
