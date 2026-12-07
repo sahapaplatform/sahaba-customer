@@ -34,7 +34,7 @@ export const AR = {
     cash_box_title: "جهّز المبلغ كاش", cash_box_note: "المكان هيستلم منك المبلغ ده عند التسليم",
     thank: "شكراً لطلبك!",
     s_new: "تم استلام الطلب", s_confirmed: "المكان أكد الطلب", s_preparing: "جاري التحضير", s_ready: "طلبك جاهز",
-    s_out_for_delivery: "في الطريق إليك", s_delivered: "تم التسليم", s_cancelled: "الطلب ملغي", cancel_reason_l: "سبب الإلغاء", cr_customer_cancelled: "العميل ألغى الطلب", cr_store_cancelled: "المتجر ألغى الطلب", cr_payment_timeout: "انتهت مهلة الدفع", cr_customer_no_answer: "ما قدرناش نوصل للعميل", cr_system: "النظام ألغى الطلب", courier_l: "المندوب", delivery_code_l: "كود التسليم", delivery_code_h: "قول الكود ده للمندوب لما يوصلك الأوردر",
+    s_out_for_delivery: "في الطريق إليك", s_delivered: "تم التسليم", s_cancelled: "الطلب ملغي", cancel_reason_l: "سبب الإلغاء", cr_customer_cancelled: "العميل ألغى الطلب", cr_store_cancelled: "المتجر ألغى الطلب", cr_payment_timeout: "انتهت مهلة الدفع", cr_customer_no_answer: "ما قدرناش نوصل للعميل", cr_system: "النظام ألغى الطلب", courier_l: "المندوب", delivery_code_l: "كود التسليم", delivery_code_h: "قول الكود ده للمندوب لما يوصلك الأوردر", pickup_code_l: "كود الاستلام", pickup_code_h: "الكود ده قولّه للمكان لما تيجي تستلم",
     d_new: "استلمنا طلبك وهنبلغ المكان", d_confirmed: "المكان بدأ يشتغل على طلبك", d_preparing: "الأكل بيتعمل دلوقتي",
     d_ready: "طلبك جاهز", d_out_for_delivery: "الدليفري في الطريق", d_delivered: "بالهنا والشفا", d_cancelled: "تم إلغاء الطلب",
     bad_phone: "اكتب رقم موبايل مصري صح (01xxxxxxxxx)", need_pin: "حدد موقع التوصيل على الخريطة", need_addr: "اكتب العنوان",

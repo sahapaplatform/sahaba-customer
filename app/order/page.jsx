@@ -6,6 +6,7 @@ import { getMenu, img, store, deviceOrders } from "../../core/lib/api";
 import { useLang, money } from "../../core/lib/i18n";
 import PayScreen from "../../components/PayScreen";
 import OrderPushCard from "../../features/orders/OrderPushCard";
+import PickupCode from "../../features/orders/PickupCode";
 import MoneyRow from "../../components/ui/MoneyRow";
 import useOrder from "../../features/orders/useOrder";
 
@@ -142,7 +143,8 @@ function View() {
         </div></div>
       )}
 
-      {o.delivery_code && (
+      {/* كود التسليم بتاع المندوب: لطلب التوصيل بس */}
+      {o.order_type === "delivery" && o.delivery_code && (
         <div className="pad" style={{ marginTop: "var(--sp-3)" }}><div style={{ display: "flex", alignItems: "center", gap: "var(--sp-3)", padding: "var(--sp-3)", borderRadius: 16, background: "linear-gradient(135deg,var(--acc-wash),var(--acc-soft))", border: "1px solid rgba(15,105,68,.22)" }}>
           <div style={{ width: 38, height: 38, borderRadius: "50%", background: "var(--acc)", color: "var(--card)", display: "grid", placeItems: "center", fontSize: 18, flex: "none" }}>🛵</div>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -154,6 +156,9 @@ function View() {
           </div>
         </div></div>
       )}
+
+      {/* كود الاستلام: بيتولد مع طلب الاستلام، والسيرفر اللي بيتحقق منه */}
+      {o.order_type === "pickup" && <PickupCode code={o.pickup_customer_code} done={o.status === "delivered"} t={t} />}
 
       {!unpaidNew && <div className="pad"><OrderPushCard orderId={id} token={token} finished={o.status === "delivered" || o.status === "cancelled"} /></div>}
 
