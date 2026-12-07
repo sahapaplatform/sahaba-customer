@@ -1,10 +1,10 @@
 "use client";
 import { discStyle } from "../../lib/price";
 import { adChip, branchLabel, nameBadge, planBadge } from "../../lib/chip";
-import { HEADER_CLOSING_MINUTES, clockTime, closingAt, discountBadges, minOrder, payMethods } from "../../lib/card";
+import { HEADER_CLOSING_MINUTES, clockTime, closingAt, deliveryFeeNote, deliverySettings, discountBadges, minOrder, payMethods } from "../../lib/card";
 import PayIcons from "../PayIcons";
 import { img } from "../../lib/api";
-import { money } from "../../lib/i18n";
+import { money, num } from "../../lib/i18n";
 import { nameParts } from "../../lib/nameparts";
 import { foodCatNames } from "../../lib/cats";
 
@@ -28,8 +28,16 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
   const pays = payMethods(r);
   const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
   const hasTime = r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;
-  // Show only a final delivery price; omit the pill if no price is available.
-  const feeText = delivery?.fee != null ? <><span aria-hidden="true">🛵</span> <b>{money(delivery.fee, t)}</b></> : null;
+  // التوصيل بيتحكم فيه الأدمن من المتجر: accepts_delivery=false يعني المتجر استلام بس،
+  // ومفيش رسوم توصيل تتعرض. الرسوم النهائية هي اللي الـ API بيحسبها لموقع العميل.
+  const ds = deliverySettings(r);
+  const feeNote = deliveryFeeNote(r, delivery);
+  const feeTitle = feeNote
+    ? t("delivery_fee_title") + ": " + money(feeNote.base, t) + " + " + money(feeNote.perKm, t) + " " + t("per_km") + " × " + num(feeNote.km) + " " + t("km")
+    : t("delivery_fee_title");
+  const feeText = ds.enabled && delivery?.fee != null
+    ? <span title={feeTitle}><span aria-hidden="true">🛵</span> <b>{money(delivery.fee, t)}</b></span>
+    : null;
   return (
     <section className="rh">
       <div className="rh-cover">{(r.cover_url || r.logo_url) ? <img src={img(r.cover_url || r.logo_url, 900)} alt="" fetchpriority="high" decoding="async" /> : null}</div>
@@ -58,7 +66,11 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
           {hasTime ? <span className="rh-fact"><span aria-hidden="true">⏱</span><b><span className="num-ltr">{dMin === dMax ? dMin : dMin + "-" + dMax}</span> {t("mins")}</b></span> : null}
         </div>
         <div className="rh-meta rh-meta1">
-          <div className="rh-by"><span aria-hidden="true">🛵</span><b>{r.delivery_by === "sahaba" ? <>{t("delivery_by_prefix")} <img className="rh-sahaba-logo" src="/logo-horizontal.png" alt={t("brand")} /></> : t("delivery_by")}</b></div>
+          <div className="rh-by">
+            {ds.enabled
+              ? <><span aria-hidden="true">🛵</span><b>{r.delivery_by === "sahaba" ? <>{t("delivery_by_prefix")} <img className="rh-sahaba-logo" src="/logo-horizontal.png" alt={t("brand")} /></> : t("delivery_by")}</b></>
+              : <><span aria-hidden="true">🏬</span><b>{t("pickup_only")}</b></>}
+          </div>
           {feeText ? <span className="rh-fact rh-feep">{feeText}</span> : null}
           {pays.length ? <PayIcons r={r} t={t} className="rh-pay" /> : null}
         </div>

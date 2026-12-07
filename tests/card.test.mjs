@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { HEADER_CLOSING_MINUTES, MAX_DISCOUNTS, clockTime, closingAt, closingSoon, discountBadges, minOrder, openingAt, payMethods } from "../lib/card.js";
+import { HEADER_CLOSING_MINUTES, MAX_DISCOUNTS, clockTime, closingAt, closingSoon, deliveryFeeNote, deliverySettings, discountBadges, minOrder, minOrderGap, openingAt, payMethods } from "../lib/card.js";
 
 const d = (ar, en) => ({ text_ar: ar, text_en: en });
 
@@ -85,4 +85,29 @@ test("minOrder: a positive number or nothing", () => {
   assert.equal(minOrder({ min_order: 0 }), null);
   assert.equal(minOrder({ min_order: null }), null);
   assert.equal(minOrder({}), null);
+});
+
+test("deliverySettings: the store's delivery switch and pricing fields", () => {
+  assert.deepEqual(deliverySettings({ accepts_delivery: true, delivery_base_fee: 15, delivery_per_km: 0, delivery_max_km: 15 }),
+    { enabled: true, baseFee: 15, perKm: 0, maxKm: 15 });
+  assert.equal(deliverySettings({ accepts_delivery: false, delivery_base_fee: 15 }).enabled, false);
+  assert.deepEqual(deliverySettings({}), { enabled: true, baseFee: null, perKm: null, maxKm: null });
+  assert.equal(deliverySettings({ delivery_base_fee: "20" }).baseFee, 20);
+});
+
+test("deliveryFeeNote: base + per-km only when it adds up to the fee the API charges", () => {
+  const r = { accepts_delivery: true, delivery_base_fee: 10, delivery_per_km: 3 };
+  assert.deepEqual(deliveryFeeNote(r, { fee: 22.6, distance_km: 4.2 }), { base: 10, perKm: 3, km: 4.2 });
+  assert.equal(deliveryFeeNote({ delivery_base_fee: 15, delivery_per_km: 0 }, { fee: 35, distance_km: 3 }), null);
+  assert.equal(deliveryFeeNote({ delivery_base_fee: 15, delivery_per_km: 0.5 }, { fee: 35, distance_km: 3 }), null);
+  assert.equal(deliveryFeeNote(r, { fee: null, distance_km: 4.2 }), null);
+  assert.equal(deliveryFeeNote(r, null), null);
+});
+
+test("minOrderGap: what the cart still needs for the store's minimum order", () => {
+  assert.deepEqual(minOrderGap({ min_order: 50 }, 9.5), { min: 50, missing: 40.5 });
+  assert.equal(minOrderGap({ min_order: 50 }, 50), null);
+  assert.equal(minOrderGap({ min_order: 50 }, 80), null);
+  assert.equal(minOrderGap({ min_order: null }, 9.5), null);
+  assert.equal(minOrderGap({}, 9.5), null);
 });

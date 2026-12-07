@@ -18,6 +18,7 @@ import MyOrdersButton from "../../components/MyOrdersButton";
 import InstallButton from "../../components/pwa/InstallButton";
 import { getPoint, gpsPosition, savePoint } from "../../lib/point";
 import { eff, lineUnit } from "../../lib/price";
+import { minOrder } from "../../lib/card";
 
 const EMOJI = ["🍔", "🍗", "🍟", "🥤", "🍰", "🍕", "🥗", "🌮", "🍜", "☕"];
 
@@ -371,7 +372,7 @@ export default function Page() {
 
       {showCart && (
         <CartSheet imgs={imgs}
-          cart={cart} count={count} subtotal={subtotal} t={t}
+          cart={cart} count={count} subtotal={subtotal} min={minOrder(r)} t={t}
           checkoutDisabled={!r.is_open_for_orders}
           onClose={dismissSheets}
           onQty={setQty}

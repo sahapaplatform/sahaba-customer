@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createOrder, quote, uuid, store, tab, addActiveOrder, getProfile, saveProfile, getQueued } from "../../lib/api";
 import { money } from "../../lib/i18n";
+import { deliverySettings, minOrderGap } from "../../lib/card";
 import Scrim from "./Scrim";
 import PayScreen from "../PayScreen";
 import PointSheet from "../home/PointSheet";
@@ -11,8 +12,13 @@ const SERVICE = (s) => Math.round((s * 0.02 + 3) * 100) / 100;
 // Checkout sheet: order type, customer details, address, payment, coupon and totals.
 // Totals always come from the server quote, so they match what the order will use.
 export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoint, onClose, t }) {
-  // delivery is offered unless the API already says this store does not reach the customer's point
-  const canDeliver = menu.delivery ? menu.delivery.fee != null : true;
+  // التوصيل بيتعرض بس لو المتجر بيوصّل (accepts_delivery) وبيقدر يوصل لنقطة العميل.
+  // لو المتجر مش بيوصّل خالص، أو النقطة بره نطاقه، بنقول للعميل السبب بدل ما نخبّي التوصيل في صمت.
+  const ds = deliverySettings(menu.restaurant);
+  const outOfRange = !!(menu.delivery && menu.delivery.fee == null);
+  const canDeliver = ds.enabled && !outOfRange;
+  // أقل طلب جاي مع منيو المتجر نفسه، فالعميل يعرف الناقص قبل ما عرض السعر يرجع
+  const minGap = minOrderGap(menu.restaurant, subtotal);
   const methods = (menu.payment_methods && menu.payment_methods.length ? menu.payment_methods : ["cash", "card", "wallet"]);
   // The store can close while the checkout is open: the live menu refresh flips this, the banner shows and
   // the order button is blocked here, the same way the server quote and the order answer RESTAURANT_CLOSED.
@@ -223,6 +229,9 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
         <div className="head"><div><h2>{t("checkout")}</h2><div className="mute">{cart.reduce((s, l) => s + l.qty, 0)} {t("items")} · {money(total, t)}</div></div><button className="close" onClick={onClose} disabled={busy}>✕</button></div>
         <div className="body">
           {closed && <div className="note" role="status" style={{ marginBottom: "var(--sp-3)" }}>⚠️ {t("closed")}</div>}
+          {ds.enabled && outOfRange && (
+            <div className="note" role="status" style={{ marginBottom: "var(--sp-3)" }}>🛵 {t("out_of_range_short")} — {t("pickup_only")}</div>
+          )}
           <div className="block" style={{ marginTop: "var(--sp-1)" }}>
             <div className="lbl">{t("order_type")}</div>
             <div className="grid2">
@@ -313,11 +322,15 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
             <div className="r total"><span>{t("total")}</span><span>{money(total, t)}</span></div>
             {pay === "cash" && <div className="note" style={{ marginTop: "var(--sp-2)" }}>💵 {cashLabel} — {cashDesc}</div>}
             {q && Array.isArray(q.discount_notes) && q.discount_notes.map((n, i) => <div key={i} className="note" style={{ marginTop: "var(--sp-2)" }}>🏷️ {t("disc_needs_min")} {n.text_ar} {t("disc_needs_min2")} {money(n.min_order_amount, t)}</div>)}
-            {minNeed > 0 && <div className="err" style={{ marginTop: "var(--sp-2)" }}>⚠️ {t("min_order")} {money(q.min_order, t)} — {t("min_order_short")} {money(minNeed, t)}</div>}
+            {(minGap || minNeed > 0) && (
+              <div className="err" style={{ marginTop: "var(--sp-2)" }}>
+                ⚠️ {t("min_order")} {money(minGap ? minGap.min : q.min_order, t)} — {t("min_order_short")} {money(minGap ? minGap.missing : minNeed, t)}
+              </div>
+            )}
           </div>
 
           {err && <div className="err">{err}</div>}
-          <button className="btn" style={{ marginTop: "var(--sp-3)" }} disabled={busy || minNeed > 0 || closed} onClick={submit}>
+          <button className="btn" style={{ marginTop: "var(--sp-3)" }} disabled={busy || minNeed > 0 || !!minGap || closed} onClick={submit}>
             {busy ? t("working") : pay === "cash" ? t("place") + " · " + money(total, t) : t("place_pay") + " · " + money(total, t)}
           </button>
         </div>

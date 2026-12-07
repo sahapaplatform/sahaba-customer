@@ -4,7 +4,7 @@ import { img } from "../../lib/api";
 import Scrim from "./Scrim";
 
 // Cart sheet: the saved lines with thumbnails, quantity steppers, subtotal and the checkout button.
-export default function CartSheet({ cart, count, subtotal, t, imgs = {}, checkoutDisabled, onClose, onQty, onClear, onCheckout }) {
+export default function CartSheet({ cart, count, subtotal, min = null, t, imgs = {}, checkoutDisabled, onClose, onQty, onClear, onCheckout }) {
   return (
     <Scrim onClose={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
@@ -48,6 +48,11 @@ export default function CartSheet({ cart, count, subtotal, t, imgs = {}, checkou
         {cart.length > 0 && (
           <div className="foot">
             <div className="between" style={{ marginBottom: "var(--sp-3)" }}><span className="mute">{t("subtotal")}</span><b style={{ fontSize: "var(--fs-md)" }}>{money(subtotal, t)}</b></div>
+            {min && subtotal < min ? (
+              <div className="note" role="status" style={{ marginBottom: "var(--sp-3)" }}>
+                ⚠️ {t("min_order")} {money(min, t)} — {t("min_order_short")} {money(min - subtotal, t)}
+              </div>
+            ) : null}
             <button className="btn" disabled={checkoutDisabled} onClick={onCheckout}>{t("checkout")} · {money(subtotal, t)}</button>
             <button className="cclear" onClick={onClear}>{t("clear")}</button>
           </div>
