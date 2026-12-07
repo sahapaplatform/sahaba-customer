@@ -11,7 +11,8 @@ const order = readFileSync(new URL("../app/order/page.jsx", import.meta.url), "u
 // وlib/api.js بقى barrel. الاختبار بيقرا الطبقة كلها عشان يتأكد من نفس الحاجات.
 const api = ["../core/api/http.js", "../core/api/endpoints.js", "../core/api/storage.js", "../core/api/media.js"]
   .map((p) => readFileSync(new URL(p, import.meta.url), "utf8")).join("\n");
-const i18n = readFileSync(new URL("../lib/i18n.js", import.meta.url), "utf8");
+// النصوص اتقسمت في المرحلة ٢: كل لغة في ملفها (core/i18n/ar.js و en.js)، وlib/i18n.js بقى barrel.
+const i18n = ["../core/i18n/ar.js", "../core/i18n/en.js"].map((p) => readFileSync(new URL(p, import.meta.url), "utf8")).join("\n");
 const checkout = readFileSync(new URL("../components/menu/CheckoutSheet.jsx", import.meta.url), "utf8");
 
 test("الرجوع من بوابة الدفع بيسيب الطلب معلق، وسجل الجهاز بيخزن حالة الدفع", () => {

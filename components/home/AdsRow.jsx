@@ -6,8 +6,7 @@ import RestaurantCard from "./RestaurantCard";
 // السقف ١٨ = ٣ صفوف × ٦ أعمدة. الـRTL بيتعامل مع اتجاه السحب تلقائيًا (البداية من اليمين).
 // items = [{ campaign_id, r }] بترتيب العدالة اللى راجع من السيرفر (الأقل ظهوراً الأول).
 const MAX = 18;
-// سطر الوصف تحت العنوان (زى الفيديو المرجعى). نص ثابت لحد ما يتحوّل لإعداد فى الأدمن.
-const SUBTITLE = "أفضل المطاعم وأفضل خدمة توصيل";
+// سطر الوصف تحت العنوان (زى الفيديو المرجعى). النص في core/i18n/ar.js و en.js تحت ads_subtitle.
 
 export default function AdsRow({ items, t, lang, onPick, repeat, title }) {
   if (!items || !items.length) return null;
@@ -18,7 +17,7 @@ export default function AdsRow({ items, t, lang, onPick, repeat, title }) {
       {!repeat && title ? (
         <div className="ads-head">
           <span className="ads-tag">{title}</span>
-          <span className="ads-sub">{SUBTITLE}</span>
+          <span className="ads-sub">{t("ads_subtitle")}</span>
         </div>
       ) : null}
       <div className="ads-grid">
