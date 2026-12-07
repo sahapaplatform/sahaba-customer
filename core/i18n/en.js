@@ -57,7 +57,7 @@ export const EN = {
     RESTAURANT_UNAVAILABLE: "The restaurant is not taking orders", ITEM_UNAVAILABLE: "An item in your order sold out",
     INVALID_COUPON: "Invalid coupon", COUPON_LIMIT_REACHED: "This coupon reached its usage limit", COUPON_ALREADY_USED: "You already used this coupon", RESTAURANT_CLOSED: "The restaurant is not available right now", MIN_ORDER_NOT_MET: "Your order is below this restaurant's minimum", INVALID_WALLET_PHONE: "Invalid wallet number",
     TOO_MANY_PAYMENT_ATTEMPTS: "Too many payment attempts, try later", PAYMENT_ALREADY_STARTING: "A payment for this order is already starting, wait a moment and try again", OUT_OF_RANGE: "This store does not deliver to your location", INVALID_DELIVERY_POINT: "The delivery location is unclear, set it on the map",
-    NETWORK: "No internet connection, check it and try again", TIMEOUT: "The connection is slow, try again", INTERNAL: "Something went wrong on our side, try again shortly", UPSTREAM_TIMEOUT: "The service is slow right now, try again",
+    NETWORK: "No internet connection, check it and try again", UNREACHABLE: "We can't reach Sahaba's server right now, try again shortly", TIMEOUT: "The connection is slow, try again", INTERNAL: "Something went wrong on our side, try again shortly", UPSTREAM_TIMEOUT: "The service is slow right now, try again",
     CONFLICT: "This order already exists, open the order status", IDEMPOTENCY_CONFLICT: "You changed the order, tap confirm again",
     PAYMENT_METHOD_UNAVAILABLE: "Payment method unavailable", RATE_LIMITED: "Too many requests, wait a moment", PHONE_BLOCKED: "This restaurant is not accepting orders from this number",
     INVALID_REQUEST: "Some details are missing or invalid", NOT_FOUND: "Not found",

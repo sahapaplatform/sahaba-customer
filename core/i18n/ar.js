@@ -58,7 +58,7 @@ export const AR = {
     RESTAURANT_UNAVAILABLE: "المكان مش بيستقبل طلبات حالياً", ITEM_UNAVAILABLE: "صنف من طلبك خلص",
     INVALID_COUPON: "كود الخصم غير صحيح", COUPON_LIMIT_REACHED: "الكود ده وصل لحد استخداماته", COUPON_ALREADY_USED: "انت استخدمت الكود ده قبل كده", RESTAURANT_CLOSED: "المكان مش شغال دلوقتي", MIN_ORDER_NOT_MET: "قيمة الطلب أقل من الحد الأدنى للمكان ده", INVALID_WALLET_PHONE: "رقم المحفظة غير صحيح",
     TOO_MANY_PAYMENT_ATTEMPTS: "محاولات دفع كتير، جرب بعد شوية", PAYMENT_ALREADY_STARTING: "فيه محاولة دفع شغالة لنفس الطلب، استنى لحظة وجرب تاني", OUT_OF_RANGE: "المتجر ده مش بيوصل لموقعك", INVALID_DELIVERY_POINT: "موقع التوصيل مش واضح، حدده على الخريطة",
-    NETWORK: "مفيش اتصال بالنت، اتأكد وجرب تاني", TIMEOUT: "الاتصال بطيء، جرب تاني", INTERNAL: "حصل خطأ عندنا، جرب تاني بعد شوية", UPSTREAM_TIMEOUT: "الخدمة بطيئة دلوقتي، جرب تاني",
+    NETWORK: "مفيش اتصال بالنت، اتأكد وجرب تاني", UNREACHABLE: "مش قادرين نوصل بسيرفر سحابة دلوقتي، جرب تاني بعد شوية", TIMEOUT: "الاتصال بطيء، جرب تاني", INTERNAL: "حصل خطأ عندنا، جرب تاني بعد شوية", UPSTREAM_TIMEOUT: "الخدمة بطيئة دلوقتي، جرب تاني",
     CONFLICT: "الطلب اتعمل قبل كده، افتح حالة الطلب", IDEMPOTENCY_CONFLICT: "غيرت الطلب، اضغط تأكيد تاني",
     PAYMENT_METHOD_UNAVAILABLE: "طريقة الدفع دي غير متاحة", RATE_LIMITED: "طلبات كتير في وقت قصير، استنى شوية", PHONE_BLOCKED: "المكان مش بيستقبل طلبات من الرقم ده",
     INVALID_REQUEST: "في بيانات ناقصة أو غير صحيحة", NOT_FOUND: "مش موجود",

@@ -26,8 +26,10 @@ async function reqNow(path, opts = {}) {
   try {
     r = await fetch(url, { ...opts, cache: "no-store", signal: ctl.signal });
   } catch (err) {
-    const e = new Error(err && err.name === "AbortError" ? "TIMEOUT" : "NETWORK");
-    e.code = e.message;
+    // مفيش نت على الجهاز حاجة، والسيرفر مش راد حاجة تانية: الرسالة لازم تقول اللي حصل فعلاً
+    const code = err && err.name === "AbortError" ? "TIMEOUT" : (typeof navigator !== "undefined" && navigator.onLine === false ? "NETWORK" : "UNREACHABLE");
+    const e = new Error(code);
+    e.code = code;
     e.network = true;
     throw e;
   } finally {
