@@ -1,0 +1,73 @@
+# قايمة السلوك — موقع العميل
+
+كل سلوك بيشوفه العميل، ومكانه في الكود بعد التنظيم، والدليل إنه لسه شغال زي ما هو.
+الدليل واحد من تلاتة: **تست** (اسم الملف في `tests/`)، **لقطة** (في `customer-local/` بره الريبو)، أو **مراجعة كود** لما مفيش تغطية آلية.
+
+## الرئيسية
+
+| السلوك | المكان | الدليل |
+| --- | --- | --- |
+| تحديد موقع العميل: المحفوظ أول، وإلا GPS، والعميل يصححه بسحب الدبوس | `features/home/useRestaurants.js` | تست `point` + لقطة `s1-pointsheet` |
+| قايمة المتاجر اللي بتوصّل لنقطة العميل، الأقرب الأول، مع `zone_covered` | `features/home/useRestaurants.js` | لقطة `s1-home` + قراءة `/restaurants` لايف |
+| رسالة «مش بنوصّل منطقتك» بتراعي المتاجر اللي بتوصّل بمندوبها | `features/home/useRestaurants.js` + `app/page.jsx` | مراجعة كود |
+| التصنيفات الرئيسية (أنواع المتاجر) والفرعية (تصنيفات الأكل) | `features/home/useRestaurants.js` + `features/home/*` | تست `store-types` + `cats` + لقطة `s1-catssheet` |
+| بلوك المتاجر المميزة في مواضعه، والمتجر المقفول إعلانه بيختفي | `features/home/useRestaurants.js` + `core/lib/ads.js` | تست `ads` |
+| المتجر المقفول بيظهر بكارت «مغلق» بغلاف رمادي | `features/home/RestaurantCard.jsx` | لقطة `s14-home` |
+| الرجوع للرئيسية بيرجّع العميل لنفس مكان السكرول | `app/page.jsx` (sessionStorage `menue:homeY`) | مراجعة كود |
+| اللغة عربي/إنجليزي واتجاه RTL | `core/i18n/*` + `core/lib/i18n.js` | لقطات كل الشاشات |
+
+## صفحة المتجر
+
+| السلوك | المكان | الدليل |
+| --- | --- | --- |
+| المنيو حي: كاش ٥ ثواني، تحديث عند الفتح وعند رجوع التاب وكل ٢٠ ثانية | `features/store/useMenu.js` | مراجعة كود + لقطة `s17-store` |
+| صنف خلص وهو في السلة بيتشال والعميل يشوف السبب | `features/cart/useCart.js` | مراجعة كود |
+| سعر اتغير في المنيو → سطر السلة بيتحدّث | `features/cart/useCart.js` (`lineUnit`) | تست `price` |
+| كل الشيتات (صنف/سلة/شيك أوت/تبديل) خطوة واحدة في هيستوري المتصفح، والرجوع يقفلها | `app/[slug]/page.jsx` | لقطات `s1-itemsheet` / `s1-cart` |
+| السلة لكل متجر لوحدها، ومفيش خلط أصناف بين متجرين | `features/cart/useCart.js` (`menue:cart:<slug>` + `menue:cartOwner`) | سيناريو متصوّر `s10b-othercart` |
+| سلة متجر تاني → شيت سؤال قبل أي إضافة، و«لا» مبيغيّرش حاجة | `features/cart/useCart.js` + `app/[slug]/page.jsx` | سيناريو متصوّر `s10b-othercart` + `s10b-othercart-done` |
+| زرار + للأصناف البسيطة، وشيت تفاصيل للأصناف اللي ليها أحجام/إضافات | `features/store/MenuItemCard.jsx` + `features/cart/useCart.js` | لقطة `s1-itemsheet` |
+| تمييز سعر الخصم بلون شارة الخصم | `app/[slug]/page.jsx` + `core/lib/price.js` | مراجعة كود |
+
+## السلة والشيك أوت
+
+| السلوك | المكان | الدليل |
+| --- | --- | --- |
+| الكمية، الحذف عند الصفر، والإجمالي | `features/cart/useCart.js` + `features/cart/CartSheet.jsx` | لقطة `s1-cart` |
+| توصيل/استلام حسب المتجر ونقطة العميل | `core/lib/card.js` + `features/checkout/CheckoutSheet.jsx` | تست `card` |
+| أقل طلب: التحذير جنب «المجموع» اللي بيتحسب عليه، بنص «قبل التوصيل والرسوم» | `features/checkout/CheckoutSheet.jsx` | لقطة `s15-pay-cash` |
+| طرق الدفع: اللي رجع من السيرفر بس، غير المتاح مبيظهرش، سطر محايد لو طريقة واحدة، وحالة «مش متاح دلوقتي» بزرار إعادة محاولة | `core/lib/pay.js` + `features/checkout/CheckoutSheet.jsx` | تست `payment-methods` + لقطات `s15-pay-*` |
+| الزرار المقفول شكله مقفول (رمادي) والمفتوح أخضر | `app/globals.css` (`.btn.off`) | لقطتا `s15-pay-cash` (مقفول) و `s16-pay-card-ok` (مفتوح) |
+| الكوبون: تطبيق، رفض، ورسالة واضحة | `features/checkout/CheckoutSheet.jsx` + `core/lib/coupon.js` | تست `coupon` |
+| السعر كله من الخادم (`/quote`) — الموقع مبيحسبش رسوم بنفسه، و`calc_at_confirm` | `features/checkout/useQuote.js` + `core/lib/api` | مراجعة كود + لقطة `z-slow-cmp` |
+| الاقتباس بطيء → skeleton في الرسوم والإجمالي والزرار بدون رقم | `features/checkout/useQuote.js` | لقطة `z-slow-cmp` |
+| السعر اتغيّر قبل التأكيد → رسالة وتحديث قبل الطلب | `features/checkout/CheckoutSheet.jsx` | مراجعة كود |
+| طلب مكرر بالضغط مرتين → مفتاح واحد | `features/checkout/CheckoutSheet.jsx` + `core/lib/api` | تست `checkout-key` |
+| المتجر اتقفل والشيت مفتوح → بانر والطلب مقفول | `features/checkout/CheckoutSheet.jsx` | تست `closed-checkout` |
+| اللي كتبه العميل بيفضل في التاب (مسودة الشيك أوت) | `features/checkout/CheckoutSheet.jsx` (sessionStorage) | مراجعة كود |
+
+## صفحة الطلب وطلباتي
+
+| السلوك | المكان | الدليل |
+| --- | --- | --- |
+| تحديث الحالة: ١٠ ثواني (و٥ بعد الدفع لحد ٣٠ ثانية) + رجوع التاب + رسالة السيرفس وركر | `features/orders/useOrder.js` | تست `alerts` + `pending-payment` |
+| تنبيه صوتي عند تغيّر الحالة، والصوت بيفتح بأول لمسة | `features/orders/useOrder.js` + `core/lib/alerts.js` | تست `alerts` |
+| توكن الطلب مش في الـURL، وبيتشال منه لو اللينك قديم | `features/orders/useOrder.js` | مراجعة كود |
+| لوجو المطعم الصح من سجل الجهاز، ومبيتسرّبش من طلب قبله | `app/order/page.jsx` | تست `order-logo` |
+| سجل الجهاز بيخزن حالة وطريقة الدفع لكل طلب | `features/orders/useOrder.js` | تست `pending-payment` |
+| استكمال الدفع، الإلغاء، والاستلام | `features/orders/useOrder.js` | تست `pending-payment` (نص) — **السلوك الحقيقي مش متجرب** (شوف تحت) |
+| «طلباتي»: قايمة الطلبات وحالة كل واحد | `app/orders/page.jsx` | تست `orders` + لقطة `s17-orders-empty` |
+| التثبيت كتطبيق وإشعارات الويب | `features/pwa/*` | تست `pwa` |
+
+## اللي مش متجرب على بيئة حقيقية
+
+حالات الطلب الحقيقية (مؤكد، بيتحضّر، جاهز، خرج للتوصيل، اتسلّم، دفع ناجح، إلغاء، استلام، بوش) **مش متجربة على بيئة تشغيل فعلية**، لأن:
+- سحابة عندها مشروع سوبابيز واحد (لايف) ومفيش staging.
+- القاعدة: مفيش سكربت اختبار على الإنتاج، ومفيش طلب حقيقي من غير موافقة.
+
+اللي اتغطى بدل كده: قراءة الكود سطر بسطر + تستات نصية بتراقب الشروط (`pending-payment`, `alerts`) + لقطات لحالات الصفحة اللي مش محتاجة طلب حقيقي (خطأ، فاضية).
+
+## قواعد البنية المحمية بالتستات
+
+- `tests/imports.test.mjs`: مفيش `features/*` بيستورد من `features/*` تاني، و`lib/` القديم اتشال.
+- `tests/checkout-key.test.mjs`, `tests/price.test.mjs`: مسار الفلوس (الاقتباس والمفتاح).
