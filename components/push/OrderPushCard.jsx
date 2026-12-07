@@ -8,7 +8,7 @@ import { useLang } from "../../lib/i18n";
 // كارت الإشعارات على صفحة الطلب: بيظهر بعد ما الطلب يتعمل (أحسن وقت لطلب الإذن)،
 // والعميل بيدوس زرار واحد بس. الإذن متفعّل خلاص = الطلب الجديد بيتربط بالاشتراك لوحده.
 // "مش دلوقتي" بيسكت الطلب ده بس، مش الجهاز للأبد: أي طلب جديد بيسأل تاني
-const OFF = (id) => "menue:push:off:" + id;
+const OFF = (id) => "sahaba:push:off:" + id;
 
 export default function OrderPushCard({ orderId, token, finished }) {
   const { t } = useLang();

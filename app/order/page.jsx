@@ -61,7 +61,7 @@ function View() {
         upsertDeviceOrder({ id, token, st: d.order.status, n: d.order.order_number, total: d.order.total, type: d.order.order_type, pay: d.order.payment_status, pm: d.order.payment_method });
         markOrdersSeen();
         if (isFinished(d.order.status)) removeActiveOrder(id);
-        else addActiveOrder({ id, token, slug: (() => { try { const l = JSON.parse(store.get("menue:last", "null")); return l && l.id === id ? l.slug : undefined; } catch {} })() });
+        else addActiveOrder({ id, token, slug: (() => { try { const l = JSON.parse(store.get("sahaba:last", "null")); return l && l.id === id ? l.slug : undefined; } catch {} })() });
       }
       setErr("");
       setAt(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
@@ -75,7 +75,7 @@ function View() {
     const row = deviceOrders().find((x) => x.id === id);
     // اللوجو بياخد بس المطعم المؤكد من سجل الطلب ده؛ تخمين "آخر طلب" للزرار بس، مش للوجو
     if (row && row.slug) { setSlug(row.slug); setOwnSlug(row.slug); return; }
-    try { const l = JSON.parse(store.get("menue:last", "null")); if (l && l.slug) setSlug(l.slug); } catch {}
+    try { const l = JSON.parse(store.get("sahaba:last", "null")); if (l && l.slug) setSlug(l.slug); } catch {}
   }, [id]);
   useEffect(() => {
     setAvaSrc("/logo-tile.png"); // البداية دايمًا شعار سحابة
@@ -185,7 +185,7 @@ function View() {
   // One same-page entry catches it here, and back then leaves to the restaurant menu.
   useEffect(() => {
     if (!fromPay) return;
-    try { history.pushState({ menuePayReturn: 1 }, "", location.href); } catch {}
+    try { history.pushState({ sahabaPayReturn: 1 }, "", location.href); } catch {}
     const onPop = () => { try { location.replace(backHref.current); } catch { location.href = backHref.current; } };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);

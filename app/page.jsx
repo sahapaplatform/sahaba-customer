@@ -47,7 +47,7 @@ export default function Home() {
         const y = window.scrollY;
         if (y === last) return;
         last = y;
-        try { sessionStorage.setItem("menue:homeY", String(y)); } catch {}
+        try { sessionStorage.setItem("sahaba:homeY", String(y)); } catch {}
       }, 120);
     };
     window.addEventListener("scroll", save, { passive: true });
@@ -157,7 +157,7 @@ export default function Home() {
     if (!list || restored.current) return;
     restored.current = true;
     try {
-      const y = Number(sessionStorage.getItem("menue:homeY") || 0);
+      const y = Number(sessionStorage.getItem("sahaba:homeY") || 0);
       if (y > 0) requestAnimationFrame(() => window.scrollTo(0, y));
     } catch {}
   }, [list]);

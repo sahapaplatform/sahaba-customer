@@ -36,7 +36,7 @@ export default function Page() {
   const [soldOut, setSoldOut] = useState("");
   const [showCart, setShowCart] = useState(false);
   const [showCheckout, setShowCheckout] = useState(false);
-  const draftKey = "menue:checkout:" + slug;
+  const draftKey = "sahaba:checkout:" + slug;
   // Every open sheet (item details, cart, checkout) is ONE step in the browser's history: the back
   // button closes the sheet and stays on the restaurant, it never walks the customer out of the
   // menu or through the sheets he passed by. Switching between sheets keeps the same step.
@@ -55,7 +55,7 @@ export default function Page() {
     closeSheets();
   }, [closeSheets]);
   useEffect(() => {
-    if (sheetOpen && !sheetPushed.current) { sheetPushed.current = true; try { history.pushState({ menueSheet: 1 }, "", location.href); } catch {} }
+    if (sheetOpen && !sheetPushed.current) { sheetPushed.current = true; try { history.pushState({ sahabaSheet: 1 }, "", location.href); } catch {} }
   }, [sheetOpen]);
   useEffect(() => {
     const onPop = () => { if (sheetPushed.current) { sheetPushed.current = false; closeSheets(); } };
@@ -110,13 +110,13 @@ export default function Page() {
   }, [slug, pointReady, point && point.lat, point && point.lng]);
   useEffect(() => {
     try {
-      const raw = JSON.parse(store.get("menue:cart:" + slug, "[]"));
+      const raw = JSON.parse(store.get("sahaba:cart:" + slug, "[]"));
       // only keep well-formed lines so a corrupt saved cart can never crash the page
       const ok = Array.isArray(raw) ? raw.filter((l) => l && typeof l.key === "string" && typeof l.item_id === "string" && Number.isFinite(Number(l.unit)) && Number.isInteger(l.qty) && l.qty > 0 && l.qty < 100 && Array.isArray(l.mods)) : [];
       setCart(ok);
       // the page was refreshed (or reopened) in the middle of the cart or the checkout: bring the
       // same sheet back with what was typed, instead of dropping the customer on the bare menu
-      const d = JSON.parse(tab.get("menue:checkout:" + slug, "null"));
+      const d = JSON.parse(tab.get("sahaba:checkout:" + slug, "null"));
       if (ok.length && d && d.open === "checkout") setShowCheckout(true);
       else if (ok.length && d && d.open === "cart") setShowCart(true);
     } catch {}
@@ -132,10 +132,10 @@ export default function Page() {
       if ((cur.open || "") !== next) tab.set(draftKey, JSON.stringify({ ...cur, open: next }));
     } catch {}
   }, [showCart, showCheckout, draftKey]);
-  // السلة بتتخزن لكل مطعم لوحده، و"menue:cartOwner" بيفتكر مين صاحب السلة المليانة دلوقتي
-  const OWNER_KEY = "menue:cartOwner";
+  // السلة بتتخزن لكل مطعم لوحده، و"sahaba:cartOwner" بيفتكر مين صاحب السلة المليانة دلوقتي
+  const OWNER_KEY = "sahaba:cartOwner";
   useEffect(() => {
-    store.set("menue:cart:" + slug, JSON.stringify(cart));
+    store.set("sahaba:cart:" + slug, JSON.stringify(cart));
     try {
       const o = JSON.parse(store.get(OWNER_KEY, "null"));
       if (cart.length) store.set(OWNER_KEY, JSON.stringify({ slug, name: (menu && menu.restaurant && menu.restaurant.name) || (o && o.slug === slug && o.name) || "" }));
@@ -146,14 +146,14 @@ export default function Page() {
   // (سلة من قبل الخاصية دي) أو باظ، بندوّر على أي سلة مليانة من مطعم تاني في التخزين.
   const otherCart = () => {
     try {
-      const has = (s2) => { try { const c = JSON.parse(store.get("menue:cart:" + s2, "[]")); return Array.isArray(c) && c.length > 0; } catch { return false; } };
+      const has = (s2) => { try { const c = JSON.parse(store.get("sahaba:cart:" + s2, "[]")); return Array.isArray(c) && c.length > 0; } catch { return false; } };
       let o = null;
       try { o = JSON.parse(store.get(OWNER_KEY, "null")); } catch {}
       if (o && o.slug && o.slug !== slug && has(o.slug)) return o;
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!k || !k.startsWith("menue:cart:") || k === OWNER_KEY) continue;
-        const s2 = k.slice("menue:cart:".length);
+        if (!k || !k.startsWith("sahaba:cart:") || k === OWNER_KEY) continue;
+        const s2 = k.slice("sahaba:cart:".length);
         if (!s2 || s2 === slug) continue;
         if (has(s2)) return { slug: s2, name: (o && o.slug === s2 && o.name) || "" };
       }
@@ -163,7 +163,7 @@ export default function Page() {
 
   // Coming back to the restaurant (from the order page, or after a sheet closed) remounts this page
   // and starts it at the top: put the customer back where he was reading.
-  const yKey = "menue:menuY:" + slug;
+  const yKey = "sahaba:menuY:" + slug;
   useEffect(() => {
     let tm = 0, last = -1;
     const save = () => {
@@ -362,7 +362,7 @@ export default function Page() {
               <p style={{ margin: 0 }}>{switchReq.owner.name ? (<>{t("cart_other_from")} <b>{switchReq.owner.name}</b>. </>) : null}{t("cart_other_s")}</p>
             </div>
             <div className="foot" style={{ display: "flex", gap: "var(--sp-3)" }}>
-              <button className="btn" style={{ flex: 1 }} onClick={() => { try { store.del("menue:cart:" + switchReq.owner.slug); store.del(OWNER_KEY); } catch {} const run = switchReq.run; setSwitchReq(null); run(); }}>{t("cart_other_yes")}</button>
+              <button className="btn" style={{ flex: 1 }} onClick={() => { try { store.del("sahaba:cart:" + switchReq.owner.slug); store.del(OWNER_KEY); } catch {} const run = switchReq.run; setSwitchReq(null); run(); }}>{t("cart_other_yes")}</button>
               <button className="btn ghost" style={{ flex: 1 }} onClick={dismissSheets}>{t("cart_other_no")}</button>
             </div>
           </div>
