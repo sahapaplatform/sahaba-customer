@@ -1,13 +1,13 @@
 "use client";
 import Link from "next/link";
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { getOrder, getMenu, img, payOrder, cancelOrder, switchMethod, markReceived, store, addActiveOrder, removeActiveOrder, upsertDeviceOrder, deviceOrders, orderToken, isFinished, markOrdersSeen } from "../../core/lib/api";
+import { getMenu, img, payOrder, cancelOrder, switchMethod, markReceived, store, deviceOrders, removeActiveOrder } from "../../core/lib/api";
 import { useLang, money } from "../../core/lib/i18n";
 import PayScreen from "../../components/PayScreen";
 import OrderPushCard from "../../features/orders/OrderPushCard";
-import { statusChanged, playAlert, unlockAlerts } from "../../core/lib/alerts";
 import MoneyRow from "../../components/ui/MoneyRow";
+import useOrder from "../../features/orders/useOrder";
 
 const FLOW = ["new", "confirmed", "preparing", "ready", "out_for_delivery", "delivered"];
 const ICON = { new: "🧾", confirmed: "✅", preparing: "👨‍🍳", ready: "🔔", out_for_delivery: "🛵", delivered: "🎉", cancelled: "✕" };
@@ -15,59 +15,23 @@ const ICON = { new: "🧾", confirmed: "✅", preparing: "👨‍🍳", ready: "
 function View() {
   const sp = useSearchParams();
   const id = sp.get("id"), urlToken = sp.get("token"), fromPay = sp.get("from") === "pay";
-  // توكن الطلب مابيتحطش في الـURL: بنجيبه من سجل طلبات الجهاز، ولو اللينك قديم وفيه توكن بنقراه مرة
-  // وبعدين بنشيله من شريط العنوان والهيستوري على طول.
-  const [token] = useState(() => urlToken || orderToken(id));
-  useEffect(() => {
-    if (!urlToken || typeof window === "undefined") return;
-    try {
-      const u = new URL(window.location.href);
-      u.searchParams.delete("token");
-      window.history.replaceState(window.history.state, "", u.pathname + (u.search || "") + u.hash);
-    } catch {}
-  }, [urlToken]);
   const [autoPay] = useState(() => sp.get("pay") === "1"); // checkout sends the customer here to start the payment
   const [autoPaying, setAutoPaying] = useState(autoPay); // keep the branded hand-off screen up until the payment page opens
   const payStarted = useRef(false);
   const { t, toggle, lang } = useLang();
-  const [data, setData] = useState(null);
-  const [err, setErr] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [walletWait, setWalletWait] = useState(false);
-  const [waitSec, setWaitSec] = useState(0);
+  // الطلب نفسه (التوكن، القراءة، التحديث الدوري، البوش، سجل الجهاز) جوه hook لوحده
+  const { token, data, err, setErr, busy, setBusy, walletWait, setWalletWait, waitSec, at, gaveUp, load } =
+    useOrder({ id, urlToken, fromPay, t });
   const [sel, setSel] = useState("");        // payment method picked on this screen
   const [askCancel, setAskCancel] = useState(false);
   const [slug, setSlug] = useState("");
-  const [at, setAt] = useState("");
-  const [gaveUp, setGaveUp] = useState(false);
   // الهيدر بيجيب لوجو المطعم اللي الطلب منه؛ لو مفيش أو وقع تحميله يحط شعار سحابة،
   // والحرف آخر حل لو حتى شعار سحابة ما اتحملش
   const [avaSrc, setAvaSrc] = useState("/logo-tile.png");
   const [ownSlug, setOwnSlug] = useState(null); // مطعم الطلب ده المؤكد من سجل الجهاز بس // stop "confirming" after a while if the payment never confirms
-  const timer = useRef(null);
-  const prevStatus = useRef(null); // آخر حالة شوفناها، عشان نعرف إمتى نضرب تنبيه صوتي
   const backHref = useRef("/"); // where back goes from this page: the restaurant menu (or the home page)
   useEffect(() => { backHref.current = slug ? "/" + slug : "/"; }, [slug]);
 
-  const load = useCallback(async () => {
-    if (typeof document !== "undefined" && document.hidden) return; // no polling from background tabs
-    try {
-      const d = await getOrder(id, token);
-      setData(d);
-      // صوت تنبيه جوه الصفحة لما الحالة تتغير (الويب بوش لوحده مش مضمون يسمّع)
-      const st = d && d.order ? d.order.status : null;
-      if (statusChanged(prevStatus.current, st)) playAlert();
-      if (st) prevStatus.current = st;
-      if (d && d.order) {
-        upsertDeviceOrder({ id, token, st: d.order.status, n: d.order.order_number, total: d.order.total, type: d.order.order_type, pay: d.order.payment_status, pm: d.order.payment_method });
-        markOrdersSeen();
-        if (isFinished(d.order.status)) removeActiveOrder(id);
-        else addActiveOrder({ id, token, slug: (() => { try { const l = JSON.parse(store.get("menue:last", "null")); return l && l.id === id ? l.slug : undefined; } catch {} })() });
-      }
-      setErr("");
-      setAt(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
-    } catch (e) { if (e.status === 404 || e.status === 403) removeActiveOrder(id); setErr(t(e.code) !== e.code ? t(e.code) : t("err")); }
-  }, [id, token]);
 
   useEffect(() => {
     // the restaurant this order came from: this device's own order row first (so an old order opened
@@ -88,50 +52,7 @@ function View() {
     }).catch(() => { /* مفيش لوجو: شعار سحابة يفضل مكانه */ });
     return () => { alive = false; };
   }, [id, ownSlug]);
-  useEffect(() => {
-    if (!id || !token) return;
-    load();
-    // الدورة بطيئة قصدًا: التحديث الحقيقى بيجى من البوش أو رجوع التاب أو أى أكشن.
-    // بعد الدفع بسؤال أسرع شوية (٥ ثوانى) لحد ما الدفع يتأكد، وبعد ٣٠ ثانية يرجع لـ١٠.
-    timer.current = setInterval(load, fromPay && !gaveUp ? 5000 : 10000);
-    return () => clearInterval(timer.current);
-  }, [id, token, load, fromPay, gaveUp]);
-  // رجوع التاب أو رجوع الصفحة من الـbfcache: تحديث فورى بدل انتظار الدورة
-  useEffect(() => {
-    if (!id || !token) return;
-    const wake = () => { if (!document.hidden) load(); };
-    document.addEventListener("visibilitychange", wake);
-    window.addEventListener("focus", wake);
-    window.addEventListener("pageshow", wake);
-    return () => { document.removeEventListener("visibilitychange", wake); window.removeEventListener("focus", wake); window.removeEventListener("pageshow", wake); };
-  }, [id, token, load]);
-  // بوش الويب: السيرفس وركر بيبلّغ التاب المفتوح، فحالة الطلب تتحدث لحظتها
-  useEffect(() => {
-    if (!id || !token) return;
-    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
-    const onMsg = (e) => { const d = e && e.data ? e.data : {}; if (d.type === "ORDER_PUSH") load(); };
-    navigator.serviceWorker.addEventListener("message", onMsg);
-    return () => navigator.serviceWorker.removeEventListener("message", onMsg);
-  }, [id, token, load]);
-  useEffect(() => { if (!fromPay) return; const x = setTimeout(() => setGaveUp(true), 30000); return () => clearTimeout(x); }, [fromPay]);
-
-  // المتصفحات ما بتسمحش بالصوت قبل تفاعل: أول لمسة أو ضغطة مفتاح بتفتح الصوت
-  useEffect(() => {
-    const u = () => unlockAlerts();
-    window.addEventListener("pointerdown", u, { once: true });
-    window.addEventListener("touchstart", u, { once: true, passive: true });
-    window.addEventListener("keydown", u, { once: true });
-    return () => { window.removeEventListener("pointerdown", u); window.removeEventListener("touchstart", u); window.removeEventListener("keydown", u); };
-  }, []);
-
-  useEffect(() => {
-    if (!walletWait) { setWaitSec(0); return; }
-    const x = setInterval(() => setWaitSec((n) => n + 1), 1000);
-    return () => clearInterval(x);
-  }, [walletWait]);
-
   const o = data && data.order;
-  useEffect(() => { if (o && (o.status === "delivered" || o.status === "cancelled")) clearInterval(timer.current); }, [o]);
 
   const confirmReceived = async () => {
     if (busy) return;

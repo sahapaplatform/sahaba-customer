@@ -39,7 +39,10 @@ test("service worker: الإشعار بيرنّ ويهزّ الجهاز ويفض
 });
 
 test("صفحة الطلب: صوت تنبيه عند تغيّر الحالة + فتح الصوت بأول لمسة", () => {
-  const page = readFileSync(new URL("../app/order/page.jsx", import.meta.url), "utf8");
+  // المرحلة ٥: قراءة الطلب والتحديث والبوش والصوت انتقلوا لـfeatures/orders/useOrder.js،
+  // والاختبار بيقرا الصفحة والـhook مع بعض زي ما عملنا في تقسيم api و i18n.
+  const page = ["../app/order/page.jsx", "../features/orders/useOrder.js"]
+    .map((f) => readFileSync(new URL(f, import.meta.url), "utf8")).join("\n");
   assert.match(page, /statusChanged\(prevStatus\.current, st\)/);
   assert.match(page, /playAlert\(\)/);
   assert.match(page, /unlockAlerts/);

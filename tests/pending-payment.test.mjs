@@ -6,7 +6,10 @@ import { readFileSync } from "node:fs";
 // ولو فضل معلق أكتر من 30 دقيقة بيتلغي لوحده (private.expire_stale_payments على كرون كل 10 دقايق)،
 // ولو الدفع وصل بعد الإلغاء بيرجع الطلب تاني (apply_payment_result بيرجّع الملغي بسبب payment_timeout).
 const orders = readFileSync(new URL("../app/orders/page.jsx", import.meta.url), "utf8");
-const order = readFileSync(new URL("../app/order/page.jsx", import.meta.url), "utf8");
+// المرحلة ٥: قراءة الطلب والتحديث الدوري والبوش انتقلوا لـfeatures/orders/useOrder.js،
+// فبنقرا الصفحة والـhook مع بعض.
+const order = ["../app/order/page.jsx", "../features/orders/useOrder.js"]
+  .map((f) => readFileSync(new URL(f, import.meta.url), "utf8")).join("\n");
 // الطبقة اتقسمت في المرحلة ١: النداءات في core/api/endpoints.js والتخزين في core/api/storage.js،
 // وlib/api.js بقى barrel. الاختبار بيقرا الطبقة كلها عشان يتأكد من نفس الحاجات.
 const api = ["../core/api/http.js", "../core/api/endpoints.js", "../core/api/storage.js", "../core/api/media.js"]
