@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { HEADER_CLOSING_MINUTES, MAX_DISCOUNTS, clockTime, closingAt, closingSoon, deliveryFeeNote, deliverySettings, discountBadges, minOrder, minOrderGap, openingAt, payMethods } from "../lib/card.js";
+import { HEADER_CLOSING_MINUTES, MAX_DISCOUNTS, cardDeliveryFee, clockTime, closingAt, closingSoon, deliveryFeeNote, deliverySettings, discountBadges, minOrder, minOrderGap, openingAt, payMethods } from "../lib/card.js";
 
 const d = (ar, en) => ({ text_ar: ar, text_en: en });
 
@@ -110,4 +110,13 @@ test("minOrderGap: what the cart still needs for the store's minimum order", () 
   assert.equal(minOrderGap({ min_order: 50 }, 80), null);
   assert.equal(minOrderGap({ min_order: null }, 9.5), null);
   assert.equal(minOrderGap({}, 9.5), null);
+});
+
+test("cardDeliveryFee: the API fee first, then the store's own price, never for a pickup-only store", () => {
+  assert.equal(cardDeliveryFee({ accepts_delivery: true, delivery_fee: 15, delivery_base_fee: 12 }), 15);
+  assert.equal(cardDeliveryFee({ accepts_delivery: true, delivery_base_fee: 20, delivery_per_km: 0 }), 20);
+  assert.equal(cardDeliveryFee({ accepts_delivery: true, delivery_base_fee: 10, delivery_per_km: 3, distance_km: 2.5 }), 17.5);
+  assert.equal(cardDeliveryFee({ accepts_delivery: true, delivery_base_fee: 10, delivery_per_km: 3 }), null);
+  assert.equal(cardDeliveryFee({ accepts_delivery: false, delivery_fee: 15, delivery_base_fee: 15 }), null);
+  assert.equal(cardDeliveryFee({}), null);
 });

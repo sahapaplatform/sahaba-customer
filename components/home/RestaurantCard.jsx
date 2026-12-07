@@ -5,7 +5,7 @@ import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import { nameParts } from "../../lib/nameparts";
 import { adChip, branchLabel, nameBadge, planBadge } from "../../lib/chip";
-import { clockTime, discountBadges, openingAt } from "../../lib/card";
+import { cardDeliveryFee, clockTime, deliverySettings, discountBadges, openingAt } from "../../lib/card";
 import { foodCatNames } from "../../lib/cats";
 
 // One restaurant row in the home list (RTL): a rounded square cover tile on the right with the logo
@@ -29,11 +29,15 @@ export default function RestaurantCard({ r, t, lang, variant = "row", onPick }) 
   // سطر النوع على الكارت = تصنيفات الأكل من الأدمن بس (نفس السطر اللي في هيدر صفحة المطعم،
   // القاعدة في foodCatNames). مفيش رجوع لكوزين ولا لنوع المتجر، ولو مفيش تصنيفات مفيش سطر خالص
   const kind = foodCatNames(r, lang).join("، ");
+  // المتجر اللي مش بيوصّل (accepts_delivery=false) كارت القايمة مايعرضلوش سعر توصيل ولا وقت توصيل:
+  // العميل بيفتح صفحته ويشوف "استلام من المكان فقط". الرسوم نفسها بتتقرا من رد الـ API
+  // (delivery_fee النهائي لموقع العميل) من غير أي رقم مثبّت في الكود.
+  const delivers = deliverySettings(r).enabled;
   const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
-  const hasTime = r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;
+  const hasTime = delivers && r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;
   const range = hasTime ? (dMin === dMax ? String(dMin) : dMin + "-" + dMax) : "";
-  // رسوم التوصيل النهائية لموقع العميل (محسوبة في الـ API من المسافة)
-  const fee = r.delivery_fee != null ? money(r.delivery_fee, t) : "";
+  const feeNum = cardDeliveryFee(r);
+  const fee = feeNum != null ? money(feeNum, t) : "";
   const placeParts = [r.area_name, r.governorate_name].filter(Boolean);
   const place = placeParts.join(" · ");
   const chip = adChip(r, lang || "ar");
