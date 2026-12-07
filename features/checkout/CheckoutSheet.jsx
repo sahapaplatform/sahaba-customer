@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { createOrder, quote, uuid, store, tab, addActiveOrder, getProfile, saveProfile, getQueued } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import { deliverySettings, minOrderGap } from "../../lib/card";
-import Sheet from "../ui/Sheet";
-import MoneyRow from "../ui/MoneyRow";
-import PayScreen from "../PayScreen";
-import PointSheet from "../home/PointSheet";
+import Sheet from "../../components/ui/Sheet";
+import MoneyRow from "../../components/ui/MoneyRow";
+import PayScreen from "../../components/PayScreen";
+import PointSheet from "../../components/home/PointSheet";
 
 // Checkout sheet: order type, customer details, address, payment, coupon and totals.
 // Totals always come from the server quote, so they match what the order will use.

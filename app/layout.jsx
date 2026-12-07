@@ -5,7 +5,7 @@ const cairo = Cairo({ subsets: ["arabic", "latin"], weight: ["400", "600", "700"
 // display face for restaurant names: Rubik carries both Arabic and Latin, so mixed names stay even
 const rubik = Rubik({ subsets: ["arabic", "latin"], weight: ["600", "700"], display: "swap", variable: "--font-display" });
 import { LangProvider } from "../lib/i18n";
-import { PwaProvider, UpdateBanner } from "../components/pwa/PwaProvider";
+import { PwaProvider, UpdateBanner } from "../features/pwa/PwaProvider";
 import NavMemory from "../components/NavMemory";
 import { PWA_BOOT } from "../lib/pwa-boot";
 import SplashOut from "../components/SplashOut";

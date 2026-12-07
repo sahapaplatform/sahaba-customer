@@ -13,7 +13,7 @@ import { activeTypes, catsInType, matchesType, pickType, showTypeBar } from "../
 import PlaceLine from "../components/home/PlaceLine";
 import PointSheet from "../components/home/PointSheet";
 import MyOrdersButton from "../components/MyOrdersButton";
-import InstallButton from "../components/pwa/InstallButton";
+import InstallButton from "../features/pwa/InstallButton";
 import { getPoint, gpsPosition, pointQuery, samePoint, savePoint } from "../lib/point";
 import { resumePath } from "../lib/nav";
 

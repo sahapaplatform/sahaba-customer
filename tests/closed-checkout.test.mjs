@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 // محل مقفول: عرض السعر بيرجع RESTAURANT_CLOSED زي الطلب بالظبط، والكاشير مايفتحش ولا يبعت طلب،
 // ولو المحل قفل والكاشير مفتوح البانر بيظهر وزر الطلب بيتقفل.
-const sheet = readFileSync(new URL("../components/menu/CheckoutSheet.jsx", import.meta.url), "utf8");
+const sheet = readFileSync(new URL("../features/checkout/CheckoutSheet.jsx", import.meta.url), "utf8");
 const page = readFileSync(new URL("../app/[slug]/page.jsx", import.meta.url), "utf8");
 
 test("الكاشير بيقرا حالة المحل من المنيو الحية", () => {

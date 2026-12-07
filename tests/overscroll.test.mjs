@@ -18,6 +18,6 @@ test("الشيت هو اللي بيقفل السحب للتحديث ويفتحه
   assert.match(lock, /classList\.add\(SHEET_LOCK_CLASS\)/);
   assert.match(lock, /classList\.remove\(SHEET_LOCK_CLASS\)/);
   assert.match(lock, /locks === 0/, "الكلاس يتشال بس لما آخر شيت يقفل");
-  const inst = readFileSync(new URL("../components/pwa/InstallButton.jsx", import.meta.url), "utf8");
+  const inst = readFileSync(new URL("../features/pwa/InstallButton.jsx", import.meta.url), "utf8");
   assert.match(inst, /useSheetLock\(open\)/);
 });

@@ -28,7 +28,7 @@ test("كل دالة من lib/api.js مستوردة في الملف اللي بت
   const exported = [...api.matchAll(/export const (\w+) = \(/g)].map((m) => m[1]);
   assert.ok(exported.includes("deviceOrders"), "قرينا تصديرات lib/api.js");
 
-  const files = [...walk(join(root, "app")), ...walk(join(root, "components"))];
+  const files = [...walk(join(root, "app")), ...walk(join(root, "components")), ...walk(join(root, "features"))];
   const problems = [];
   for (const file of files) {
     const src = readFileSync(file, "utf8");

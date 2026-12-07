@@ -1,7 +1,7 @@
 "use client";
 import { money } from "../../lib/i18n";
 import { img } from "../../lib/api";
-import Sheet from "../ui/Sheet";
+import Sheet from "../../components/ui/Sheet";
 
 // Cart sheet: the saved lines with thumbnails, quantity steppers, subtotal and the checkout button.
 export default function CartSheet({ cart, count, subtotal, min = null, t, imgs = {}, checkoutDisabled, onClose, onQty, onClear, onCheckout }) {

@@ -75,7 +75,7 @@ test("التثبيت: السكربت اللي في <head> بيمسك الدعو�
 });
 
 test("التثبيت: البروفايدر بيقرا الدعوة اللي اتلمّت في <head>", () => {
-  const prov = readFileSync(new URL("../components/pwa/PwaProvider.jsx", import.meta.url), "utf8");
+  const prov = readFileSync(new URL("../features/pwa/PwaProvider.jsx", import.meta.url), "utf8");
   assert.match(prov, /window\.__pwa && window\.__pwa\.bip/);
   assert.match(prov, /addEventListener\("pwa:bip"/);
 });
@@ -86,7 +86,7 @@ test("المانيفست: هوية ثابتة للتطبيق (id) عشان كر�
 });
 
 test("التثبيت: التطبيق المتثبت خلاص ما يوريش زرار تثبيت (getInstalledRelatedApps)", () => {
-  const prov = readFileSync(new URL("../components/pwa/PwaProvider.jsx", import.meta.url), "utf8");
+  const prov = readFileSync(new URL("../features/pwa/PwaProvider.jsx", import.meta.url), "utf8");
   assert.match(prov, /getInstalledRelatedApps/);
   assert.match(prov, /setInstalled\(true\)/);
   const m = JSON.parse(readFileSync(new URL("../public/manifest.webmanifest", import.meta.url), "utf8"));

@@ -13,7 +13,7 @@ const api = ["../core/api/http.js", "../core/api/endpoints.js", "../core/api/sto
   .map((p) => readFileSync(new URL(p, import.meta.url), "utf8")).join("\n");
 // النصوص اتقسمت في المرحلة ٢: كل لغة في ملفها (core/i18n/ar.js و en.js)، وlib/i18n.js بقى barrel.
 const i18n = ["../core/i18n/ar.js", "../core/i18n/en.js"].map((p) => readFileSync(new URL(p, import.meta.url), "utf8")).join("\n");
-const checkout = readFileSync(new URL("../components/menu/CheckoutSheet.jsx", import.meta.url), "utf8");
+const checkout = readFileSync(new URL("../features/checkout/CheckoutSheet.jsx", import.meta.url), "utf8");
 
 test("الرجوع من بوابة الدفع بيسيب الطلب معلق، وسجل الجهاز بيخزن حالة الدفع", () => {
   assert.match(api, /st: o\.st, pay: o\.pay, pm: o\.pm/, "سطر الجهاز فيه حالة وطريقة الدفع");

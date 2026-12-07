@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 // مفتاح منع تكرار الطلب لازم يعيش مع مسودة الدفع في sessionStorage: لو الرد ضاع بعد ما الطلب وصل للسيرفر
 // والعميل عمل ريفريش، نفس المسودة تبعت نفس المفتاح والسيرفر يرجّع الطلب اللي اتعمل بدل ما يعمل تاني.
-const checkout = readFileSync(new URL("../components/menu/CheckoutSheet.jsx", import.meta.url), "utf8");
+const checkout = readFileSync(new URL("../features/checkout/CheckoutSheet.jsx", import.meta.url), "utf8");
 
 test("المفتاح بيتقرا من التخزين بتاع التاب قبل ما يتولد جديد", () => {
   assert.match(checkout, /const keyKey = draftKey \+ ":key"/);
