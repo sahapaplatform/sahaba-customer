@@ -98,12 +98,20 @@ export default function useOrder({ id, urlToken, fromPay, t, sel, onAskCancel })
   useEffect(() => { if (o && (o.status === "delivered" || o.status === "cancelled")) clearInterval(timer.current); }, [o]);
 
   // الأفعال: كل واحد نداء للخادم + إعادة قراءة، ورسالة خطأ مترجمة لو فشل.
-  const confirmReceived = async () => {
-    if (busy) return;
+  // تأكيد الاستلام: طلب الاستلام بيبعت كود الاستلام معاه، والسيرفر هو اللي بيتحقق منه.
+  // لو الكود غلط أو ناقص بنرجّع رسالة جنب الخانات والزرار بيفضل شغال (مفيش قفل ولا صفحة تتكسر).
+  const confirmReceived = async (pickupCode) => {
+    if (busy) return { ok: false };
     setBusy(true);
-    try { await markReceived(id, token); removeActiveOrder(id); await load(); }
-    catch (e) { setErr(t(e.code) !== e.code ? t(e.code) : t("err")); }
-    setBusy(false);
+    try { await markReceived(id, token, pickupCode); removeActiveOrder(id); await load(); setBusy(false); return { ok: true }; }
+    catch (e) {
+      const known = t(e.code) !== e.code;
+      const msg = known ? t(e.code) : t("err");
+      const codeErr = e.code === "PICKUP_CODE_INVALID" || e.code === "PICKUP_CODE_REQUIRED";
+      if (!codeErr) setErr(msg);
+      setBusy(false);
+      return { ok: false, code: e.code, msg };
+    }
   };
 
   const cancelIt = async () => {
