@@ -579,6 +579,9 @@ a{-webkit-touch-callout:none}
 .pushcard.ask .pc-b .btn{background:var(--acc);color:#fff;font-weight:800}
 .pushcard.ok{background:var(--ok-soft);border-color:#CBE9D8;color:var(--ok)}
 .pushcard.warn{background:var(--bad-soft);border-color:#F6D3CE;color:var(--bad)}
+.pushcard.note{background:#FFF8E8;border-color:#F6E2B4;color:#7A5B12;box-shadow:none} /* نفس عيلة .note: تنبيه هادي مش إيرور */
+.pushcard.note .pc-t{font-weight:700;font-size:var(--fs-sm)}
+.pushcard.note .pc-t span[aria-hidden]{opacity:.55}
 
 /* restaurant header card (inner card only): shorter, one-line rows that scroll sideways instead of wrapping, bigger colored payment icons */
 .rh-card{padding:var(--sp-3)}

@@ -68,7 +68,7 @@ export const EN = {
     pwa_update: "A new version is ready", pwa_update_btn: "Update", pwa_updating: "Getting the update…",
     push_ask_t: "Follow your order", push_ask_s: "We send you a notification whenever your order status changes, so you don't have to keep the page open",
     push_on: "Turn on notifications", push_later: "Not now", push_ok: "Order notifications are on for this device", push_off: "Turn off",
-    push_denied: "Notifications are blocked in your browser settings. Allow them for this site, then open this page again",
+    push_denied: "Turn on notifications so you know the moment your order is ready", push_denied_s: "From your browser settings",
     push_failed: "We couldn't turn on notifications, try again",
     ads_subtitle: "The best restaurants and the best delivery service"
 };

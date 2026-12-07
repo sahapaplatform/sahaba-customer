@@ -56,7 +56,12 @@ export default function OrderPushCard({ orderId, token, finished }) {
     );
   }
   if (state === "denied") {
-    return <div className="pushcard warn" data-testid="push-denied"><span aria-hidden="true">🔕</span><span>{t("push_denied")}</span></div>;
+    return (
+      <div className="pushcard note" data-testid="push-denied">
+        <div className="pc-t"><span aria-hidden="true">🔔</span><span>{t("push_denied")}</span></div>
+        <div className="pc-s">{t("push_denied_s")}</div>
+      </div>
+    );
   }
   return (
     <div className="pushcard ask" data-testid="push-ask">

@@ -158,7 +158,7 @@ function View() {
       )}
 
       {/* كود الاستلام: بيتولد مع طلب الاستلام، والسيرفر اللي بيتحقق منه — وبيختفي بعد التسليم */}
-      {o.order_type === "pickup" && o.status !== "delivered" && <PickupCode code={o.pickup_customer_code} t={t} />}
+      {o.order_type === "pickup" && o.status !== "delivered" && o.status !== "cancelled" && <PickupCode code={o.pickup_customer_code} t={t} />}
 
       {!unpaidNew && <div className="pad"><OrderPushCard orderId={id} token={token} finished={o.status === "delivered" || o.status === "cancelled"} /></div>}
 
