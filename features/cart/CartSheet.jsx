@@ -1,10 +1,21 @@
 "use client";
+import { useEffect, useState } from "react";
 import { money } from "../../core/lib/i18n";
 import { img } from "../../core/lib/api";
 import Sheet from "../../components/ui/Sheet";
 
 // Cart sheet: the saved lines with thumbnails, quantity steppers, subtotal and the checkout button.
 export default function CartSheet({ cart, count, subtotal, min = null, t, imgs = {}, checkoutDisabled, onClose, onQty, onClear, onCheckout }) {
+  // Clearing the whole cart takes two taps: the first one only arms the button, so a stray tap cannot empty it.
+  const [confirmClear, setConfirmClear] = useState(false);
+  useEffect(() => {
+    if (!confirmClear) return undefined;
+    const id = setTimeout(() => setConfirmClear(false), 4000);
+    return () => clearTimeout(id);
+  }, [confirmClear]);
+  const tapClear = () => {
+    if (confirmClear) { setConfirmClear(false); onClear(); } else setConfirmClear(true);
+  };
   return (
     <Sheet
       onClose={onClose}
@@ -18,7 +29,7 @@ export default function CartSheet({ cart, count, subtotal, min = null, t, imgs =
             </div>
           ) : null}
           <button className="btn" disabled={checkoutDisabled} onClick={onCheckout}>{t("checkout")} · {money(subtotal, t)} {t("before_delivery")}</button>
-          <button className="cclear" onClick={onClear}>{t("clear")}</button>
+          <button className="cclear" onClick={tapClear} data-armed={confirmClear ? "1" : "0"}>{confirmClear ? t("clear_confirm") : t("clear")}</button>
         </>
       ) : null}
     >

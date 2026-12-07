@@ -684,6 +684,7 @@ a{-webkit-touch-callout:none}
 .cqty button{width:30px;height:30px;border-radius:999px;background:#fff;font-size:15px;font-weight:800;display:grid;place-items:center;box-shadow:0 1px 3px rgba(23,19,16,.08);color:var(--ink)}
 .cqty button.plus{background:var(--acc);color:#fff;box-shadow:none}
 .cqty .n{min-width:20px;text-align:center;font-weight:800;font-size:14px}
+.cclear[data-armed="1"]{color:#C62828;font-weight:800}
 .cclear{display:block;margin:var(--sp-2) auto 0;background:none;color:var(--mute);font-size:var(--fs-sm);font-weight:700;padding:var(--sp-2) var(--sp-3)}
 .rh-by .rh-sahaba-logo{height:22px;width:auto;vertical-align:-6px;margin-inline-start:3px;display:inline-block}
 
