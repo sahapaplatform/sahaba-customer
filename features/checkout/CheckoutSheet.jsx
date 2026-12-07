@@ -99,7 +99,8 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
   };
 
   // مفيش تقدير محلي للفلوس: كل رقم بيظهر بعد ما الاقتباس يوصل، عشان رقمين مختلفين لنفس الطلب بيكسرا ثقة العميل
-  const total = q ? Number(q.total) : null;
+  const serverTotal = q ? Number(q.total) : null;
+  const total = serverTotal;
   // الزرار مقفول: شغال/مفيش طريقة دفع/أقل من الحد الأدنى/المتجر مقفول
   const blocked = busy || noPay || minNeed > 0 || !!minGap || closed;
   const totalTxt = total != null ? " · " + money(total, t) : "";
