@@ -7,7 +7,7 @@ export const AR = {
     size: "الحجم", size_required: "اختر الحجم", required: "مطلوب", choose_one: "اختر 1", special_requests: "أي طلبات خاصة؟", add_note: "أضف ملاحظة", complete_choices: "كمل باقي الاختيارات عشان تضيفه للسلة", extras: "إضافات", extras_optional: "اختياري", free: "مجاناً",
     notes: "ملاحظات", notes_ph: "مثلاً: بدون بصل، صوص زيادة…", add_to_cart: "أضف للسلة",
     cart: "السلة", empty: "السلة فاضية", empty_hint: "اختار أكلك من المنيو وابدأ الطلب", browse: "اتفرج على المنيو",
-    subtotal: "المجموع", service_fee: "رسوم الخدمة", tax: "الضريبة", delivery: "التوصيل", discount: "الخصم", total: "الإجمالي",
+    subtotal: "المجموع", service_fee: "رسوم الخدمة", tax: "الضريبة", delivery: "التوصيل", discount: "الخصم", total: "الإجمالي", calc_at_confirm: "تُحسب عند التأكيد",
     checkout: "إتمام الطلب", continue_shopping: "كمل اختيار", clear: "فضّي السلة", remove: "امسح الصنف", qty_inc: "زود الكمية", qty_dec: "قلل الكمية", view_cart: "عرض السلة",
     cart_other_t: "سلتك فيها أوردر من مكان تاني", cart_other_from: "من", cart_other_s: "تحب نمسحها وتبدأ من هنا؟", cart_other_yes: "امسح وابدأ من هنا", cart_other_no: "لا، سيب سلتي",
     order_type: "طريقة الاستلام", delivery_t: "توصيل", pickup: "استلام من المكان",

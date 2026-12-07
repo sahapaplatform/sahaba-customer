@@ -8,8 +8,6 @@ import MoneyRow from "../ui/MoneyRow";
 import PayScreen from "../PayScreen";
 import PointSheet from "../home/PointSheet";
 
-const SERVICE = (s) => Math.round((s * 0.02 + 3) * 100) / 100;
-
 // Checkout sheet: order type, customer details, address, payment, coupon and totals.
 // Totals always come from the server quote, so they match what the order will use.
 export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoint, onClose, t }) {
@@ -74,8 +72,6 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
   }, [f, type, pay, applied, draftKey]);
 
 
-  const fee = SERVICE(subtotal);
-  const localTotal = Math.round((subtotal + fee) * 100) / 100;
   // the restaurant's minimum order comes back with the server quote, so the button waits until it is met
   const minNeed = q && Number(q.min_order) > 0 && q.min_order_met === false ? Number(q.min_order) - Number(q.subtotal) : 0;
   const cashLabel = type === "delivery" ? t("cash_delivery") : t("cash_pickup");
@@ -116,8 +112,9 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
     }
   };
 
-  const serverTotal = q ? Number(q.total) : null;
-  const total = serverTotal != null ? serverTotal : localTotal;
+  // مفيش تقدير محلي للفلوس: كل رقم بيظهر بعد ما الاقتباس يوصل، عشان رقمين مختلفين لنفس الطلب بيكسرا ثقة العميل
+  const total = q ? Number(q.total) : null;
+  const totalTxt = total != null ? " · " + money(total, t) : "";
   const coupon = q && q.coupon;
   const couponChecked = f.coupon_code.trim() && !couponBusy && q && (q.coupon ? true : applied === "");
 
@@ -228,7 +225,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
       onClose={onClose}
       locked={busy}
       closeDisabled={busy}
-      left={<div><h2>{t("checkout")}</h2><div className="mute">{cart.reduce((s, l) => s + l.qty, 0)} {t("items")} · {money(total, t)}</div></div>}
+      left={<div><h2>{t("checkout")}</h2><div className="mute">{cart.reduce((s, l) => s + l.qty, 0)} {t("items")} · {total != null ? money(total, t) : t("calc_at_confirm")}</div></div>}
       after={<PointSheet open={mapOpen} point={point} t={t}
         onApply={(p) => { onPoint(p); setMapOpen(false); setErr(""); }} onClose={() => setMapOpen(false)} />}
     >
@@ -319,11 +316,11 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
 
       <div className="sum">
         <MoneyRow label={t("subtotal")} value={money(q ? q.subtotal : subtotal, t)} />
-        <MoneyRow label={t("service_fee")} value={money(q ? q.service_fee : fee, t)} />
+        <MoneyRow label={t("service_fee")} value={q ? money(q.service_fee, t) : t("calc_at_confirm")} />
         {q && Number(q.tax) > 0 && <MoneyRow label={t("tax")} value={money(q.tax, t)} />}
         {type === "delivery" && <MoneyRow label={t("delivery")} value={q ? money(q.delivery_fee, t) : "—"} />}
         {q && Number(q.discount) > 0 && <MoneyRow label={t("discount")} value={"− " + money(q.discount, t)} style={{ color: "var(--ok-strong)", fontWeight: 800 }} />}
-        <MoneyRow total label={t("total")} value={money(total, t)} />
+        <MoneyRow total label={t("total")} value={total != null ? money(total, t) : t("calc_at_confirm")} />
         {pay === "cash" && <div className="note" style={{ marginTop: "var(--sp-2)" }}>💵 {cashLabel} — {cashDesc}</div>}
         {q && Array.isArray(q.discount_notes) && q.discount_notes.map((n, i) => <div key={i} className="note" style={{ marginTop: "var(--sp-2)" }}>🏷️ {t("disc_needs_min")} {n.text_ar} {t("disc_needs_min2")} {money(n.min_order_amount, t)}</div>)}
         {(minGap || minNeed > 0) && (
@@ -335,7 +332,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
 
       {err && <div className="err">{err}</div>}
       <button className="btn" style={{ marginTop: "var(--sp-3)" }} disabled={busy || minNeed > 0 || !!minGap || closed} onClick={submit}>
-        {busy ? t("working") : pay === "cash" ? t("place") + " · " + money(total, t) : t("place_pay") + " · " + money(total, t)}
+        {busy ? t("working") : pay === "cash" ? t("place") + totalTxt : t("place_pay") + totalTxt}
       </button>
     </Sheet>
   );

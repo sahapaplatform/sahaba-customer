@@ -6,7 +6,7 @@ export const EN = {
     size: "Size", size_required: "Choose a size", required: "Required", choose_one: "Choose 1", special_requests: "Any special requests?", add_note: "Add a note", complete_choices: "Complete your choices to add to cart", extras: "Extras", extras_optional: "optional", free: "Free",
     notes: "Notes", notes_ph: "e.g. no onions, extra sauce…", add_to_cart: "Add to cart",
     cart: "Cart", empty: "Your cart is empty", empty_hint: "Pick something from the menu to start", browse: "Browse the menu",
-    subtotal: "Subtotal", service_fee: "Service fee", tax: "Tax", delivery: "Delivery", discount: "Discount", total: "Total",
+    subtotal: "Subtotal", service_fee: "Service fee", tax: "Tax", delivery: "Delivery", discount: "Discount", total: "Total", calc_at_confirm: "Calculated at confirmation",
     checkout: "Checkout", continue_shopping: "Keep choosing", clear: "Clear cart", remove: "Remove item", qty_inc: "Increase quantity", qty_dec: "Decrease quantity", view_cart: "View cart",
     cart_other_t: "Your cart has items from another place", cart_other_from: "From", cart_other_s: "Clear them and start from here?", cart_other_yes: "Clear and start here", cart_other_no: "No, keep my cart",
     order_type: "How to get it", delivery_t: "Delivery", pickup: "Pickup",
