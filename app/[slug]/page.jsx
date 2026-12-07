@@ -1,6 +1,6 @@
 "use client";
 import { nameParts } from "../../core/lib/nameparts";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { getMenu, peek, store, tab } from "../../core/lib/api";
@@ -17,7 +17,7 @@ import CheckoutSheet from "../../features/checkout/CheckoutSheet";
 import MyOrdersButton from "../../features/orders/MyOrdersButton";
 import InstallButton from "../../features/pwa/InstallButton";
 import { getPoint, gpsPosition, savePoint } from "../../core/lib/point";
-import { eff, lineUnit } from "../../core/lib/price";
+import useCart, { OWNER_KEY } from "../../features/cart/useCart";
 import { minOrder } from "../../core/lib/card";
 
 const EMOJI = ["🍔", "🍗", "🍟", "🥤", "🍰", "🍕", "🥗", "🌮", "🍜", "☕"];
@@ -29,7 +29,6 @@ export default function Page() {
   const [point, setPointState] = useState(null);   // customer location (GPS or the pin he moved), shared with the checkout
   const [pointReady, setPointReady] = useState(false);
   const [error, setError] = useState("");
-  const [cart, setCart] = useState([]);
   const [pick, setPick] = useState(null);
   // سلة من مطعم واحد: لو فيه سلة محفوظة من مطعم تاني والعميل بيضيف من هنا، بنسأله الأول
   const [switchReq, setSwitchReq] = useState(null);
@@ -109,17 +108,18 @@ export default function Page() {
       window.removeEventListener("pageshow", wake);
     };
   }, [slug, pointReady, point && point.lat, point && point.lng]);
+  // السلة (الحالة والحفظ والتحقق من المنيو) جاية من hook لوحده — features/cart/useCart.js
+  const { cart, setCart, count, subtotal, addLine, quickInc, quickDec, setQty } =
+    useCart({ slug, menu, t, onAdded: dismissSheets, onPick: setPick, onSwitch: setSwitchReq, onSoldOut: setSoldOut });
   useEffect(() => {
     try {
-      const raw = JSON.parse(store.get("menue:cart:" + slug, "[]"));
-      // only keep well-formed lines so a corrupt saved cart can never crash the page
-      const ok = Array.isArray(raw) ? raw.filter((l) => l && typeof l.key === "string" && typeof l.item_id === "string" && Number.isFinite(Number(l.unit)) && Number.isInteger(l.qty) && l.qty > 0 && l.qty < 100 && Array.isArray(l.mods)) : [];
-      setCart(ok);
       // the page was refreshed (or reopened) in the middle of the cart or the checkout: bring the
       // same sheet back with what was typed, instead of dropping the customer on the bare menu
       const d = JSON.parse(tab.get("menue:checkout:" + slug, "null"));
-      if (ok.length && d && d.open === "checkout") setShowCheckout(true);
-      else if (ok.length && d && d.open === "cart") setShowCart(true);
+      const saved = JSON.parse(store.get("menue:cart:" + slug, "[]"));
+      const has = Array.isArray(saved) && saved.length > 0;
+      if (has && d && d.open === "checkout") setShowCheckout(true);
+      else if (has && d && d.open === "cart") setShowCart(true);
     } catch {}
   }, [slug]);
   // remember which sheet is open for this tab, so a refresh reopens the same one (see above)
@@ -133,35 +133,6 @@ export default function Page() {
       if ((cur.open || "") !== next) tab.set(draftKey, JSON.stringify({ ...cur, open: next }));
     } catch {}
   }, [showCart, showCheckout, draftKey]);
-  // السلة بتتخزن لكل مطعم لوحده، و"menue:cartOwner" بيفتكر مين صاحب السلة المليانة دلوقتي
-  const OWNER_KEY = "menue:cartOwner";
-  useEffect(() => {
-    store.set("menue:cart:" + slug, JSON.stringify(cart));
-    try {
-      const o = JSON.parse(store.get(OWNER_KEY, "null"));
-      if (cart.length) store.set(OWNER_KEY, JSON.stringify({ slug, name: (menu && menu.restaurant && menu.restaurant.name) || (o && o.slug === slug && o.name) || "" }));
-      else if (o && o.slug === slug) store.del(OWNER_KEY);
-    } catch {}
-  }, [cart, slug, menu]);
-  // صاحب السلة الحالية لو كان مطعم تاني وسلته لسه فيها حاجات. لو المؤشر مش موجود
-  // (سلة من قبل الخاصية دي) أو باظ، بندوّر على أي سلة مليانة من مطعم تاني في التخزين.
-  const otherCart = () => {
-    try {
-      const has = (s2) => { try { const c = JSON.parse(store.get("menue:cart:" + s2, "[]")); return Array.isArray(c) && c.length > 0; } catch { return false; } };
-      let o = null;
-      try { o = JSON.parse(store.get(OWNER_KEY, "null")); } catch {}
-      if (o && o.slug && o.slug !== slug && has(o.slug)) return o;
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (!k || !k.startsWith("menue:cart:") || k === OWNER_KEY) continue;
-        const s2 = k.slice("menue:cart:".length);
-        if (!s2 || s2 === slug) continue;
-        if (has(s2)) return { slug: s2, name: (o && o.slug === s2 && o.name) || "" };
-      }
-      return null;
-    } catch { return null; }
-  };
-
   // Coming back to the restaurant (from the order page, or after a sheet closed) remounts this page
   // and starts it at the top: put the customer back where he was reading.
   const yKey = "menue:menuY:" + slug;
@@ -197,20 +168,6 @@ export default function Page() {
     return () => el.style.removeProperty("--disc-hl");
   }, [hl]);
 
-  // keep the cart estimate in step with the live menu (a discount added or removed changes the unit price)
-  useEffect(() => {
-    if (!menu) return;
-    setCart((c) => {
-      let changed = false;
-      // الصنف اللي بقى غير متاح (أو اتشال من المنيو) بيتشال من السلة، والعميل بيشوف سبب واضح
-      const kept = c.filter((l) => { const ok = availOf(l.item_id); if (!ok) { changed = true; setSoldOut(t("item_unavailable")); } return ok; });
-      const next = kept.map((l) => { const u = lineUnit(menu, l); if (u != null && Math.abs(u - l.unit) > 0.001) { changed = true; return { ...l, unit: u }; } return l; });
-      return changed ? next : c;
-    });
-  }, [menu]);
-  const subtotal = useMemo(() => cart.reduce((s, l) => s + l.unit * l.qty, 0), [cart]);
-  const count = cart.reduce((s, l) => s + l.qty, 0);
-
   // bottom edge of the sticky header + chip bar: sections are measured against it
   const stickyBottom = () => { const n = document.querySelector(".cats"); return n ? n.getBoundingClientRect().bottom : 112; };
   const lockUntil = useRef(0);
@@ -242,42 +199,6 @@ export default function Page() {
     calc();
     return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf); };
   }, [menu]);
-
-  // توفر الصنف من المنيو الحي: الصنف المقفول مايتضافش للسلة من أي مسار (كارت، شيت، أو سلة قديمة)
-  const availOf = (itemId) => {
-    for (const c of (menu && menu.categories) || []) for (const i of c.items || []) if (i.id === itemId) return i.is_available !== false;
-    return false;
-  };
-  const addLine = (line) => {
-    if (!availOf(line.item_id)) { setSoldOut(t("item_unavailable")); return; }
-    if (cart.length === 0) { const o = otherCart(); if (o) { setSwitchReq({ owner: o, run: () => addLine(line) }); return; } }
-    setCart((c) => {
-      const k = line.item_id + "|" + (line.variant_id || "") + "|" + line.mods.slice().sort().join(",") + "|" + (line.notes || "");
-      const i = c.findIndex((x) => x.key === k);
-      if (i >= 0) return c.map((x, j) => (j === i ? { ...x, qty: x.qty + line.qty } : x));
-      return [...c, { ...line, key: k }];
-    });
-    dismissSheets(); // the item sheet closes with its own history step
-  };
-  const hasOptions = (it) => (it.pricing_mode === "variants" && (it.variants || []).length > 0) || (it.modifier_groups || []).length > 0;
-  // card stepper: simple items add straight to the cart; items with sizes/extras go through the detail sheet.
-  // returns true when the stepper should open (a line was added), false when the sheet opened instead.
-  const quickInc = (it, firstTap) => {
-    if (it.is_available === false) { setSoldOut(t("item_unavailable")); return false; }
-    if (hasOptions(it)) {
-      const last = cart.filter((l) => l.item_id === it.id).slice(-1)[0];
-      if (last && !firstTap) { setCart((c) => c.map((x) => (x.key === last.key ? { ...x, qty: x.qty + 1 } : x))); return true; }
-      setPick(it);
-      return false;
-    }
-    if (cart.length === 0) { const o = otherCart(); if (o) { setSwitchReq({ owner: o, run: () => quickInc(it, firstTap) }); return false; } }
-    const line = { item_id: it.id, name: it.name, variant_id: null, mods: [], mod_names: [], unit: eff(it.base_price, it.sale_price), qty: 1, notes: "" };
-    const k = it.id + "|||";
-    setCart((c) => (c.some((x) => x.key === k) ? c.map((x) => (x.key === k ? { ...x, qty: x.qty + 1 } : x)) : [...c, { ...line, key: k }]));
-    return true;
-  };
-  const quickDec = (it) => { const last = cart.filter((l) => l.item_id === it.id).slice(-1)[0]; if (last) setQty(last.key, -1); };
-  const setQty = (key, d) => setCart((c) => c.flatMap((x) => (x.key === key ? (x.qty + d > 0 ? [{ ...x, qty: x.qty + d }] : []) : [x])));
 
   if (error) return (
     <main className="app"><div className="topbar"><div className="in"><div className="brand"><div className="ava">{t("brand_letter")}</div><div className="nm">{t("brand")}</div></div><div style={{ flex: 1 }} /><button className="iconbtn" onClick={toggle}>{t("lang")}</button></div></div>
