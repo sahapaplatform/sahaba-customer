@@ -39,5 +39,7 @@ test("الشيك أوت مبنيّ على اللي رجع من السيرفر و
   assert.doesNotMatch(sheet, /ordered\[0\] \|\| "cash"/, "مفيش افتراضي بكاش");
   assert.match(sheet, /t\("pay_none_t"\)/, "رسالة «مش متاح دلوقتي»");
   assert.match(sheet, /onRetry/, "زرار إعادة المحاولة");
-  assert.match(sheet, /disabled=\{busy \|\| noPay/, "الطلب مقفول لما مفيش طريقة دفع");
+  assert.match(sheet, /const blocked = busy \|\| noPay \|\| minNeed > 0 \|\| !!minGap \|\| closed/, "الطلب مقفول لما مفيش طريقة دفع");
+  assert.match(sheet, /disabled=\{blocked\}/, "الزرار بيستخدم الحالة المجمّعة");
+  assert.match(sheet, /btn" \+ \(blocked \? " off" : ""\)/, "الزرار المقفول شكله مقفول");
 });

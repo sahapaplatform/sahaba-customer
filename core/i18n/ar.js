@@ -52,7 +52,7 @@ export const AR = {
     change: "تغيير", done: "تم", no_restaurants: "مفيش مطاعم متاحة هنا دلوقتي", ads_featured: "مميز",
     out_of_zone: "إحنا مش بنوصّل منطقتك لسه. حرّك الدبوس لمكان تاني جوه نطاق الخدمة، أو كلّمنا لو محتاج توصيل عندك",
     OUT_OF_SERVICE_ZONE: "إحنا مش بنوصّل منطقتك لسه. جرّب من مكان جوه نطاق الخدمة، أو كلّمنا لو محتاج توصيل عندك",
-    min_order: "أقل طلب", min_order_short: "ناقصك", per_km: "لكل كم", km: "كم", closes_soon: "يقفل الساعة", opens_at_label: "يفتح في الساعة", more_disc: "خصومات أكتر",
+    min_order: "أقل طلب", min_order_short: "ناقصك", min_order_note: "قبل التوصيل والرسوم", per_km: "لكل كم", km: "كم", closes_soon: "يقفل الساعة", opens_at_label: "يفتح في الساعة", more_disc: "خصومات أكتر",
     open_orders: "افتح منيو مكان", go: "فتح", notfound: "المكان غير موجود",
     empty_cat: "مفيش أصناف في القسم ده",
     RESTAURANT_UNAVAILABLE: "المكان مش بيستقبل طلبات حالياً", ITEM_UNAVAILABLE: "صنف من طلبك خلص",

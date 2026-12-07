@@ -12,7 +12,7 @@ test("الكاشير بيقرا حالة المحل من المنيو الحية
 });
 
 test("زر الطلب مقفول والمحل مقفول، والبعت نفسه بيرفض", () => {
-  assert.match(sheet, /disabled=\{busy \|\| noPay \|\| minNeed > 0 \|\| !!minGap \|\| closed\}/);
+  assert.match(sheet, /disabled=\{blocked\}/);
   assert.match(sheet, /if \(closed\) return setErr\(t\("closed"\)\)/);
 });
 

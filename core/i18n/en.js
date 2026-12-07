@@ -51,7 +51,7 @@ export const EN = {
     change: "Change", done: "Done", no_restaurants: "No restaurants available here right now", ads_featured: "Featured",
     out_of_zone: "We don't deliver to your area yet. Move the pin inside our service area, or contact us",
     OUT_OF_SERVICE_ZONE: "We don't deliver to your area yet. Try from inside our service area, or contact us",
-    min_order: "Minimum order", min_order_short: "You need", per_km: "per km", km: "km", closes_soon: "Closes at", opens_at_label: "Opens at", more_disc: "More discounts",
+    min_order: "Minimum order", min_order_short: "You need", min_order_note: "before delivery and fees", per_km: "per km", km: "km", closes_soon: "Closes at", opens_at_label: "Opens at", more_disc: "More discounts",
     open_orders: "Open a restaurant menu", go: "Open", notfound: "Restaurant not found",
     empty_cat: "No items in this section",
     RESTAURANT_UNAVAILABLE: "The restaurant is not taking orders", ITEM_UNAVAILABLE: "An item in your order sold out",

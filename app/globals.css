@@ -192,6 +192,8 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 /* buttons */
 .btn{width:100%;background:var(--acc);color:#fff;border-radius:16px;padding:var(--sp-4) var(--sp-4);font-weight:800;font-size:var(--fs-md);display:flex;align-items:center;justify-content:center;gap:var(--sp-2);box-shadow:0 10px 22px rgba(15,105,68,.25)}
 .btn:disabled{opacity:.55;box-shadow:none}
+/* زرار مقفول: يبان مقفول فعلًا (رمادي) مش أخضر باهت */
+.btn.off,.btn.off:disabled{background:#C3C8C6;color:#fff;box-shadow:none;opacity:1;cursor:not-allowed}
 .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
 .btn.dark{background:var(--ink);box-shadow:0 10px 22px rgba(23,19,16,.22)}
 .btn.sm{padding:var(--sp-3) var(--sp-4);font-size:var(--fs-sm);border-radius:12px;width:auto}

@@ -100,6 +100,8 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
 
   // مفيش تقدير محلي للفلوس: كل رقم بيظهر بعد ما الاقتباس يوصل، عشان رقمين مختلفين لنفس الطلب بيكسرا ثقة العميل
   const total = q ? Number(q.total) : null;
+  // الزرار مقفول: شغال/مفيش طريقة دفع/أقل من الحد الأدنى/المتجر مقفول
+  const blocked = busy || noPay || minNeed > 0 || !!minGap || closed;
   const totalTxt = total != null ? " · " + money(total, t) : "";
   // الاقتباس لو اتأخر أكتر من ثانية بنعرض skeleton بدل النص الثابت، عشان الشيك أوت مايبانش واقف
   const amount = (v) => (v != null ? money(v, t) : qErr ? "—" : slow ? <span className="skel skel-amt" aria-hidden="true" /> : t("calc_at_confirm"));
@@ -309,6 +311,11 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
 
       <div className="sum">
         <MoneyRow label={t("subtotal")} value={money(q ? q.subtotal : subtotal, t)} />
+        {(minGap || minNeed > 0) && (
+          <div className="err" style={{ marginTop: "var(--sp-2)" }}>
+            ⚠️ {t("min_order")} {money(minGap ? minGap.min : q.min_order, t)} {t("min_order_note")} — {t("min_order_short")} {money(minGap ? minGap.missing : minNeed, t)}
+          </div>
+        )}
         <MoneyRow label={t("service_fee")} value={amount(q ? q.service_fee : null)} />
         {q && Number(q.tax) > 0 && <MoneyRow label={t("tax")} value={money(q.tax, t)} />}
         {type === "delivery" && <MoneyRow label={t("delivery")} value={q ? money(q.delivery_fee, t) : "—"} />}
@@ -317,16 +324,11 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
         {onlyKey && <div className="note" style={{ marginTop: "var(--sp-2)" }}>{t(onlyKey)}</div>}
         {pay === "cash" && <div className="note" style={{ marginTop: "var(--sp-2)" }}>💵 {cashLabel} — {cashDesc}</div>}
         {q && Array.isArray(q.discount_notes) && q.discount_notes.map((n, i) => <div key={i} className="note" style={{ marginTop: "var(--sp-2)" }}>🏷️ {t("disc_needs_min")} {n.text_ar} {t("disc_needs_min2")} {money(n.min_order_amount, t)}</div>)}
-        {(minGap || minNeed > 0) && (
-          <div className="err" style={{ marginTop: "var(--sp-2)" }}>
-            ⚠️ {t("min_order")} {money(minGap ? minGap.min : q.min_order, t)} — {t("min_order_short")} {money(minGap ? minGap.missing : minNeed, t)}
-          </div>
-        )}
       </div>
 
       {err && <div className="err">{err}</div>}
-      <button className="btn" style={{ marginTop: "var(--sp-3)" }} disabled={busy || noPay || minNeed > 0 || !!minGap || closed} onClick={submit}>
-        {busy ? t("working") : pay === "cash" ? t("place") + totalTxt : t("place_pay") + totalTxt}
+      <button className={"btn" + (blocked ? " off" : "")} style={{ marginTop: "var(--sp-3)" }} disabled={blocked} onClick={submit}>
+        {busy ? t("working") : noPay || pay === "cash" ? t("place") + totalTxt : t("place_pay") + totalTxt}
       </button>
     </Sheet>
   );
