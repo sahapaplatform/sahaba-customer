@@ -31,6 +31,19 @@ public/                 الأيقونات والمانيفست (PWA) وsw.js ع
 - مفيش بيانات ثابتة: كل المطاعم والأصناف والأسعار بتيجي من الـ API.
 - الألوان والمسافات من متغيرات `globals.css` (--sp-* و--fs-*) عشان الشكل يفضل موحد.
 
+## الأسعار (مهم)
+
+كل رقم فلوس بيظهر للعميل بييجي من السيرفر — الواجهة مابتحسبش أي مبلغ.
+
+- الاقتباس: `POST {API}/quote` (edge function `api` في `supabase/functions/api/public.ts`).
+- اللي بيحسب فعلاً: دالة قاعدة البيانات **`private.quote_order(restaurant_id uuid, payload jsonb)`**.
+  هي اللي بترجع `subtotal` و`service_fee` و`delivery_fee` و`tax` و`discount` و`total` و`coupon` و`by_funding` و`min_order`.
+- معادلة رسوم الخدمة جوه الدالة:
+  `fee = round( greatest(subtotal − discount − by_funding.platform, 0) × customer_pct / 100 + customer_fixed , 2 )`
+  و`total = subtotal + fee + delivery + tax − discount`. الضريبة صفر بقرار ٧ ديسمبر ٢٠٢٦ (السطر محفوظ معلّق في الدالة).
+- قبل ما الاقتباس يوصل، الشيك أوت بيكتب «تُحسب عند التأكيد»، وبعد ثانية بيعرض skeleton بدل النص. مفيش تقدير محلي في أي مكان.
+- لو احتجنا مطابقة محلية بعدين: نفس المعادلة بالحرف، والأساس بيخصم `by_funding.platform` كمان — مش النسبة على الـ`subtotal` لوحده (ده اللي كان بيعمل فرق ٠.١ ج.م).
+
 ## التطوير
 
 ```

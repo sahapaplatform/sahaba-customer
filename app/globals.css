@@ -249,6 +249,7 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 .err{background:var(--bad-soft);color:var(--bad);border-radius:12px;padding:var(--sp-3) var(--sp-3);font-size:var(--fs-sm);font-weight:700;margin-top:var(--sp-3)}
 .note{background:#FFF8E8;border:1px solid #F6E2B4;color:#7A5B12;border-radius:12px;padding:var(--sp-3) var(--sp-3);font-size:var(--fs-sm);font-weight:600}
 .skel{height:14px;border-radius:8px;background:linear-gradient(90deg,#E3E8E6,#EFF2F0,#E3E8E6);background-size:200% 100%;animation:sk 1.2s infinite}
+.skel-amt{display:inline-block;width:58px;height:12px;vertical-align:middle}
 @keyframes sk{to{background-position:-200% 0}}
 @media(min-width:760px){
   .app{border-inline:1px solid var(--line)}

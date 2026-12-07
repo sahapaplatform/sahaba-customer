@@ -115,6 +115,14 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
   // مفيش تقدير محلي للفلوس: كل رقم بيظهر بعد ما الاقتباس يوصل، عشان رقمين مختلفين لنفس الطلب بيكسرا ثقة العميل
   const total = q ? Number(q.total) : null;
   const totalTxt = total != null ? " · " + money(total, t) : "";
+  // الاقتباس لو اتأخر أكتر من ثانية بنعرض skeleton بدل النص الثابت، عشان الشيك أوت مايبانش واقف
+  const [slowQuote, setSlowQuote] = useState(false);
+  useEffect(() => {
+    if (q || qErr) { setSlowQuote(false); return; }
+    const id = setTimeout(() => setSlowQuote(true), 1000);
+    return () => clearTimeout(id);
+  }, [q, qErr]);
+  const amount = (v) => (v != null ? money(v, t) : qErr ? "—" : slowQuote ? <span className="skel skel-amt" aria-hidden="true" /> : t("calc_at_confirm"));
   const coupon = q && q.coupon;
   const couponChecked = f.coupon_code.trim() && !couponBusy && q && (q.coupon ? true : applied === "");
 
@@ -225,7 +233,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
       onClose={onClose}
       locked={busy}
       closeDisabled={busy}
-      left={<div><h2>{t("checkout")}</h2><div className="mute">{cart.reduce((s, l) => s + l.qty, 0)} {t("items")} · {total != null ? money(total, t) : t("calc_at_confirm")}</div></div>}
+      left={<div><h2>{t("checkout")}</h2><div className="mute">{cart.reduce((s, l) => s + l.qty, 0)} {t("items")} · {amount(total)}</div></div>}
       after={<PointSheet open={mapOpen} point={point} t={t}
         onApply={(p) => { onPoint(p); setMapOpen(false); setErr(""); }} onClose={() => setMapOpen(false)} />}
     >
@@ -316,11 +324,11 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
 
       <div className="sum">
         <MoneyRow label={t("subtotal")} value={money(q ? q.subtotal : subtotal, t)} />
-        <MoneyRow label={t("service_fee")} value={q ? money(q.service_fee, t) : t("calc_at_confirm")} />
+        <MoneyRow label={t("service_fee")} value={amount(q ? q.service_fee : null)} />
         {q && Number(q.tax) > 0 && <MoneyRow label={t("tax")} value={money(q.tax, t)} />}
         {type === "delivery" && <MoneyRow label={t("delivery")} value={q ? money(q.delivery_fee, t) : "—"} />}
         {q && Number(q.discount) > 0 && <MoneyRow label={t("discount")} value={"− " + money(q.discount, t)} style={{ color: "var(--ok-strong)", fontWeight: 800 }} />}
-        <MoneyRow total label={t("total")} value={total != null ? money(total, t) : t("calc_at_confirm")} />
+        <MoneyRow total label={t("total")} value={amount(total)} />
         {pay === "cash" && <div className="note" style={{ marginTop: "var(--sp-2)" }}>💵 {cashLabel} — {cashDesc}</div>}
         {q && Array.isArray(q.discount_notes) && q.discount_notes.map((n, i) => <div key={i} className="note" style={{ marginTop: "var(--sp-2)" }}>🏷️ {t("disc_needs_min")} {n.text_ar} {t("disc_needs_min2")} {money(n.min_order_amount, t)}</div>)}
         {(minGap || minNeed > 0) && (
