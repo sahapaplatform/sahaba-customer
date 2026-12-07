@@ -16,6 +16,8 @@ export const EN = {
     address_ph: "Street and building number", landmark: "Landmark", building: "Building", floor: "Floor", apt: "Apartment",
     payment: "Payment", cash: "Cash", cash_delivery: "Cash on delivery", cash_pickup: "Cash on pickup",
     cash_desc: "Pay the restaurant when your order arrives", cash_desc_pickup: "Pay at the restaurant when you pick up",
+    pay_only_cash: "This store takes cash only", pay_only_card: "This store takes card payment only", pay_only_wallet: "This store takes wallet payment only",
+    pay_none_t: "Payment isn't available right now", pay_retry: "Try again",
     card: "Card", card_desc: "Visa or Mastercard — secure online payment", wallet: "Mobile wallet", wallet_desc: "Vodafone Cash and similar",
     refund_note: "If your order is cancelled, we refund the amount to the same payment method. The refund can take 3 to 14 business days depending on your bank or wallet provider. Thank you for your understanding.",
     refund_wait_t: "Refund on the way", refund_ok_t: "Refund completed ✓", refund_failed_t: "Refund delayed",

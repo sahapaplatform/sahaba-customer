@@ -62,7 +62,7 @@ export default function Page() {
   const secs = useRef({});
 
   // المنيو الحي ونقطة العميل من hook لوحدهم — features/store/useMenu.js
-  const { menu, point, error, setPoint } = useMenu({ slug, t });
+  const { menu, point, error, setPoint, reload } = useMenu({ slug, t });
   // السلة (الحالة والحفظ والتحقق من المنيو) جاية من hook لوحده — features/cart/useCart.js
   const { cart, setCart, count, subtotal, addLine, quickInc, quickDec, setQty } =
     useCart({ slug, menu, t, onAdded: dismissSheets, onPick: setPick, onSwitch: setSwitchReq, onSoldOut: setSoldOut });
@@ -252,7 +252,7 @@ export default function Page() {
         />
       )}
 
-      {showCheckout && <CheckoutSheet slug={slug} menu={menu} cart={cart} subtotal={subtotal} point={point} onPoint={setPoint} onClose={dismissSheets} t={t} lang={lang} />}
+      {showCheckout && <CheckoutSheet slug={slug} menu={menu} onRetry={reload} cart={cart} subtotal={subtotal} point={point} onPoint={setPoint} onClose={dismissSheets} t={t} lang={lang} />}
     </main>
   );
 }

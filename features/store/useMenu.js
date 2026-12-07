@@ -11,6 +11,7 @@ export default function useMenu({ slug, t }) {
   const [point, setPointState] = useState(null);   // customer location (GPS or the pin he moved), shared with the checkout
   const [pointReady, setPointReady] = useState(false);
   const [error, setError] = useState("");
+  const [nonce, setNonce] = useState(0);   // إعادة محاولة يدوية (زرار «جرّب تاني»)
 
   // the customer's point: the saved one, else ask the browser once (the menu page can be opened by a direct link)
   useEffect(() => {
@@ -54,7 +55,9 @@ export default function useMenu({ slug, t }) {
       window.removeEventListener("focus", wake);
       window.removeEventListener("pageshow", wake);
     };
-  }, [slug, pointReady, point && point.lat, point && point.lng]);
+  }, [slug, pointReady, point && point.lat, point && point.lng, nonce]);
 
-  return { menu, point, pointReady, error, setPoint };
+  const reload = useCallback(() => setNonce((n) => n + 1), []);
+
+  return { menu, point, pointReady, error, setPoint, reload };
 }

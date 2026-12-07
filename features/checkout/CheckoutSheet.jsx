@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createOrder, uuid, store, tab, addActiveOrder, getProfile, saveProfile, getQueued } from "../../core/lib/api";
 import { money } from "../../core/lib/i18n";
 import { deliverySettings, minOrderGap } from "../../core/lib/card";
+import { paymentMethods, paymentOnlyKey } from "../../core/lib/pay";
 import Sheet from "../../components/ui/Sheet";
 import MoneyRow from "../../components/ui/MoneyRow";
 import PayScreen from "../../components/PayScreen";
@@ -11,7 +12,7 @@ import useQuote, { orderItems } from "./useQuote";
 
 // Checkout sheet: order type, customer details, address, payment, coupon and totals.
 // Totals always come from the server quote, so they match what the order will use.
-export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoint, onClose, t }) {
+export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoint, onClose, onRetry, t }) {
   // التوصيل بيتعرض بس لو المتجر بيوصّل (accepts_delivery) وبيقدر يوصل لنقطة العميل.
   // لو المتجر مش بيوصّل خالص، أو النقطة بره نطاقه، بنقول للعميل السبب بدل ما نخبّي التوصيل في صمت.
   const ds = deliverySettings(menu.restaurant);
@@ -19,11 +20,14 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
   const canDeliver = ds.enabled && !outOfRange;
   // أقل طلب جاي مع منيو المتجر نفسه، فالعميل يعرف الناقص قبل ما عرض السعر يرجع
   const minGap = minOrderGap(menu.restaurant, subtotal);
-  const methods = (menu.payment_methods && menu.payment_methods.length ? menu.payment_methods : ["cash", "card", "wallet"]);
+  // طرق الدفع: اللي السيرفر رجّعه بس. طريقة مش متاحة مبتظهرش خالص — ولا معطّلة ولا مقفولة.
+  const methods = paymentMethods(menu.restaurant, menu.payment_methods);
+  const noPay = methods.length === 0;
+  const onlyKey = paymentOnlyKey(methods);
   // The store can close while the checkout is open: the live menu refresh flips this, the banner shows and
   // the order button is blocked here, the same way the server quote and the order answer RESTAURANT_CLOSED.
   const closed = !!(menu.restaurant && menu.restaurant.is_open_for_orders === false);
-  const ordered = ["cash", "card", "wallet"].filter((m) => methods.includes(m));
+  const ordered = methods;
   // What the customer already typed is kept for this tab, so a refresh or coming back to the page
   // reopens the checkout with the same name, phone, address, payment choice and coupon.
   const draftKey = "menue:checkout:" + slug;
@@ -39,7 +43,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
     if (!canDeliver) return "pickup";
     return profile.type === "pickup" ? "pickup" : "delivery";
   });
-  const [pay, setPay] = useState(ordered.includes(draft.pay) ? draft.pay : ordered.includes(profile.pay) ? profile.pay : ordered[0] || "cash");
+  const [pay, setPay] = useState(ordered.includes(draft.pay) ? draft.pay : ordered.includes(profile.pay) ? profile.pay : ordered[0] || "");
   const [f, setF] = useState(() => {
     const d = draft.f && typeof draft.f === "object" ? draft.f : {};
     const out = { ...FIELDS };
@@ -261,6 +265,12 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
 
       <div className="block">
         <div className="lbl">{t("payment")}</div>
+        {noPay && (
+          <div className="note" style={{ marginTop: "var(--sp-2)" }}>⚠️ {t("pay_none_t")}</div>
+        )}
+        {noPay && onRetry && (
+          <button type="button" className="btn ghost" style={{ marginTop: "var(--sp-2)" }} onClick={onRetry}>{t("pay_retry")}</button>
+        )}
         {ordered.map((m) => (
           <button key={m} className={"pay" + (pay === m ? " on" : "")} onClick={() => setPay(m)} style={{ width: "100%" }}>
             <span className="ico">{m === "cash" ? "💵" : m === "card" ? "💳" : "📱"}</span>
@@ -271,7 +281,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
             <span className="radio" />
           </button>
         ))}
-        {pay !== "cash" && <div className="note" style={{ marginTop: "var(--sp-2)" }}>🤍 {t("refund_note")}</div>}
+        {!noPay && pay !== "cash" && <div className="note" style={{ marginTop: "var(--sp-2)" }}>🤍 {t("refund_note")}</div>}
       </div>
 
       <div className="block">
@@ -304,6 +314,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
         {type === "delivery" && <MoneyRow label={t("delivery")} value={q ? money(q.delivery_fee, t) : "—"} />}
         {q && Number(q.discount) > 0 && <MoneyRow label={t("discount")} value={"− " + money(q.discount, t)} style={{ color: "var(--ok-strong)", fontWeight: 800 }} />}
         <MoneyRow total label={t("total")} value={amount(total)} />
+        {onlyKey && <div className="note" style={{ marginTop: "var(--sp-2)" }}>{t(onlyKey)}</div>}
         {pay === "cash" && <div className="note" style={{ marginTop: "var(--sp-2)" }}>💵 {cashLabel} — {cashDesc}</div>}
         {q && Array.isArray(q.discount_notes) && q.discount_notes.map((n, i) => <div key={i} className="note" style={{ marginTop: "var(--sp-2)" }}>🏷️ {t("disc_needs_min")} {n.text_ar} {t("disc_needs_min2")} {money(n.min_order_amount, t)}</div>)}
         {(minGap || minNeed > 0) && (
@@ -314,7 +325,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
       </div>
 
       {err && <div className="err">{err}</div>}
-      <button className="btn" style={{ marginTop: "var(--sp-3)" }} disabled={busy || minNeed > 0 || !!minGap || closed} onClick={submit}>
+      <button className="btn" style={{ marginTop: "var(--sp-3)" }} disabled={busy || noPay || minNeed > 0 || !!minGap || closed} onClick={submit}>
         {busy ? t("working") : pay === "cash" ? t("place") + totalTxt : t("place_pay") + totalTxt}
       </button>
     </Sheet>
