@@ -7,7 +7,7 @@ export const EN = {
     notes: "Notes", notes_ph: "e.g. no onions, extra sauce…", add_to_cart: "Add to cart",
     cart: "Cart", empty: "Your cart is empty", empty_hint: "Pick something from the menu to start", browse: "Browse the menu",
     subtotal: "Subtotal", service_fee: "Service fee", tax: "Tax", delivery: "Delivery", discount: "Discount", total: "Total", calc_at_confirm: "Calculated at confirmation",
-    checkout: "Checkout", continue_shopping: "Keep choosing", clear: "Clear cart", remove: "Remove item", qty_inc: "Increase quantity", qty_dec: "Decrease quantity", view_cart: "View cart",
+    checkout: "Checkout", before_delivery: "before delivery", continue_shopping: "Keep choosing", clear: "Clear cart", remove: "Remove item", qty_inc: "Increase quantity", qty_dec: "Decrease quantity", view_cart: "View cart",
     cart_other_t: "Your cart has items from another place", cart_other_from: "From", cart_other_s: "Clear them and start from here?", cart_other_yes: "Clear and start here", cart_other_no: "No, keep my cart",
     order_type: "How to get it", delivery_t: "Delivery", pickup: "Pickup",
     delivery_hint: "We bring it to your door", pickup_hint: "Pick it up from the restaurant",

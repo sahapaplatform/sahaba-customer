@@ -17,7 +17,7 @@ export default function CartSheet({ cart, count, subtotal, min = null, t, imgs =
               ⚠️ {t("min_order")} {money(min, t)} — {t("min_order_short")} {money(min - subtotal, t)}
             </div>
           ) : null}
-          <button className="btn" disabled={checkoutDisabled} onClick={onCheckout}>{t("checkout")} · {money(subtotal, t)}</button>
+          <button className="btn" disabled={checkoutDisabled} onClick={onCheckout}>{t("checkout")} · {money(subtotal, t)} {t("before_delivery")}</button>
           <button className="cclear" onClick={onClear}>{t("clear")}</button>
         </>
       ) : null}
