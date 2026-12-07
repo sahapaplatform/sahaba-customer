@@ -10,6 +10,7 @@ import NavMemory from "../components/NavMemory";
 import { PWA_BOOT } from "../lib/pwa-boot";
 import SplashOut from "../components/SplashOut";
 import { BRAND } from "../core/i18n/static.js";
+import { THEME_COLOR } from "../core/theme/colors.js";
 
 export const metadata = {
   title: BRAND.title,
@@ -18,7 +19,7 @@ export const metadata = {
   appleWebApp: { capable: true, title: BRAND.appleTitle, statusBarStyle: "default" },
   description: BRAND.description,
 };
-export const viewport = { width: "device-width", initialScale: 1, themeColor: "#F5FAF7" };
+export const viewport = { width: "device-width", initialScale: 1, themeColor: THEME_COLOR };
 
 export default function RootLayout({ children }) {
   return (

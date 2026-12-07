@@ -1,0 +1,13 @@
+/* توكنز التصميم: الألوان والمقاسات والمسافات وخطوط الكتابة في مكان واحد.
+   أي مكوّن بيستخدم var(--token) — مفيش قيم مكتوبة بالإيد جوه الـJSX.
+   ألوان الـJS اللي مش ينفع فيها var() (SVG وحالات وthemeColor) في core/theme/colors.js. */
+:root{
+  --bg:#F5FAF7; --card:#fff; --ink:#121514; --mute:#6D7370; --line:#E0E6E3;
+  --acc:#0F6944; --acc-2:#2E9E6B; --acc-soft:#E3F4EA; --ok:#1B7F4B; --ok-soft:#E9F6EE;
+  --bad:#C0392B; --bad-soft:#FDECEA; --shadow:0 10px 30px rgba(23,19,16,.08); --r:18px;
+  --fs-xs:12px; --fs-sm:13.5px; --fs-base:15px; --fs-md:16px; --fs-lg:19px; --fs-xl:22px; --fs-2xl:26px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+  --lh-tight:1.3; --lh-body:1.65; --lh-small:1.5;
+  /* ألوان كانت مكتوبة بالإيد في المكوّنات — نفس القيم بالحرف */
+  --ink-2:#4A4038; --ok-strong:#1B7F3B; --warn-ink:#9A4708; --warn-ink-2:#8A5A1E; --acc-wash:#F2FAF5;
+}

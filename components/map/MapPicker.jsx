@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { ACCENT, WHITE } from "../../core/theme/colors.js";
 import "leaflet/dist/leaflet.css";
 
 // خريطة (Leaflet) فيها دبوس واحد بيتسحب أو بيتحط بالضغط. البلاطات من OpenStreetMap France (مجانية وبدون مفتاح،
 // وبتظهر الأسماء العربية المحلية) — سيرفر OSM العام بيخنق شبكات الموبايل، وCARTO basemaps بقى محتاج مفتاح API.
 // point = مكان الدبوس، onChange({lat,lng}) بيتنادى لما العميل يحركه. لو point اتغيّر من بره (GPS) الدبوس بيتنقل.
-const PIN = '<svg viewBox="0 0 24 34" width="34" height="46" xmlns="http://www.w3.org/2000/svg"><path d="M12 1C6 1 1.5 5.6 1.5 11.3 1.5 19 12 33 12 33s10.5-14 10.5-21.7C22.5 5.6 18 1 12 1z" fill="#0F6944" stroke="#fff" stroke-width="1.6"/><circle cx="12" cy="11.3" r="4.2" fill="#fff"/></svg>';
+const PIN = `<svg viewBox="0 0 24 34" width="34" height="46" xmlns="http://www.w3.org/2000/svg"><path d="M12 1C6 1 1.5 5.6 1.5 11.3 1.5 19 12 33 12 33s10.5-14 10.5-21.7C22.5 5.6 18 1 12 1z" fill="${ACCENT}" stroke="${WHITE}" stroke-width="1.6"/><circle cx="12" cy="11.3" r="4.2" fill="${WHITE}"/></svg>`;
 
 export default function MapPicker({ point, onChange, zoom = 15, height = 300, label }) {
   const box = useRef(null);

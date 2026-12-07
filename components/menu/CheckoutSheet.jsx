@@ -268,9 +268,9 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
               <div className="field"><label>{t("address")}</label><input className="input" value={f.delivery_address} onChange={set("delivery_address")} placeholder={t("address_ph")} /></div>
               <div className="field"><label>{t("landmark")}</label><input className="input" value={f.address_landmark} onChange={set("address_landmark")} /></div>
               <div className="grid3" style={{ marginTop: "var(--sp-3)" }}>
-                <div><label style={{ fontSize: "var(--fs-sm)", fontWeight: 800, color: "#4A4038" }}>{t("building")}</label><input className="input" value={f.building_number} onChange={set("building_number")} /></div>
-                <div><label style={{ fontSize: "var(--fs-sm)", fontWeight: 800, color: "#4A4038" }}>{t("floor")}</label><input className="input" value={f.floor_number} onChange={set("floor_number")} /></div>
-                <div><label style={{ fontSize: "var(--fs-sm)", fontWeight: 800, color: "#4A4038" }}>{t("apt")}</label><input className="input" value={f.apartment_number} onChange={set("apartment_number")} /></div>
+                <div><label style={{ fontSize: "var(--fs-sm)", fontWeight: 800, color: "var(--ink-2)" }}>{t("building")}</label><input className="input" value={f.building_number} onChange={set("building_number")} /></div>
+                <div><label style={{ fontSize: "var(--fs-sm)", fontWeight: 800, color: "var(--ink-2)" }}>{t("floor")}</label><input className="input" value={f.floor_number} onChange={set("floor_number")} /></div>
+                <div><label style={{ fontSize: "var(--fs-sm)", fontWeight: 800, color: "var(--ink-2)" }}>{t("apt")}</label><input className="input" value={f.apartment_number} onChange={set("apartment_number")} /></div>
               </div>
             </div>
           )}
@@ -303,7 +303,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
             {!f.coupon_code.trim() && <div className="mute" style={{ fontSize: "var(--fs-xs)", marginTop: "var(--sp-2)" }}>{t("coupon_hint")}</div>}
             {couponBusy && <div className="mute" style={{ fontSize: "var(--fs-xs)", marginTop: "var(--sp-2)" }}>{t("coupon_checking")}</div>}
             {couponChecked && coupon && coupon.ok && (
-              <div style={{ marginTop: "var(--sp-2)", color: "#1B7F3B", fontWeight: 700 }}>✅ {t("coupon_ok")} {money(coupon.discount, t)}</div>
+              <div style={{ marginTop: "var(--sp-2)", color: "var(--ok-strong)", fontWeight: 700 }}>✅ {t("coupon_ok")} {money(coupon.discount, t)}</div>
             )}
             {couponChecked && coupon && !coupon.ok && (
               <div className="err" style={{ marginTop: "var(--sp-2)" }}>❌ {t(coupon.error) !== coupon.error ? t(coupon.error) : t("INVALID_COUPON")}</div>
@@ -318,7 +318,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
             <div className="r"><span>{t("service_fee")}</span><span>{money(q ? q.service_fee : fee, t)}</span></div>
             {q && Number(q.tax) > 0 && <div className="r"><span>{t("tax")}</span><span>{money(q.tax, t)}</span></div>}
             {type === "delivery" && <div className="r"><span>{t("delivery")}</span><span>{q ? money(q.delivery_fee, t) : "—"}</span></div>}
-            {q && Number(q.discount) > 0 && <div className="r" style={{ color: "#1B7F3B", fontWeight: 800 }}><span>{t("discount")}</span><span>− {money(q.discount, t)}</span></div>}
+            {q && Number(q.discount) > 0 && <div className="r" style={{ color: "var(--ok-strong)", fontWeight: 800 }}><span>{t("discount")}</span><span>− {money(q.discount, t)}</span></div>}
             <div className="r total"><span>{t("total")}</span><span>{money(total, t)}</span></div>
             {pay === "cash" && <div className="note" style={{ marginTop: "var(--sp-2)" }}>💵 {cashLabel} — {cashDesc}</div>}
             {q && Array.isArray(q.discount_notes) && q.discount_notes.map((n, i) => <div key={i} className="note" style={{ marginTop: "var(--sp-2)" }}>🏷️ {t("disc_needs_min")} {n.text_ar} {t("disc_needs_min2")} {money(n.min_order_amount, t)}</div>)}

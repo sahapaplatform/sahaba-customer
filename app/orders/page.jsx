@@ -1,4 +1,5 @@
 "use client";
+import { STATUS_COLOR } from "../../core/theme/colors.js";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getOrder, deviceOrders, upsertDeviceOrder, removeDeviceOrder, clearFinishedOrders, isFinished, markOrdersSeen } from "../../lib/api";
@@ -6,7 +7,6 @@ import { useLang, money } from "../../lib/i18n";
 import { statusChanged, playAlert, unlockAlerts } from "../../lib/alerts";
 import { pushSupport, refreshOrderPush } from "../../lib/push";
 
-const STATUS_COLOR = { new: "#2563EB", confirmed: "#7C3AED", preparing: "#B45309", ready: "#16A34A", out_for_delivery: "#0E7490", delivered: "#1B7F4B", cancelled: "#C0392B" };
 
 // طلباتي: every order this device placed, newest first. Statuses refresh live for orders still on
 // their way; finished orders stay on the list until the customer clears them. All on-device, no account.
@@ -76,7 +76,7 @@ export default function Page() {
         <span className="oo-nm"><bdi>{r.name || r.slug || t("order")}</bdi>{r.n ? <span className="mute"> #{r.n}</span> : null}</span>
         <span className="oo-sub">{r.ts ? when(r.ts) : ""}{r.total != null ? (r.ts ? " · " : "") + money(r.total, t) : ""}</span>
       </span>
-      <span className="oo-st" style={{ "--c": unpaid ? "#B45309" : STATUS_COLOR[r.st] || "#6D7370" }}>{unpaid ? "💳 " + t("pay_incomplete") : r.st ? t("s_" + r.st) : ""}</span>
+      <span className="oo-st" style={{ "--c": unpaid ? STATUS_COLOR.unpaid : STATUS_COLOR[r.st] || STATUS_COLOR.unknown }}>{unpaid ? "💳 " + t("pay_incomplete") : r.st ? t("s_" + r.st) : ""}</span>
     </Link>
     );
   };
