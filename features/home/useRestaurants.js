@@ -153,7 +153,7 @@ export default function useRestaurants({ t, cat, stype, onNeedPoint }) {
     const limit = Math.min(AD_MAX_BLOCKS * AD_BLOCK, blocks * AD_BLOCK);
     const cats = catsKey.split(",");
     const perCat = activeCat ? limit : Math.ceil(limit / Math.max(cats.length, 1));
-    Promise.all(cats.map((c) => getAdsPick(c, point, perCat).catch(() => null)))
+    Promise.all(cats.map((c) => getAdsPick(c, point, perCat, ids).catch(() => null)))
       .then((res) => {
         if (!live) return;
         const seen = new Set();

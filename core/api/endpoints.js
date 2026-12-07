@@ -1,6 +1,7 @@
 // كل نداء للـ API وشكل الرد اللي بيرجع منه. الصفحات والمكوّنات بتنادي من هنا بس،
 // ومفيش fetch مباشر في أي مكوّن (tests/structure.test.mjs في المرحلة ٦ بيمنع ده).
 import { req, keep } from "./http.js";
+import { adsPickQuery } from "../lib/ads.js";
 
 export const fcatsKey = (q) => "fcats:" + new URLSearchParams(q).toString();
 export const getFoodCategories = (q) => req("/food-categories?" + new URLSearchParams(q).toString()).then((v) => keep(fcatsKey(q), v));
@@ -15,11 +16,9 @@ export const getRestaurants = (q) => req("/restaurants?" + new URLSearchParams(q
 // بيرجع { campaigns: [{ campaign_id, restaurant }] } مرتّب بالأقل ظهوراً. فاضى = مفيش إعلانات.
 // المتاجر مبقتش تتبعت: السيرفر بياخد الحملات الشغالة مباشرة، فالمتجر الدافع بيظهر حتى لو بره
 // أول ٢٠ متجر فى القايمة. بنبعت الموقع عشان السيرفر يحسب رسوم التوصيل لكل متجر فى البلوك.
-export const getAdsPick = (category, point, limit = 4) => {
-  const q = { category, limit: String(limit) };
-  if (point && point.lat != null && point.lng != null) { q.lat = String(point.lat); q.lng = String(point.lng); }
-  return req("/ads/pick?" + new URLSearchParams(q).toString());
-};
+// stores = ids المتاجر اللى الشاشة عرضتها: السيرفر بيحسب الظهور على المعروض بس.
+export const getAdsPick = (category, point, limit = 4, stores) =>
+  req("/ads/pick?" + new URLSearchParams(adsPickQuery(category, point, limit, stores)).toString());
 // نقرة على متجر مميز: عدّاد بس. لو فشلت مبتأثرش على فتح المتجر.
 export const adClick = (campaign_id) =>
   req("/ads/click", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaign_id }) }).catch(() => null);

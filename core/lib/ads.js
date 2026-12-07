@@ -22,3 +22,19 @@ export function adBlockItems(ads, byId) {
   }
   return out;
 }
+
+// بارامترات نداء /ads/pick. stores = ids المتاجر اللى الشاشة عرضتها فعلًا، والسيرفر بيحسب
+// الظهور عليها بس (من غيرها بيرجع للسلوك القديم ويحسب ظهور على متاجر مش معروضة).
+// القايمة فاضية = مانبعتش البارامتر خالص، مش نبعته فاضي.
+export function adsPickQuery(category, point, limit, stores) {
+  const q = { category, limit: String(limit) };
+  if (point && point.lat != null && point.lng != null) {
+    q.lat = String(point.lat);
+    q.lng = String(point.lng);
+  }
+  const ids = (Array.isArray(stores) ? stores : typeof stores === "string" ? stores.split(",") : [])
+    .map((x) => (x == null ? "" : String(x).trim()))
+    .filter(Boolean);
+  if (ids.length) q.stores = ids.join(",");
+  return q;
+}
