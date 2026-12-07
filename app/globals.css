@@ -727,9 +727,10 @@ a{-webkit-touch-callout:none}
 .ads-grid .rc-disc span{font-size:9.5px;padding:0 6px;height:15px;line-height:15px;border-radius:5px}
 .ads-grid .rc-sub{font-size:9.5px;min-height:15px;gap:4px}
 .ads-grid .rc-branch{height:15px;line-height:15px;padding:0 6px;font-size:9.5px;border-radius:5px}
-/* صورة بديلة (لوجو بحجم الصندوق، أو أول حرف) — مفيش مربع فاضى */
-.ads-grid .rc-tile-logo{width:100%;height:100%;object-fit:contain;background:#fff;border-radius:10px;padding:5px;display:block}
-.ads-grid .rc-tile-init{width:100%;height:100%;border-radius:10px;display:grid;place-items:center;font-size:22px;font-weight:800;color:#2F6B4F;background:linear-gradient(135deg,var(--acc-soft),#C9E6D5)}
+/* كارت الإعلان: الشعار بيغطى وش الكارت بالكامل (من اليمين وفوق وتحت) زى الغلاف بالظبط،
+   من غير صندوق أبيض حواليه ولا هوامش. الغلاف بديل بس لو المتجر ملوش شعار. */
+.ads-grid .rc-tile-logo{width:100%;height:100%;object-fit:cover;background:#fff;border-radius:0;padding:0;display:block}
+.ads-grid .rc-tile-init{width:100%;height:100%;border-radius:0;display:grid;place-items:center;font-size:22px;font-weight:800;color:#2F6B4F;background:linear-gradient(135deg,var(--acc-soft),#C9E6D5)}
 
 /* صنف خلص وهو في السلة: تنبيه ثابت فوق الشاشة لحد ما العميل يقفله */
 .soldoutbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:var(--sp-3);justify-content:space-between;
