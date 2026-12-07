@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { getMenu, img, payOrder, cancelOrder, switchMethod, markReceived, store, deviceOrders, removeActiveOrder } from "../../core/lib/api";
+import { getMenu, img, store, deviceOrders } from "../../core/lib/api";
 import { useLang, money } from "../../core/lib/i18n";
 import PayScreen from "../../components/PayScreen";
 import OrderPushCard from "../../features/orders/OrderPushCard";
@@ -19,11 +19,11 @@ function View() {
   const [autoPaying, setAutoPaying] = useState(autoPay); // keep the branded hand-off screen up until the payment page opens
   const payStarted = useRef(false);
   const { t, toggle, lang } = useLang();
-  // الطلب نفسه (التوكن، القراءة، التحديث الدوري، البوش، سجل الجهاز) جوه hook لوحده
-  const { token, data, err, setErr, busy, setBusy, walletWait, setWalletWait, waitSec, at, gaveUp, load } =
-    useOrder({ id, urlToken, fromPay, t });
   const [sel, setSel] = useState("");        // payment method picked on this screen
   const [askCancel, setAskCancel] = useState(false);
+  // الطلب نفسه (التوكن، القراءة، التحديث الدوري، البوش، سجل الجهاز، وأفعال الدفع/الإلغاء) جوه hook لوحده
+  const { token, data, err, busy, walletWait, waitSec, at, gaveUp, load, confirmReceived, cancelIt, retry } =
+    useOrder({ id, urlToken, fromPay, t, sel, onAskCancel: setAskCancel });
   const [slug, setSlug] = useState("");
   // الهيدر بيجيب لوجو المطعم اللي الطلب منه؛ لو مفيش أو وقع تحميله يحط شعار سحابة،
   // والحرف آخر حل لو حتى شعار سحابة ما اتحملش
@@ -53,40 +53,6 @@ function View() {
     return () => { alive = false; };
   }, [id, ownSlug]);
   const o = data && data.order;
-
-  const confirmReceived = async () => {
-    if (busy) return;
-    setBusy(true);
-    try { await markReceived(id, token); removeActiveOrder(id); await load(); }
-    catch (e) { setErr(t(e.code) !== e.code ? t(e.code) : t("err")); }
-    setBusy(false);
-  };
-
-  const cancelIt = async () => {
-    if (busy) return;
-    setBusy(true);
-    try { await cancelOrder(id, token); removeActiveOrder(id); setWalletWait(false); setAskCancel(false); await load(); }
-    catch (e) { setAskCancel(false); setErr(t(e.code) !== e.code ? t(e.code) : t("err")); await load(); }
-    setBusy(false);
-  };
-
-  // pay with the picked method; if it differs from the order's current one, switch the order first (same order, nothing re-typed)
-  const retry = async () => {
-    if (busy) return;
-    setBusy(true);
-    setAskCancel(false);
-    try {
-      const want = sel || o.payment_method;
-      if (want !== o.payment_method) {
-        await switchMethod(id, token, want);
-        setWalletWait(false);
-        if (want === "cash") { setErr(""); await load(); setBusy(false); return; }
-      }
-      const r = await payOrder(id, token, location.origin + "/return"); if (r.payment && r.payment.checkout_url) location.href = r.payment.checkout_url; else if (r.payment && r.payment.wallet_pending) { setErr(""); setWalletWait(true); } else setErr(t("err"));
-      if (want !== o.payment_method) await load();
-    } catch (e) { setWalletWait(false); setErr(t(e.code) !== e.code ? t(e.code) : t("err")); await load(); }
-    setBusy(false);
-  };
 
   // The checkout page sends the customer here with pay=1 for an online payment. The flag is dropped
   // from the address bar straight away, so a refresh or a back from the payment page can never pay twice.

@@ -1,11 +1,11 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getOrder, store, addActiveOrder, removeActiveOrder, upsertDeviceOrder, deviceOrders, orderToken, isFinished, markOrdersSeen } from "../../core/lib/api";
+import { getOrder, payOrder, cancelOrder, switchMethod, markReceived, store, addActiveOrder, removeActiveOrder, upsertDeviceOrder, deviceOrders, orderToken, isFinished, markOrdersSeen } from "../../core/lib/api";
 import { statusChanged, playAlert, unlockAlerts } from "../../core/lib/alerts";
 
 // طلب واحد على الشاشة: التوكن، والقراءة من الخادم، والتحديث الدوري، والبوش، وسجل الجهاز.
 // كل ما يخص الواجهة (الأزرار، شاشة الدفع، صندوق الإلغاء) بيفضل في الصفحة.
-export default function useOrder({ id, urlToken, fromPay, t }) {
+export default function useOrder({ id, urlToken, fromPay, t, sel, onAskCancel }) {
   // توكن الطلب مابيتحطش في الـURL: بنجيبه من سجل طلبات الجهاز، ولو اللينك قديم وفيه توكن بنقراه مرة
   // وبعدين بنشيله من شريط العنوان والهيستوري على طول.
   const [token] = useState(() => urlToken || orderToken(id));
@@ -97,5 +97,40 @@ export default function useOrder({ id, urlToken, fromPay, t }) {
   const o = data && data.order;
   useEffect(() => { if (o && (o.status === "delivered" || o.status === "cancelled")) clearInterval(timer.current); }, [o]);
 
-  return { token, data, err, setErr, busy, setBusy, walletWait, setWalletWait, waitSec, at, gaveUp, load, deviceOrders };
+  // الأفعال: كل واحد نداء للخادم + إعادة قراءة، ورسالة خطأ مترجمة لو فشل.
+  const confirmReceived = async () => {
+    if (busy) return;
+    setBusy(true);
+    try { await markReceived(id, token); removeActiveOrder(id); await load(); }
+    catch (e) { setErr(t(e.code) !== e.code ? t(e.code) : t("err")); }
+    setBusy(false);
+  };
+
+  const cancelIt = async () => {
+    if (busy) return;
+    setBusy(true);
+    try { await cancelOrder(id, token); removeActiveOrder(id); setWalletWait(false); onAskCancel(false); await load(); }
+    catch (e) { onAskCancel(false); setErr(t(e.code) !== e.code ? t(e.code) : t("err")); await load(); }
+    setBusy(false);
+  };
+
+  // pay with the picked method; if it differs from the order's current one, switch the order first (same order, nothing re-typed)
+  const retry = async () => {
+    if (busy) return;
+    setBusy(true);
+    onAskCancel(false);
+    try {
+      const want = sel || o.payment_method;
+      if (want !== o.payment_method) {
+        await switchMethod(id, token, want);
+        setWalletWait(false);
+        if (want === "cash") { setErr(""); await load(); setBusy(false); return; }
+      }
+      const r = await payOrder(id, token, location.origin + "/return"); if (r.payment && r.payment.checkout_url) location.href = r.payment.checkout_url; else if (r.payment && r.payment.wallet_pending) { setErr(""); setWalletWait(true); } else setErr(t("err"));
+      if (want !== o.payment_method) await load();
+    } catch (e) { setWalletWait(false); setErr(t(e.code) !== e.code ? t(e.code) : t("err")); await load(); }
+    setBusy(false);
+  };
+
+  return { token, data, err, setErr, busy, setBusy, walletWait, setWalletWait, waitSec, at, gaveUp, load, deviceOrders, confirmReceived, cancelIt, retry };
 }
