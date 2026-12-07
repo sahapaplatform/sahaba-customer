@@ -7,7 +7,6 @@ import { useLang, money } from "../../core/lib/i18n";
 import PayScreen from "../../components/PayScreen";
 import OrderPushCard from "../../features/orders/OrderPushCard";
 import PickupCode from "../../features/orders/PickupCode";
-import ReceivedCard from "../../features/orders/ReceivedCard";
 import MoneyRow from "../../components/ui/MoneyRow";
 import useOrder from "../../features/orders/useOrder";
 
@@ -236,7 +235,12 @@ function View() {
       })()}
 
       {(o.order_type === "pickup" ? o.status === "ready" : o.status === "out_for_delivery" && o.delivery_by !== "sahaba") && (
-        <ReceivedCard code={o.order_type === "pickup" ? o.pickup_customer_code : null} busy={busy} onConfirm={confirmReceived} t={t} />
+        <div className="pad">
+          <div className="card">
+            <div className="mute" style={{ marginBottom: "var(--sp-3)" }}>{t("received_ask")}</div>
+            <button className="btn btn-pulse" data-testid="received" disabled={busy} onClick={confirmReceived}>🎉 {t("received_btn")}</button>
+          </div>
+        </div>
       )}
 
       {steps.length > 0 && !unpaidNew && (

@@ -31,10 +31,8 @@ export const getQueued = (id) => req("/queue/" + id);
 // old links keep working).
 const oTok = (token, extra) => ({ ...(token ? { "x-order-token": token } : {}), ...extra });
 export const getOrder = (id, token) => req("/orders/" + id, { headers: oTok(token) });
-// كود الاستلام بيروح مع تأكيد الاستلام؛ طلب قديم من غير كود بيبعت جسم فاضي زي الأول
-const receivedBody = (pickupCode) => JSON.stringify(pickupCode ? { pickup_code: pickupCode } : {});
-export const markReceived = (id, token, pickupCode) =>
-  req("/orders/" + id + "/received", { method: "POST", headers: oTok(token, { "content-type": "application/json" }), body: receivedBody(pickupCode) });
+export const markReceived = (id, token) =>
+  req("/orders/" + id + "/received", { method: "POST", headers: oTok(token, { "content-type": "application/json" }), body: "{}" });
 export const quote = (body) =>
   req("/quote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 export const createOrder = (body, key) =>
