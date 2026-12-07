@@ -315,7 +315,7 @@ function View() {
               </div>
             )}
             <div className="card">
-              <div className="between"><span style={{ fontWeight: 800 }}>{t("payment_state")}</span><span className="pill warn">{o.payment_status === "failed" ? t("failed") : t("pending")}</span></div>
+              <div className="between"><span style={{ fontWeight: 800 }}>{t("payment_state")}</span><span className="pill warn">{o.payment_status === "failed" ? t("failed") : review ? t("pay_review_short") : t("pending")}</span></div>
               {opts.length > 1 && <>
                 <div className="mute" style={{ marginTop: "var(--sp-3)", fontWeight: 700 }}>{t("pay_change")}</div>
                 <div className="paychoose">
@@ -394,7 +394,7 @@ function View() {
           </div>
           <div className="between" style={{ marginTop: "var(--sp-2)" }}>
             <span className="mute">{t("payment_state")}</span>
-            <span className={paid ? "pill ok" : "pill warn"} data-testid="pay">{o.payment_method === "cash" ? "💵 " : o.payment_method === "card" ? "💳 " : "📱 "}{paid ? t("paid") : cash ? (o.order_type === "delivery" ? t("cash_due_d") : t("cash_due")) : t("pending")}</span>
+            <span className={paid ? "pill ok" : "pill warn"} data-testid="pay">{review ? "⏳ " + t("pay_review_short") : <>{o.payment_method === "cash" ? "💵 " : o.payment_method === "card" ? "💳 " : "📱 "}{paid ? t("paid") : cash ? (o.order_type === "delivery" ? t("cash_due_d") : t("cash_due")) : t("pending")}</>}</span>
           </div>
         </div>
         <Link className="btn ghost" style={{ marginTop: "var(--sp-3)" }} href={slug ? "/" + slug : "/"}>{t("back")}</Link>
