@@ -3,7 +3,7 @@ import { nameParts } from "../../core/lib/nameparts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { getMenu, peek, store, tab } from "../../core/lib/api";
+import { store, tab } from "../../core/lib/api";
 import { useLang, money } from "../../core/lib/i18n";
 import { discHighlight } from "../../core/lib/price";
 import RestaurantHeader from "../../features/store/RestaurantHeader";
@@ -16,8 +16,8 @@ import CartSheet from "../../features/cart/CartSheet";
 import CheckoutSheet from "../../features/checkout/CheckoutSheet";
 import MyOrdersButton from "../../features/orders/MyOrdersButton";
 import InstallButton from "../../features/pwa/InstallButton";
-import { getPoint, gpsPosition, savePoint } from "../../core/lib/point";
 import useCart, { OWNER_KEY } from "../../features/cart/useCart";
+import useMenu from "../../features/store/useMenu";
 import { minOrder } from "../../core/lib/card";
 
 const EMOJI = ["🍔", "🍗", "🍟", "🥤", "🍰", "🍕", "🥗", "🌮", "🍜", "☕"];
@@ -25,10 +25,6 @@ const EMOJI = ["🍔", "🍗", "🍟", "🥤", "🍰", "🍕", "🥗", "🌮", "
 export default function Page() {
   const { slug } = useParams();
   const { t, lang, toggle } = useLang();
-  const [menu, setMenu] = useState(null);
-  const [point, setPointState] = useState(null);   // customer location (GPS or the pin he moved), shared with the checkout
-  const [pointReady, setPointReady] = useState(false);
-  const [error, setError] = useState("");
   const [pick, setPick] = useState(null);
   // سلة من مطعم واحد: لو فيه سلة محفوظة من مطعم تاني والعميل بيضيف من هنا، بنسأله الأول
   const [switchReq, setSwitchReq] = useState(null);
@@ -65,49 +61,8 @@ export default function Page() {
   const [active, setActive] = useState("");
   const secs = useRef({});
 
-  // the customer's point: the saved one, else ask the browser once (the menu page can be opened by a direct link)
-  useEffect(() => {
-    let live = true;
-    const saved = getPoint();
-    if (saved) {
-      setPointState(saved); setPointReady(true);
-      // a GPS point can be days old (direct link): refresh it quietly. A pin the customer dragged is never touched.
-      if (saved.src === "gps") gpsPosition().then((g) => { if (live && g) { const v = savePoint({ ...g, src: "gps" }); if (v) setPointState((cur) => (cur && Math.abs(cur.lat - v.lat) < 1e-4 && Math.abs(cur.lng - v.lng) < 1e-4 ? cur : v)); } });
-      return () => { live = false; };
-    }
-    gpsPosition().then((g) => { if (!live) return; if (g) setPointState(savePoint({ ...g, src: "gps" })); setPointReady(true); });
-    return () => { live = false; };
-  }, []);
-  const setPoint = useCallback((p) => { const v = savePoint(p); if (v) setPointState(v); }, []);
-
-  // The menu is live: the admin can change a price, an item or the opening state at any moment, so it is
-  // re-read when the page opens, the instant the tab comes back into view, and every few seconds on screen.
-  useEffect(() => {
-    if (!pointReady) return;
-    let alive = true;
-    let shown = false;
-    const hit = peek("menu:" + slug, 5000);
-    if (hit) { shown = true; setMenu(hit); }
-    const load = () => {
-      if (typeof document !== "undefined" && document.hidden) return;
-      getMenu(slug, point)
-        .then((v) => { if (alive) { shown = true; setMenu(v); setError(""); } })
-        .catch((e) => { if (alive && !shown) setError(e.status === 404 ? t("notfound") : t(e.code) !== e.code ? t(e.code) : t("err")); });
-    };
-    load();
-    const iv = setInterval(load, 20000);
-    const wake = () => { if (!document.hidden) load(); };
-    document.addEventListener("visibilitychange", wake);
-    window.addEventListener("focus", wake);
-    window.addEventListener("pageshow", wake);
-    return () => {
-      alive = false;
-      clearInterval(iv);
-      document.removeEventListener("visibilitychange", wake);
-      window.removeEventListener("focus", wake);
-      window.removeEventListener("pageshow", wake);
-    };
-  }, [slug, pointReady, point && point.lat, point && point.lng]);
+  // المنيو الحي ونقطة العميل من hook لوحدهم — features/store/useMenu.js
+  const { menu, point, error, setPoint } = useMenu({ slug, t });
   // السلة (الحالة والحفظ والتحقق من المنيو) جاية من hook لوحده — features/cart/useCart.js
   const { cart, setCart, count, subtotal, addLine, quickInc, quickDec, setQty } =
     useCart({ slug, menu, t, onAdded: dismissSheets, onPick: setPick, onSwitch: setSwitchReq, onSoldOut: setSoldOut });
