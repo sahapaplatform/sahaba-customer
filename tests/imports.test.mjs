@@ -21,7 +21,10 @@ function walk(dir, out = []) {
 }
 
 test("كل دالة من lib/api.js مستوردة في الملف اللي بتتنادى فيه", () => {
-  const api = readFileSync(join(root, "lib/api.js"), "utf8");
+  // الطبقة اتقسمت في المرحلة ١: التصديرات بقت في core/api/*.js + core/lib/uuid.js،
+  // وlib/api.js بقى barrel بيعيد تصديرها. الحارس بيتأكد من نفس الحاجة على الملفات الجديدة.
+  const apiFiles = ["core/api/http.js", "core/api/endpoints.js", "core/api/storage.js", "core/api/media.js", "core/lib/uuid.js"];
+  const api = apiFiles.map((f) => readFileSync(join(root, f), "utf8")).join("\n");
   const exported = [...api.matchAll(/export const (\w+) = \(/g)].map((m) => m[1]);
   assert.ok(exported.includes("deviceOrders"), "قرينا تصديرات lib/api.js");
 

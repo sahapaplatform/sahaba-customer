@@ -7,7 +7,10 @@ import { readFileSync } from "node:fs";
 // ولو الدفع وصل بعد الإلغاء بيرجع الطلب تاني (apply_payment_result بيرجّع الملغي بسبب payment_timeout).
 const orders = readFileSync(new URL("../app/orders/page.jsx", import.meta.url), "utf8");
 const order = readFileSync(new URL("../app/order/page.jsx", import.meta.url), "utf8");
-const api = readFileSync(new URL("../lib/api.js", import.meta.url), "utf8");
+// الطبقة اتقسمت في المرحلة ١: النداءات في core/api/endpoints.js والتخزين في core/api/storage.js،
+// وlib/api.js بقى barrel. الاختبار بيقرا الطبقة كلها عشان يتأكد من نفس الحاجات.
+const api = ["../core/api/http.js", "../core/api/endpoints.js", "../core/api/storage.js", "../core/api/media.js"]
+  .map((p) => readFileSync(new URL(p, import.meta.url), "utf8")).join("\n");
 const i18n = readFileSync(new URL("../lib/i18n.js", import.meta.url), "utf8");
 const checkout = readFileSync(new URL("../components/menu/CheckoutSheet.jsx", import.meta.url), "utf8");
 
