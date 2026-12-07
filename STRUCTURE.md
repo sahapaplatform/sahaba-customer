@@ -2,6 +2,38 @@
 
 موقع Next.js اللي العميل بيطلب منه (sahabah.vercel.app). أي تعديل شكل أو منطق متكرر يتعمل في مكان واحد بس، زي ما هو مكتوب تحت.
 
+## الشجرة الحالية (بعد إعادة التنظيم)
+
+```
+app/                  الصفحات — عرض وتنقّل بس
+  page.jsx            الرئيسية
+  [slug]/page.jsx     المتجر (منيو + سلة + شيك أوت)
+  order/page.jsx      طلب واحد
+  orders/page.jsx     طلباتي
+components/           مشترك بين أكتر من فيتشر: ui/{Sheet,Scrim,MoneyRow}, PointSheet, MapPicker, PayScreen, PayIcons, SplashOut, NavMemory
+core/api/             http, endpoints, storage, media — كل نداء للخادم من هنا
+core/i18n/            ar.js + en.js (كل لغة في ملفها) + barrel
+core/lib/             price, card, ads, coupon, point, alerts, storetypes, nav, nameparts, pay
+core/theme/           توكنز الألوان والمقاسات
+features/home/        useRestaurants + RestaurantCard, AdsRow, FoodCats, StoreTypes, PlaceLine
+features/store/       useMenu + RestaurantHeader, CategoryNav, MenuItemCard, ItemSheet, CouponStrip
+features/cart/        useCart + CartSheet
+features/checkout/    useQuote + CheckoutSheet
+features/orders/      useOrder + MyOrdersButton, OrderPushCard
+features/pwa/         PwaProvider + InstallButton
+docs/BEHAVIOR.md      قايمة السلوك: كل سلوك ومكانه ودليله
+```
+
+**تحويل المسارات القديمة اللي مكتوبة تحت:** `lib/x.js` → `core/lib/x.js` · `components/home/*` → `features/home/*` · `components/menu/*` → `features/store/*` أو `features/cart/*` أو `features/checkout/*` · `components/pwa/*` → `features/pwa/*` · `components/push/OrderPushCard.jsx` → `features/orders/OrderPushCard.jsx` · `components/MyOrdersButton.jsx` → `features/orders/MyOrdersButton.jsx` · `lib/i18n.js` بقى `core/lib/i18n.js` (barrel) والنصوص في `core/i18n/{ar,en}.js`.
+
+## قواعد البنية
+
+1. **مفيش فيتشر بيستورد من فيتشر.** المشترك في `components/` (واجهة) أو `core/` (منطق). محمي بـ`tests/imports.test.mjs`.
+2. **الصفحات مالهاش منطق بيانات:** بتنادي hook وبتعرض. الحالة والتحميل والتحديث والتخزين في `features/<domain>/use*.js`.
+3. **كل رقم فلوس من الخادم** (`/quote`)، ومفيش حساب رسوم في الواجهة.
+4. **مفيش ألوان خام في JSX** — من `core/theme` أو متغيّرات CSS.
+5. **مفيش نص مكتوب في JSX** — من `core/i18n`.
+
 ## الخريطة
 - `app/` الصفحات: `page.jsx` الرئيسية (قايمة المطاعم)، `[slug]/` صفحة المنيو، `order/` تتبع الطلب، `orders/` صفحة "طلباتي" (كل طلبات الجهاز)، `globals.css` كل الستايلات (متغيرات الألوان والمقاسات في `:root`).
 - `components/home/` كومبوننت الرئيسية: `RestaurantCard.jsx` كارت المطعم، `PlaceLine.jsx` سطر "موقعك" و`PointSheet.jsx` خريطة Leaflet (بلاطات من البروكسي بتاعنا (دالة سوبابيس `tiles` بتجيب من OSM من السيرفر، والموبايل مبيكلمش غير دومينا) وبتقع على OSM France لو البروكسي فشل — سيرفرات البلاطات العامة بتتخنق على شبكات الموبايل في مصر) بدبوس يتسحب لتصحيح موقع العميل. صفحة المنيو لو لقت نقطة محفوظة جاية من GPS (مش دبوس) بتجدّدها بصمت من GPS برضه عشان لينك مباشر بعد أيام ما ياخدش موقع قديم؛ الدبوس اللي العميل سحبه مابيتلمسش. الموقع بيجي من GPS المتصفح تلقائي والعميل مبيختارش منطقة. المتاجر بتتفلتر وتترتب بالمسافة والسعر بيتحسب في الباك اند (رسم توصيل نهائي واحد، من غير مناطق). صفوف الكارت كلها بتبدأ من نفس الحافة اليمين، وأي صف أطول من عرض الكارت بيتسحب يمين/شمال (سكرول مخفي) بدل ما يتقص بنقط.
