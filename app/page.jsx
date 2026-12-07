@@ -59,6 +59,8 @@ export default function Home() {
   const [locMsg, setLocMsg] = useState(null);
   const [list, setList] = useState(null);
   const [listErr, setListErr] = useState("");
+  // zone_covered من الـ API: false = العميل بره كل مناطق التغطية المفتوحة (مناطق التشغيل، ٧ ديسمبر ٢٠٢٦)
+  const [zoneOk, setZoneOk] = useState(null);
   const [cat, setCat] = useState("");
   const [fcats, setFcats] = useState(null); // null لسه بيحمل، مصفوفة تمام، "err" لو التحميل فشل (القايمة بتظهر من غير دواير)
   const [sheetCats, setSheetCats] = useState(false);
@@ -98,6 +100,7 @@ export default function Home() {
     const q = pointQuery(point);
     const hit = peek(restKey(q), 5000);
     setList(hit ? hit.restaurants || [] : null);
+    if (hit) setZoneOk(hit.zone_covered !== false);
     const load = () => {
       if (typeof document !== "undefined" && document.hidden) return;
       getRestaurants(q)
@@ -105,6 +108,7 @@ export default function Home() {
           if (!live) return;
           const next = r.restaurants || [];
           setList((cur) => (sameList(cur, next) ? cur : next));
+          setZoneOk(r.zone_covered !== false);
           setListErr("");
         })
         .catch((e) => { if (live) { setList((l) => l || []); setListErr(t(e.code) !== e.code ? t(e.code) : t("err")); } });
@@ -285,7 +289,8 @@ export default function Home() {
             )}
             {listErr && <div className="err">{listErr}</div>}
             {!list && !listErr && <div className="rc-skel" aria-hidden="true">{[0, 1, 2].map((i) => <div key={i} className="skel rc-skel-row" />)}</div>}
-            {list && list.length === 0 && !listErr && <div className="note">{t("no_restaurants")}</div>}
+            {list && list.length > 0 && zoneOk === false && <div className="note">{t("out_of_zone")}</div>}
+            {list && list.length === 0 && !listErr && <div className="note">{zoneOk === false ? t("out_of_zone") : t("no_restaurants")}</div>}
             <div className="rc-list anim" key={activeCat}>
               {plain.map((r, i) => (
                 <Fragment key={r.id}>
