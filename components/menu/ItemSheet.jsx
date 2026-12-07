@@ -3,24 +3,24 @@ import { useState } from "react";
 import { img } from "../../lib/api";
 import { money } from "../../lib/i18n";
 import Scrim from "./Scrim";
-import { eff, hasSale } from "../../lib/price";
+import { addState, eff, hasSale } from "../../lib/price";
 
 // Item detail sheet: size, extras, notes and quantity, opened from a menu item.
 export default function ItemSheet({ item, onClose, onAdd, t, readOnly }) {
   const variants = item.variants || [];
   const groups = item.modifier_groups || [];
-  const needSize = item.pricing_mode === "variants" && variants.length > 0;
   const [vid, setVid] = useState(null);
   const [mods, setMods] = useState([]);
   const [qty, setQty] = useState(1);
   const [notes, setNotes] = useState("");
   const [showNotes, setShowNotes] = useState(false);
   const v = variants.find((x) => x.id === vid);
+  // محتاج حجم؟ واخد الحجم؟ — نفس القاعدة اللي بتحدد سعر الزر (lib/price.js)
+  const { needSize, ready } = addState(item, vid);
   const optMap = {};
   groups.forEach((g) => g.options.forEach((o) => (optMap[o.id] = o)));
   const base = needSize ? (v ? eff(v.price, v.sale_price) : 0) : eff(item.base_price, item.sale_price);
   const unit = base + mods.reduce((s, id) => s + Number(optMap[id].price || 0), 0);
-  const ready = !needSize || !!v;
   const toggleMod = (id) => setMods((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
   return (
     <Scrim onClose={onClose}>
@@ -83,7 +83,7 @@ export default function ItemSheet({ item, onClose, onAdd, t, readOnly }) {
             <div className="qty big"><button onClick={() => setQty(qty + 1)}>+</button><span className="n">{qty}</span><button onClick={() => setQty(Math.max(1, qty - 1))}>−</button></div>
             <button className="btn" style={{ flex: 1 }} disabled={!ready}
               onClick={() => onAdd({ item_id: item.id, name: item.name, variant_id: vid, variant_name: v?.name, mods, mod_names: mods.map((id) => optMap[id].name), unit, qty, notes })}>
-              <span>{t("add_to_cart")}</span><span>{money(unit * qty, t)}</span>
+              <span>{t("add_to_cart")}</span><span>{ready ? money(unit * qty, t) : t("size_required")}</span>
             </button>
           </div>
         </div>}

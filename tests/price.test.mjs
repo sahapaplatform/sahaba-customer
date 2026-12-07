@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { eff, hasSale, itemFrom, lineUnit, discStyle, discHighlight } from "../lib/price.js";
+import { addState, eff, hasSale, itemFrom, lineUnit, discStyle, discHighlight } from "../lib/price.js";
 
 test("eff: sale price wins only when lower", () => {
   assert.equal(eff(90, 81), 81);
@@ -96,4 +96,18 @@ test("discHighlight: rgba from the badge color with its alpha", () => {
   assert.equal(discHighlight({ badge_color: "blue" }), "");
   assert.equal(discHighlight({ badge_color: "#112233" }), "rgba(17,34,51,1.000)");
   assert.equal(discHighlight({ badge_color: "#11223380" }), "rgba(17,34,51,0.502)");
+});
+
+test("addState: صنف بالحجم لازم يختار قبل ما يظهر سعر على زر الإضافة", () => {
+  const pizza = { pricing_mode: "variants", variants: [{ id: "s", price: 120 }, { id: "m", price: 160 }] };
+  // قبل اختيار الحجم: الزر مش جاهز، فبيقول «اختار الحجم» بدل «٠ ج.م»
+  assert.deepEqual(addState(pizza, null), { needSize: true, ready: false });
+  assert.deepEqual(addState(pizza, undefined), { needSize: true, ready: false });
+  assert.deepEqual(addState(pizza, "m"), { needSize: true, ready: true });
+});
+
+test("addState: صنف عادي جاهز على طول، وفاريانتس من غير أحجام مش بيعطّل الزر", () => {
+  assert.deepEqual(addState({ pricing_mode: "single", base_price: 50 }, null), { needSize: false, ready: true });
+  assert.deepEqual(addState({ pricing_mode: "variants", variants: [] }, null), { needSize: false, ready: true });
+  assert.deepEqual(addState({}, null), { needSize: false, ready: true });
 });
