@@ -1,10 +1,11 @@
 "use client";
 // كود الاستلام: بيتولد مع طلب الاستلام، والمكان بيدخله قبل ما يقفل الطلب.
-// السيرفر هو اللي بيتحقق منه؛ الموقع بيعرضه بس. لو الحقل رجع فاضي، البلوك مبيظهرش خالص.
-export default function PickupCode({ code, done, t }) {
+// السيرفر هو اللي بيتحقق منه؛ الموقع بيعرضه بس، وبيختفي بعد التسليم.
+// لو الحقل رجع فاضي، البلوك مبيظهرش خالص.
+export default function PickupCode({ code, t }) {
   if (!code) return null;
   return (
-    <div className="pad" style={{ marginTop: "var(--sp-3)", opacity: done ? 0.45 : 1 }}>
+    <div className="pad" style={{ marginTop: "var(--sp-3)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: "var(--sp-3)", padding: "var(--sp-3)", borderRadius: 16, background: "linear-gradient(135deg,var(--acc-wash),var(--acc-soft))", border: "1px solid rgba(15,105,68,.22)" }}>
         <div style={{ width: 38, height: 38, borderRadius: "50%", background: "var(--acc)", color: "var(--card)", display: "grid", placeItems: "center", fontSize: 18, flex: "none" }}>🏬</div>
         <div style={{ flex: 1, minWidth: 0 }}>
