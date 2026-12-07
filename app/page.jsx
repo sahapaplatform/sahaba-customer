@@ -208,6 +208,9 @@ export default function Home() {
   // فشل أو نتيجة فاضية = صفر أثر على الصفحة: مفيش spinner ومفيش مساحة محجوزة.
   const catsKey = (activeCat ? [activeCat] : visibleCats.slice(0, 6).map((c) => c.id)).join(",");
   const shownKey = shown.map((r) => r.id).join(",");
+  // فتح/قفل أى متجر بيغيّر البصمة دى، فالبلوك بيطلب من السيرفر من جديد: متجر اتقفل إعلانه
+  // بيختفى على طول (فلتر lib/ads.js)، ولما يفتح تانى إعلانه بيرجع من غير ما العميل يعمل ريفريش.
+  const openKey = shown.map((r) => (r.is_open_for_orders ? "1" : "0")).join("");
   useEffect(() => {
     if (!point || !shownKey || !catsKey) { setAds([]); setAdTitle(""); return; }
     let live = true;
@@ -237,7 +240,7 @@ export default function Home() {
       .catch(() => { if (live) { setAds([]); setAdTitle(""); } });
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shownKey, catsKey, activeCat, point && point.lat, point && point.lng]);
+  }, [shownKey, openKey, catsKey, activeCat, point && point.lat, point && point.lng]);
   // الصف الكامل للمتجر من القايمة نفسها (فيه الرسوم والحالة والخصومات) بدل الحقول المختصرة من ads/pick
   const byId = useMemo(() => new Map(shown.map((r) => [r.id, r])), [shown]);
   // المتجر المقفول مبيظهرش فى البلوك خالص (lib/ads.js): البلوك بياخد صفوف القايمة الفاتحة بس
