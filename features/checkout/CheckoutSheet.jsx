@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { createOrder, quote, uuid, store, tab, addActiveOrder, getProfile, saveProfile, getQueued } from "../../core/lib/api";
+import { createOrder, uuid, store, tab, addActiveOrder, getProfile, saveProfile, getQueued } from "../../core/lib/api";
 import { money } from "../../core/lib/i18n";
 import { deliverySettings, minOrderGap } from "../../core/lib/card";
 import Sheet from "../../components/ui/Sheet";
 import MoneyRow from "../../components/ui/MoneyRow";
 import PayScreen from "../../components/PayScreen";
 import PointSheet from "../../components/PointSheet";
+import useQuote, { orderItems } from "./useQuote";
 
 // Checkout sheet: order type, customer details, address, payment, coupon and totals.
 // Totals always come from the server quote, so they match what the order will use.
@@ -56,8 +57,8 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
   const [err, setErr] = useState("");
   const [applied, setApplied] = useState(typeof draft.applied === "string" ? draft.applied : ""); // coupon code that the server accepted
   const [couponBusy, setCouponBusy] = useState(false);
-  const [q, setQ] = useState(null);                // server quote (totals + coupon verdict)
-  const [qErr, setQErr] = useState("");
+  // اقتباس السعر (المجاميع وحكم الكوبون) جاي من hook لوحده — هو المصدر الوحيد لأي رقم فلوس
+  const { q, qErr, slow, fetchQuote, applyQuote, setQErr } = useQuote({ slug, type, point, cart, applied, t });
   // The idempotency key lives with the draft in this tab's sessionStorage. If the network drops after the order
   // reached the server and the customer reloads, the same draft sends the same key, so the server returns the
   // order it already made instead of creating a second one. A new key is made only after an answer that says
@@ -77,33 +78,14 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
   const cashLabel = type === "delivery" ? t("cash_delivery") : t("cash_pickup");
   const cashDesc = type === "delivery" ? t("cash_desc") : t("cash_desc_pickup");
 
-  const items = () => cart.map((l) => ({ menu_item_id: l.item_id, variant_id: l.variant_id || undefined, quantity: l.qty, modifier_option_ids: l.mods, item_notes: l.notes || undefined }));
-  const quoteBody = (code) => {
-    const b = { slug, order_type: type, items: items() };
-    if (type === "delivery" && point) { b.delivery_lat = point.lat; b.delivery_lng = point.lng; }
-    if (code) b.coupon_code = code;
-    return b;
-  };
-
-  // Totals always come from the server, so the coupon and the fees are the same numbers the order will use.
-  useEffect(() => {
-    if (type === "delivery" && !point) { setQ(null); setQErr(""); return; }
-    let live = true;
-    const id = setTimeout(() => {
-      quote(quoteBody(applied))
-        .then((r) => { if (live) { setQ(r); setQErr(""); } })
-        .catch((e) => { if (live) { setQ(null); setQErr(t(e.code) !== e.code ? t(e.code) : t("quote_failed")); } });
-    }, 150);
-    return () => { live = false; clearTimeout(id); };
-  }, [type, point && point.lat, point && point.lng, applied]);
 
   const applyCoupon = async () => {
     const code = f.coupon_code.trim();
     setErr("");
     setCouponBusy(true);
     try {
-      const r = await quote(quoteBody(code));
-      setQ(r); setQErr("");
+      const r = await fetchQuote(code);
+      applyQuote(r);
       setApplied(code && r.coupon && r.coupon.ok ? code : "");
     } catch (e) {
       setQErr(t(e.code) !== e.code ? t(e.code) : t("quote_failed"));
@@ -116,13 +98,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
   const total = q ? Number(q.total) : null;
   const totalTxt = total != null ? " · " + money(total, t) : "";
   // الاقتباس لو اتأخر أكتر من ثانية بنعرض skeleton بدل النص الثابت، عشان الشيك أوت مايبانش واقف
-  const [slowQuote, setSlowQuote] = useState(false);
-  useEffect(() => {
-    if (q || qErr) { setSlowQuote(false); return; }
-    const id = setTimeout(() => setSlowQuote(true), 1000);
-    return () => clearTimeout(id);
-  }, [q, qErr]);
-  const amount = (v) => (v != null ? money(v, t) : qErr ? "—" : slowQuote ? <span className="skel skel-amt" aria-hidden="true" /> : t("calc_at_confirm"));
+  const amount = (v) => (v != null ? money(v, t) : qErr ? "—" : slow ? <span className="skel skel-amt" aria-hidden="true" /> : t("calc_at_confirm"));
   const coupon = q && q.coupon;
   const couponChecked = f.coupon_code.trim() && !couponBusy && q && (q.coupon ? true : applied === "");
 
@@ -140,15 +116,14 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
     // لو الإجمالي اتغير عن اللي العميل شايفه، مفيش طلب بيتعمل: بنعرض السعر الجديد وهو بيأكد تاني.
     let fresh;
     try {
-      fresh = await quote(quoteBody(applied));
+      fresh = await fetchQuote(applied);
     } catch (e) {
       setErr(t(e.code) !== e.code ? t(e.code) : t("quote_failed"));
       submitting.current = false;
       setBusy(false);
       return;
     }
-    setQ(fresh);
-    setQErr("");
+    applyQuote(fresh);
     if (serverTotal != null && Math.abs(Number(fresh.total) - serverTotal) > 0.004) {
       setErr(t("price_changed"));
       submitting.current = false;
@@ -158,7 +133,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
     const body = {
       slug, order_type: type, payment_method: pay, customer_name: f.customer_name.trim(), customer_phone: f.customer_phone,
       customer_notes: f.customer_notes || undefined, coupon_code: applied || undefined,
-      items: items(), quote_token: fresh.quote_token,
+      items: orderItems(cart), quote_token: fresh.quote_token,
       return_url: location.origin + "/return",
     };
     if (type === "delivery") Object.assign(body, { delivery_lat: point.lat, delivery_lng: point.lng, delivery_address: f.delivery_address, address_landmark: f.address_landmark || undefined, building_number: f.building_number || undefined, floor_number: f.floor_number || undefined, apartment_number: f.apartment_number || undefined });
@@ -210,7 +185,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
     } catch (e) {
       if (e.code === "PRICE_CHANGED" || e.code === "QUOTE_REQUIRED") {
         // السعر اتغير بين الاقتباس والطلب: بنجيب الاقتباس الجديد ونعرضه، والعميل بيأكد على السعر الجديد
-        try { setQ(await quote(quoteBody(applied))); } catch {}
+        try { applyQuote(await fetchQuote(applied)); } catch {}
         setQErr("");
         setErr(t("price_changed"));
       } else {
