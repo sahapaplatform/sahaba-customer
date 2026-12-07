@@ -151,10 +151,12 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
       // moment later by the queue worker, so the checkout waits on the queue row and shows قيد التجهيز.
       if (res.queue_id && !res.order) {
         setQueued(true);
+        // توكن صف الانتظار جاى مع الـ202: كل poll بيبعته، والصف من غيره مابيتقريش
+        const qToken = res.queue_token || null;
         const t0 = Date.now();
         let q = null;
         while (Date.now() - t0 < 30000) {
-          try { q = await getQueued(res.queue_id); } catch { q = null; }
+          try { q = await getQueued(res.queue_id, qToken); } catch { q = null; }
           if (q && (q.status === "done" || q.status === "failed")) break;
           await new Promise((r) => setTimeout(r, 800));
         }

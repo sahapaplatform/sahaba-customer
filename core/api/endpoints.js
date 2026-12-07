@@ -23,8 +23,12 @@ export const getAdsPick = (category, point, limit = 4) => {
 // نقرة على متجر مميز: عدّاد بس. لو فشلت مبتأثرش على فتح المتجر.
 export const adClick = (campaign_id) =>
   req("/ads/click", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaign_id }) }).catch(() => null);
-// accept-then-process queue: the order is confirmed a moment after the number comes back
-export const getQueued = (id) => req("/queue/" + id);
+// accept-then-process queue: the order is confirmed a moment after the number comes back.
+// الصف مفتوح بالتوكن بس: الـAPI بيرجّع queue_token مع الـ202، وبنبعته في هيدر x-queue-token
+// (مش في الـURL، لنفس سبب توكن الطلب تحت: العنوان بيتسجل في الهيستوري واللوجات).
+// من غير توكن الطلب مابيتكسرش: النداء بيمشي زي الأول لو الرد مالوش queue_token.
+export const getQueued = (id, queue_token) =>
+  req("/queue/" + id, queue_token ? { headers: { "x-queue-token": queue_token } } : undefined);
 // The order token is the key to one order: it goes in a header, never in the URL. A token in the URL
 // ends up in the address bar, the browser history, the Referer and every access log; the API accepts
 // it as x-order-token on every /orders/:id route (public.ts reads the header as well as ?token=, so
