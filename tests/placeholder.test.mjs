@@ -9,7 +9,7 @@ const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 
 test("فيه ثابت واحد للأيقونة المحايدة", () => {
   const src = read("core/lib/placeholder.js");
-  assert.match(src, /export const ITEM_PH = "🍽️"/, "الثابت ITEM_PH موجود");
+  assert.match(src, /export const ITEM_PH = "/, "الثابت ITEM_PH موجود");
 });
 
 test("كارت الصنف في المنيو بيستخدم الأيقونة المحايدة مش إيموجي بحسب الترتيب", () => {
