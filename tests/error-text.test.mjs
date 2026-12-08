@@ -3,12 +3,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { errText } from "../core/lib/errs.js";
 
-// رسالة السيرفر العربية الجاهزة بتتعرض للعميل زي ما هي، والرسالة العامة للحالات اللي مالهاش رسالة بس.
+// رسالة السيرفر العربية الجاهزة هي الأولى: هي اللي عارف السبب الحقيقي، وترجمة الموقع ممكن تقادم.
+// الترجمة تبقى للردود اللي مالهاش رسالة، والرسالة العامة لما مفيش لا رسالة ولا ترجمة.
 const TXT = {
   quote_failed: "مش قادرين نحسب الإجمالي دلوقتي، جرب تاني",
   err: "حصل خطأ، جرب تاني",
   NETWORK: "مفيش اتصال بالنت، اتأكد وجرب تاني",
   TIMEOUT: "الاتصال بطيء، جرب تاني",
+  INVALID_COUPON: "كود الخصم غير صحيح",
 };
 const t = (k) => (TXT[k] !== undefined ? TXT[k] : k);
 const apiError = (code, message, message_en) =>
@@ -17,13 +19,19 @@ const apiError = (code, message, message_en) =>
 const PICKUP = "المتجر ده استلام من الفرع بس، مفيش توصيل. اختار «استلام» وروح تستلم طلبك.";
 const GOV_CLOSED = "مش بنوصّل للمنطقة دي دلوقتي. جرّب متجر تاني قريب منك.";
 
-test("كود معروف في الموقع بيتعرض بترجمته", () => {
-  assert.equal(errText(t, apiError("NETWORK"), "quote_failed"), TXT.NETWORK);
-});
-
-test("كود جديد مع رسالة عربية من السيرفر: الرسالة بتتعرض زي ما هي", () => {
+test("رسالة السيرفر بتتعرض زي ما هي", () => {
   assert.equal(errText(t, apiError("DELIVERY_NOT_AVAILABLE", PICKUP), "quote_failed"), PICKUP);
   assert.equal(errText(t, apiError("GOVERNORATE_CLOSED", GOV_CLOSED), "quote_failed"), GOV_CLOSED);
+});
+
+test("رسالة السيرفر تكسب حتى لو الكود معروف عند الموقع", () => {
+  const server = "كود الخصم ده انتهت صلاحيته";
+  assert.equal(errText(t, apiError("INVALID_COUPON", server), "quote_failed"), server);
+});
+
+test("مفيش رسالة من السيرفر: ترجمة الموقع للكود", () => {
+  assert.equal(errText(t, apiError("INVALID_COUPON"), "quote_failed"), TXT.INVALID_COUPON);
+  assert.equal(errText(t, apiError("NETWORK"), "quote_failed"), TXT.NETWORK);
 });
 
 test("مفيش رسالة ولا ترجمة: الرسالة العامة", () => {

@@ -43,7 +43,8 @@
 | السعر كله من الخادم (`/quote`) — الموقع مبيحسبش رسوم بنفسه، و`calc_at_confirm` | `features/checkout/useQuote.js` + `core/lib/api` | مراجعة كود + لقطة `z-slow-cmp` |
 | الاقتباس بطيء → skeleton في الرسوم والإجمالي والزرار بدون رقم | `features/checkout/useQuote.js` | لقطة `z-slow-cmp` |
 | السعر اتغيّر قبل التأكيد → رسالة وتحديث قبل الطلب | `features/checkout/CheckoutSheet.jsx` | مراجعة كود |
-| رد السيرفر فيه رسالة عربية جاهزة (`message`) → بتتعرض زي ما هي في شريط الشيك أوت وصفحة الطلب، بدل الرسالة العامة «مش قادرين نحسب الإجمالي دلوقتي» (مثال: `DELIVERY_NOT_AVAILABLE` و`GOVERNORATE_CLOSED`) | `core/lib/errs.js` + `features/checkout/useQuote.js` + `features/checkout/CheckoutSheet.jsx` + `features/orders/useOrder.js` | تست `error-text` + لقطة `s27-server-message` |
+| رد السيرفر فيه رسالة (`message`) → بتتعرض زي ما هي في شريط الشيك أوت وصفحة الطلب. الأولوية: رسالة السيرفر ← ترجمة الموقع للكود ← الرسالة العامة (مثال: `DELIVERY_NOT_AVAILABLE` و`GOVERNORATE_CLOSED`) | `core/lib/errs.js` + `features/checkout/useQuote.js` + `features/checkout/CheckoutSheet.jsx` + `features/orders/useOrder.js` | تست `error-text` + لقطة `s27-server-message` |
+| متجر استلام-بس (`accepts_delivery = false`) أو محافظة مقفولة: التوصيل مقفول من أول الشيك أوت (الزرار مختفي)، الاستلام مختار لوحده، والإجمالي من غير سطر توصيل، والسبب من السيرفر في تنبيه — كمان لو الفلاج اتغير والشيت مفتوح | `features/checkout/CheckoutSheet.jsx` + `features/checkout/useQuote.js` | تست `delivery-blocked` + لقطة `s28-pickup-checkout` |
 | طلب مكرر بالضغط مرتين → مفتاح واحد | `features/checkout/CheckoutSheet.jsx` + `core/lib/api` | تست `checkout-key` |
 | المتجر اتقفل والشيت مفتوح → بانر والطلب مقفول | `features/checkout/CheckoutSheet.jsx` | تست `closed-checkout` |
 | اللي كتبه العميل بيفضل في التاب (مسودة الشيك أوت) | `features/checkout/CheckoutSheet.jsx` (sessionStorage) | مراجعة كود |

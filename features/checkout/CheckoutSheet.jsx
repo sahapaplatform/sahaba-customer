@@ -11,6 +11,10 @@ import PointSheet from "../../components/PointSheet";
 import useQuote, { orderItems } from "./useQuote";
 import { errText } from "../../core/lib/errs";
 
+// أكواد معناها «التوصيل مش ممكن هنا»: بنقفل التوصيل في الشيت ونعرض رسالة السيرفر كسبب،
+// بدل ما نسيب العميل يملا عنوانه وياخد رفض في آخر خطوة.
+const DELIVERY_BLOCKED = ["DELIVERY_NOT_AVAILABLE", "GOVERNORATE_CLOSED", "GOVERNORATE_NOT_SET", "OUT_OF_RANGE", "INVALID_DELIVERY_POINT"];
+
 // Checkout sheet: order type, customer details, address, payment, coupon and totals.
 // Totals always come from the server quote, so they match what the order will use.
 export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoint, onClose, onRetry, t, lang = "ar" }) {
@@ -58,12 +62,24 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
   const [busy, setBusy] = useState(false);
   const [go, setGo] = useState(false);
   const [queued, setQueued] = useState(false);              // handing the customer over to the payment page
+  // التوصيل اللي السيرفر رفضه (محافظة مقفولة/استلام فقط): بنقفله في الشيت كله ونعرض السبب
+  const [deliveryBlocked, setDeliveryBlocked] = useState("");
+  const canDeliverNow = canDeliver && !deliveryBlocked;
   useEffect(() => { const back = (e) => { if (e.persisted) { setGo(false); setBusy(false); submitting.current = false; } }; window.addEventListener("pageshow", back); return () => window.removeEventListener("pageshow", back); }, []);
   const [err, setErr] = useState("");
   const [applied, setApplied] = useState(typeof draft.applied === "string" ? draft.applied : ""); // coupon code that the server accepted
   const [couponBusy, setCouponBusy] = useState(false);
   // اقتباس السعر (المجاميع وحكم الكوبون) جاي من hook لوحده — هو المصدر الوحيد لأي رقم فلوس
-  const { q, qErr, slow, fetchQuote, applyQuote, setQErr } = useQuote({ slug, type, point, cart, applied, t, lang });
+  const { q, qErr, qErrCode, slow, fetchQuote, applyQuote, setQErr } = useQuote({ slug, type, point, cart, applied, t, lang });
+  // المتجر بقى استلام-بس أو النقطة خرجت من نطاقه والشيت مفتوح على التوصيل: بنحوّل للاستلام على طول
+  useEffect(() => { if (!canDeliver && type === "delivery") setType("pickup"); }, [canDeliver, type]);
+  // السيرفر رفض التوصيل (محافظة مقفولة أو المتجر استلام فقط): التوصيل يتقفل والسبب يظهر فوق، والاستلام يتختار
+  useEffect(() => {
+    if (!qErr || !DELIVERY_BLOCKED.includes(qErrCode)) return;
+    setDeliveryBlocked(qErr);
+    setQErr("");
+    setType((v) => (v === "delivery" ? "pickup" : v));
+  }, [qErr, qErrCode, setQErr]);
   // The idempotency key lives with the draft in this tab's sessionStorage. If the network drops after the order
   // reached the server and the customer reloads, the same draft sends the same key, so the server returns the
   // order it already made instead of creating a second one. A new key is made only after an answer that says
@@ -127,6 +143,16 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
     try {
       fresh = await fetchQuote(applied);
     } catch (e) {
+      // السيرفر رفض التوصيل في اللحظة الأخيرة (المتجر استلام-بس أو المحافظة اتقفلت): بنقفل التوصيل،
+      // بنحوّل العميل للاستلام، وبنحط رسالة السيرفر فوق كسبب — مش شريط فشل يخليه يعيد نفس المحاولة.
+      if (DELIVERY_BLOCKED.includes(e.code)) {
+        setDeliveryBlocked(errText(t, e, "quote_failed", lang));
+        setErr("");
+        setType("pickup");
+        submitting.current = false;
+        setBusy(false);
+        return;
+      }
       setErr(errText(t, e, "quote_failed", lang));
       submitting.current = false;
       setBusy(false);
@@ -230,10 +256,13 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
       {ds.enabled && outOfRange && (
         <div className="note" role="status" style={{ marginBottom: "var(--sp-3)" }}>🛵 {t("out_of_range_short")} — {t("pickup_only")}</div>
       )}
+      {ds.enabled && !outOfRange && deliveryBlocked && (
+        <div className="note" role="status" style={{ marginBottom: "var(--sp-3)" }}>🛵 {deliveryBlocked}</div>
+      )}
       <div className="block" style={{ marginTop: "var(--sp-1)" }}>
         <div className="lbl">{t("order_type")}</div>
         <div className="grid2">
-          {canDeliver && (
+          {canDeliverNow && (
           <button className={"pay" + (type === "delivery" ? " on" : "")} onClick={() => setType("delivery")} style={{ margin: 0 }}>
             <span className="ico">🛵</span>
             <span style={{ textAlign: "start" }}><span className="nm" style={{ display: "block" }}>{t("delivery_t")}</span><span className="ds">{t("delivery_hint")}</span></span>

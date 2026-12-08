@@ -19,6 +19,7 @@ export function quoteBody({ slug, type, point, cart, code }) {
 export default function useQuote({ slug, type, point, cart, applied, t, lang = "ar" }) {
   const [q, setQ] = useState(null);
   const [qErr, setQErr] = useState("");
+  const [qErrCode, setQErrCode] = useState("");
   const [slow, setSlow] = useState(false);
   const body = (code) => quoteBody({ slug, type, point, cart, code });
 
@@ -28,8 +29,8 @@ export default function useQuote({ slug, type, point, cart, applied, t, lang = "
     let live = true;
     const id = setTimeout(() => {
       quote(body(applied))
-        .then((r) => { if (live) { setQ(r); setQErr(""); } })
-        .catch((e) => { if (live) { setQ(null); setQErr(errText(t, e, "quote_failed", lang)); } });
+        .then((r) => { if (live) { setQ(r); setQErr(""); setQErrCode(""); } })
+        .catch((e) => { if (live) { setQ(null); setQErr(errText(t, e, "quote_failed", lang)); setQErrCode((e && e.code) || ""); } });
     }, 150);
     return () => { live = false; clearTimeout(id); };
   }, [type, point && point.lat, point && point.lng, applied]);
@@ -43,7 +44,7 @@ export default function useQuote({ slug, type, point, cart, applied, t, lang = "
 
   // اقتباس من غير ما نلمس الحالة (الإرسال بيقارن السعر بيه قبل إنشاء الطلب)
   const fetchQuote = (code) => quote(body(code));
-  const applyQuote = (r) => { setQ(r); setQErr(""); };
+  const applyQuote = (r) => { setQ(r); setQErr(""); setQErrCode(""); };
 
-  return { q, qErr, slow, fetchQuote, applyQuote, setQErr };
+  return { q, qErr, qErrCode, slow, fetchQuote, applyQuote, setQErr };
 }
