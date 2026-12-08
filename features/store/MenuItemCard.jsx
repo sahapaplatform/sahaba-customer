@@ -3,10 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { img } from "../../core/lib/api";
 import { money } from "../../core/lib/i18n";
 import { itemFrom } from "../../core/lib/price";
+import { ITEM_PH } from "../../core/lib/placeholder";
 
 // One menu item row: name, description, price, and the thumbnail with the quantity control on it.
 // Control states: round "+" (nothing in cart) -> pill stepper (just touched) -> round count badge (after 2s idle).
-export default function MenuItemCard({ it, emoji, isOpen, t, qty = 0, onPick, onInc, onDec }) {
+export default function MenuItemCard({ it, isOpen, t, qty = 0, onPick, onInc, onDec }) {
   const from = itemFrom(it);
   const off = it.is_available === false;
   const [open, setOpen] = useState(false);
@@ -42,7 +43,7 @@ export default function MenuItemCard({ it, emoji, isOpen, t, qty = 0, onPick, on
       </div>
       <div className="thumbwrap">
         {it.image_url ? <img className="thumb" src={img(it.image_url, 400)} alt="" loading="lazy" decoding="async" />
-          : <div className="thumb ph">{emoji}</div>}
+          : <div className="thumb ph" aria-hidden="true">{ITEM_PH}</div>}
         {off ? <span className="soldout thumb-sold">{t("sold_out")}</span> : !isOpen ? null : (
           <div className={"qc " + mode} onClick={(e) => e.stopPropagation()}>
             <button className="qc-btn qc-minus" aria-label="-" tabIndex={mode === "open" ? 0 : -1} onClick={dec}>−</button>

@@ -20,7 +20,6 @@ import useCart, { OWNER_KEY } from "../../features/cart/useCart";
 import useMenu from "../../features/store/useMenu";
 import { minOrder } from "../../core/lib/card";
 
-const EMOJI = ["🍔", "🍗", "🍟", "🥤", "🍰", "🍕", "🥗", "🌮", "🍜", "☕"];
 
 export default function Page() {
   const { slug } = useParams();
@@ -202,12 +201,12 @@ export default function Page() {
 
       {cats.length > 1 && <CategoryNav cats={cats} active={active} onJump={jump} t={t} />}
 
-      {cats.map((c, ci) => (
+      {cats.map((c) => (
         <section key={c.id} className="section" ref={(el) => (secs.current[c.id] = el)}>
           <div className="sec-head"><h2>{c.name}</h2><span className="cnt">{c.items.length} {t("items")}</span></div>
           {c.description ? <p className="mute" style={{ marginBottom: "var(--sp-2)" }}>{c.description}</p> : null}
-          {c.items.map((it, ii) => (
-            <MenuItemCard key={it.id} it={it} emoji={EMOJI[(ci + ii) % EMOJI.length]} isOpen={r.is_open_for_orders} t={t} qty={cart.filter((l) => l.item_id === it.id).reduce((n, l) => n + l.qty, 0)} onPick={setPick} onInc={quickInc} onDec={quickDec} />
+          {c.items.map((it) => (
+            <MenuItemCard key={it.id} it={it} isOpen={r.is_open_for_orders} t={t} qty={cart.filter((l) => l.item_id === it.id).reduce((n, l) => n + l.qty, 0)} onPick={setPick} onInc={quickInc} onDec={quickDec} />
           ))}
         </section>
       ))}

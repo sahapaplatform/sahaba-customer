@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { money } from "../../core/lib/i18n";
 import { img } from "../../core/lib/api";
+import { ITEM_PH } from "../../core/lib/placeholder";
 import Sheet from "../../components/ui/Sheet";
 
 // Cart sheet: the saved lines with thumbnails, quantity steppers, subtotal and the checkout button.
@@ -45,7 +46,7 @@ export default function CartSheet({ cart, count, subtotal, min = null, t, imgs =
         const meta = [l.variant_name, ...(l.mod_names || [])].filter(Boolean).join(" · ");
         return (
           <div key={l.key} className="cline">
-            <div className="cimg">{u ? <img src={img(u, 200)} alt="" loading="lazy" decoding="async" /> : <span>{(l.name || "؟").trim().slice(0, 1)}</span>}</div>
+            <div className="cimg">{u ? <img src={img(u, 200)} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true">{ITEM_PH}</span>}</div>
             <div className="cinfo">
               <div className="cnm">{l.name}</div>
               {meta ? <div className="cmeta">{meta}</div> : null}
