@@ -351,6 +351,8 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 .rc-kind .rc-it{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .rc-sub{flex-wrap:nowrap;gap:6px;color:var(--mute);font-size:12.5px;font-weight:600;overflow:hidden;min-width:0}
 .rc-branch{flex:none;display:inline-block;height:24px;line-height:24px;padding:0 8px;border-radius:8px;background:#F0F1F0;color:var(--mute);font-weight:600;font-size:var(--fs-sm);white-space:nowrap}
+/* «استلام من المكان فقط»: المتجر ظاهر بس مفيش توصيل لنقطة العميل (حي/محافظة مقفولة). */
+.rc-pickup{background:var(--acc-wash);color:var(--ok-strong);font-weight:700}
 .rc-place{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc-off .rc-tile>img,.rc-busy .rc-tile>img{filter:grayscale(.45)}
 .rc-status{position:absolute;inset:0;z-index:3;display:grid;place-items:center;text-align:center;padding:6px;border-radius:22px;background:rgba(23,19,16,.52);color:#fff;font-family:var(--font-display),"Cairo",system-ui,sans-serif;font-size:18px;font-weight:800;letter-spacing:0;text-shadow:0 1px 4px rgba(0,0,0,.45)}
