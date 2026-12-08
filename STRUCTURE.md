@@ -13,7 +13,7 @@ app/                  الصفحات — عرض وتنقّل بس
 components/           مشترك بين أكتر من فيتشر: ui/{Sheet,Scrim,MoneyRow}, PointSheet, MapPicker, PayScreen, PayIcons, SplashOut, NavMemory
 core/api/             http, endpoints, storage, media — كل نداء للخادم من هنا
 core/i18n/            ar.js + en.js (كل لغة في ملفها) + barrel
-core/lib/             price, card, ads, coupon, point, alerts, storetypes, nav, nameparts, pay
+core/lib/             price, card, ads, coupon, point, alerts, storetypes, nav, nameparts, pay, errs
 core/theme/           توكنز الألوان والمقاسات
 features/home/        useRestaurants + RestaurantCard, AdsRow, FoodCats, StoreTypes, PlaceLine
 features/store/       useMenu + RestaurantHeader, CategoryNav, MenuItemCard, ItemSheet, CouponStrip
@@ -46,6 +46,7 @@ docs/BEHAVIOR.md      قايمة السلوك: كل سلوك ومكانه ودل
   - `chip.js` **كل الشارات والخانات اللي الأدمن بيتحكم في ستايلها**: `chipStyle` (خلفية بشفافية + لون نص + سمك خط)، `adChip` (الإعلان على الكارت) و`branchLabel` (اسم الفرع في سطر المكان)، `nameBadge` (شارة جديد/مميز). أي خانة جديدة من النوع ده تتضاف هنا وتتبني على `chipStyle`.
   - `ads.js` **قواعد بلوك المتاجر المميزة**: `adBlockItems` بترجّع الحملات اللى تظهر فى البلوك بس — المتجر لازم يكون فى قايمة العميل وفاتح للطلب (`is_open_for_orders`). المتجر المقفول مبيظهرش فى البلوك خالص وبيفضل فى القايمة العادية بشارة «مغلق» (قرار أحمد ٧ ديسمبر ٢٠٢٦). كارت الإعلان (`variant="compact"`) بيعرض الشعار بدل الغلاف. أي قاعدة إظهار/إخفاء للبلوك تتضاف هنا.
   - `price.js` الأسعار والخصومات: `discStyle` (ستايل شارة الخصم - بيستخدم `chipStyle`)، حساب الأسعار والسلة.
+  - `errs.js` **نص أي فشل بيتعرض للعميل**: `errText(t, e, fallback, lang)` — ترجمة الكود لو الموقع عارفها، وإلا الرسالة الجاهزة اللي السيرفر بعتها في `message` (أو `message_en` في الإنجليزي)، وإلا الرسالة العامة. أي شاشة بتعرض فشل من `/quote` أو `/orders` بتستعملها، عشان رسالة السيرفر العربية تظهر زي ما هي.
   - `api.js` ربط الـ API + تخزين الجهاز: سجل الطلبات `menue:orders` (upsertDeviceOrder وإخواتها) وبيانات العميل المحفوظة `menue:profile` (getProfile/saveProfile). `i18n.js` الترجمة والفلوس، `nameparts.js` تنسيق الأسماء، `cats.js` تصنيفات الأكل (`foodCatNames`)، و`nav.js` ذاكرة آخر صفحة والرجوع عليها لما التطبيق المثبت يفتح على `/`.
 
 ## التنقل وزرار الرجوع

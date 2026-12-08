@@ -40,6 +40,11 @@ async function reqNow(path, opts = {}) {
   if (!r.ok) {
     const e = new Error((j && (j.message || j.error)) || "HTTP " + r.status);
     e.code = j && (j.code || (typeof j.error === "string" ? j.error : j.error && j.error.code));
+    // الرسالة الجاهزة اللي السيرفر بعتها (message عربي، وmessage_en إنجليزي): بتتحفظ على الخطأ
+    // عشان الشاشة تعرضها زي ما هي بدل الرسالة العامة. راجع core/lib/errs.js.
+    const txt = (v) => (typeof v === "string" && v.trim() ? v.trim() : "");
+    e.serverMessage = j ? txt(j.message) : "";
+    e.serverMessageEn = j ? txt(j.message_en) : "";
     e.status = r.status;
     throw e;
   }

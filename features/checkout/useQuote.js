@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { quote } from "../../core/lib/api";
+import { errText } from "../../core/lib/errs";
 
 // بنود الطلب زي ما السيرفر بيستقبلها. الاقتباس والطلب بيستخدموا نفس الدالة، فالأرقام تبقى واحدة.
 export const orderItems = (cart) => cart.map((l) => ({ menu_item_id: l.item_id, variant_id: l.variant_id || undefined, quantity: l.qty, modifier_option_ids: l.mods, item_notes: l.notes || undefined }));
@@ -15,7 +16,7 @@ export function quoteBody({ slug, type, point, cart, code }) {
 
 // اقتباس السعر من السيرفر — المصدر الوحيد لأي رقم فلوس في الشيك أوت.
 // q: الاقتباس · qErr: رسالة الفشل · slow: الاقتباس اتأخر أكتر من ثانية (الواجهة تعرض skeleton).
-export default function useQuote({ slug, type, point, cart, applied, t }) {
+export default function useQuote({ slug, type, point, cart, applied, t, lang = "ar" }) {
   const [q, setQ] = useState(null);
   const [qErr, setQErr] = useState("");
   const [slow, setSlow] = useState(false);
@@ -28,7 +29,7 @@ export default function useQuote({ slug, type, point, cart, applied, t }) {
     const id = setTimeout(() => {
       quote(body(applied))
         .then((r) => { if (live) { setQ(r); setQErr(""); } })
-        .catch((e) => { if (live) { setQ(null); setQErr(t(e.code) !== e.code ? t(e.code) : t("quote_failed")); } });
+        .catch((e) => { if (live) { setQ(null); setQErr(errText(t, e, "quote_failed", lang)); } });
     }, 150);
     return () => { live = false; clearTimeout(id); };
   }, [type, point && point.lat, point && point.lng, applied]);

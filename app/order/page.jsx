@@ -24,7 +24,7 @@ function View() {
   const [askCancel, setAskCancel] = useState(false);
   // الطلب نفسه (التوكن، القراءة، التحديث الدوري، البوش، سجل الجهاز، وأفعال الدفع/الإلغاء) جوه hook لوحده
   const { token, data, err, busy, walletWait, setWalletWait, waitSec, at, gaveUp, load, confirmReceived, cancelIt, retry } =
-    useOrder({ id, urlToken, fromPay, t, sel, onAskCancel: setAskCancel });
+    useOrder({ id, urlToken, fromPay, t, lang, sel, onAskCancel: setAskCancel });
   const [slug, setSlug] = useState("");
   // الهيدر بيجيب لوجو المطعم اللي الطلب منه؛ لو مفيش أو وقع تحميله يحط شعار سحابة،
   // والحرف آخر حل لو حتى شعار سحابة ما اتحملش

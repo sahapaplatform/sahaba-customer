@@ -9,10 +9,11 @@ import MoneyRow from "../../components/ui/MoneyRow";
 import PayScreen from "../../components/PayScreen";
 import PointSheet from "../../components/PointSheet";
 import useQuote, { orderItems } from "./useQuote";
+import { errText } from "../../core/lib/errs";
 
 // Checkout sheet: order type, customer details, address, payment, coupon and totals.
 // Totals always come from the server quote, so they match what the order will use.
-export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoint, onClose, onRetry, t }) {
+export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoint, onClose, onRetry, t, lang = "ar" }) {
   // التوصيل بيتعرض بس لو المتجر بيوصّل (accepts_delivery) وبيقدر يوصل لنقطة العميل.
   // لو المتجر مش بيوصّل خالص، أو النقطة بره نطاقه، بنقول للعميل السبب بدل ما نخبّي التوصيل في صمت.
   const ds = deliverySettings(menu.restaurant);
@@ -62,7 +63,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
   const [applied, setApplied] = useState(typeof draft.applied === "string" ? draft.applied : ""); // coupon code that the server accepted
   const [couponBusy, setCouponBusy] = useState(false);
   // اقتباس السعر (المجاميع وحكم الكوبون) جاي من hook لوحده — هو المصدر الوحيد لأي رقم فلوس
-  const { q, qErr, slow, fetchQuote, applyQuote, setQErr } = useQuote({ slug, type, point, cart, applied, t });
+  const { q, qErr, slow, fetchQuote, applyQuote, setQErr } = useQuote({ slug, type, point, cart, applied, t, lang });
   // The idempotency key lives with the draft in this tab's sessionStorage. If the network drops after the order
   // reached the server and the customer reloads, the same draft sends the same key, so the server returns the
   // order it already made instead of creating a second one. A new key is made only after an answer that says
@@ -92,7 +93,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
       applyQuote(r);
       setApplied(code && r.coupon && r.coupon.ok ? code : "");
     } catch (e) {
-      setQErr(t(e.code) !== e.code ? t(e.code) : t("quote_failed"));
+      setQErr(errText(t, e, "quote_failed", lang));
     } finally {
       setCouponBusy(false);
     }
@@ -126,7 +127,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
     try {
       fresh = await fetchQuote(applied);
     } catch (e) {
-      setErr(t(e.code) !== e.code ? t(e.code) : t("quote_failed"));
+      setErr(errText(t, e, "quote_failed", lang));
       submitting.current = false;
       setBusy(false);
       return;
@@ -199,7 +200,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
         setQErr("");
         setErr(t("price_changed"));
       } else {
-        setErr(t(e.code) !== e.code ? t(e.code) : t("err"));
+        setErr(errText(t, e, "err", lang));
       }
       submitting.current = false;
       setBusy(false);
