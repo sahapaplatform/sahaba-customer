@@ -46,7 +46,7 @@ export default function useOrder({ id, urlToken, fromPay, t, lang = "ar", sel, o
         upsertDeviceOrder({ id, token, st: d.order.status, n: d.order.order_number, total: d.order.total, type: d.order.order_type, pay: d.order.payment_status, pm: d.order.payment_method });
         markOrdersSeen();
         if (isFinished(d.order.status)) removeActiveOrder(id);
-        else addActiveOrder({ id, token, slug: (() => { try { const l = JSON.parse(store.get("menue:last", "null")); return l && l.id === id ? l.slug : undefined; } catch {} })() });
+        else addActiveOrder({ id, token, slug: (() => { try { const l = JSON.parse(store.get("sahaba:last", "null")); return l && l.id === id ? l.slug : undefined; } catch {} })() });
       }
       setErr("");
       setAt(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));

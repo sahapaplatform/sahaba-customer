@@ -27,6 +27,6 @@ test("كل طلب بيبدأ بشعار سحابة ومفيش لوجو متسر�
   assert.match(src, /setOwnSlug\(null\)/, "المطعم المؤكد بيتصفر مع كل طلب");
   // اللوجو بياخد المطعم من سجل الطلب نفسه بس، مش من تخمين «آخر طلب» (ده للزرار بس)
   assert.match(src, /setSlug\(row\.slug\); setOwnSlug\(row\.slug\)/, "ownSlug بييجي من سجل الطلب بس");
-  const lastGuess = src.match(/menue:last[\s\S]{0,160}/);
+  const lastGuess = src.match(/sahaba:last[\s\S]{0,160}/);
   assert.ok(lastGuess && !/setOwnSlug/.test(lastGuess[0]), "تخمين آخر طلب مش بيأثر في اللوجو");
 });

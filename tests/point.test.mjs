@@ -27,7 +27,7 @@ test("garbage or out-of-range points are refused and read as empty", () => {
   reset();
   assert.equal(savePoint({ lat: 120, lng: 10 }), null);
   assert.equal(savePoint({ lat: "x", lng: 10 }), null);
-  mem["menue:point"] = "{oops";
+  mem["sahaba:point"] = "{oops";
   assert.equal(getPoint(), null);
 });
 

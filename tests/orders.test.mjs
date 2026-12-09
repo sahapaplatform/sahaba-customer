@@ -86,9 +86,9 @@ test("removeDeviceOrder deletes only that row", () => {
 
 test("corrupt stored history reads as empty instead of crashing", () => {
   reset();
-  mem["menue:orders"] = "{not json";
+  mem["sahaba:orders"] = "{not json";
   assert.deepEqual(deviceOrders(), []);
-  mem["menue:orders"] = JSON.stringify([{ id: "ok", token: "t" }, { id: "broken" }, null]);
+  mem["sahaba:orders"] = JSON.stringify([{ id: "ok", token: "t" }, { id: "broken" }, null]);
   assert.deepEqual(deviceOrders().map((x) => x.id), ["ok"]);
 });
 
@@ -99,7 +99,7 @@ test("profile round-trips and a bad blob reads as empty", () => {
   const p = getProfile();
   assert.equal(p.customer_name, "أحمد");
   assert.equal(p.building_number, "5");
-  mem["menue:profile"] = "{oops";
+  mem["sahaba:profile"] = "{oops";
   assert.deepEqual(getProfile(), {});
 });
 

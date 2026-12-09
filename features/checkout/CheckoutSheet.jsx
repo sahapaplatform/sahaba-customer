@@ -35,7 +35,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
   const ordered = methods;
   // What the customer already typed is kept for this tab, so a refresh or coming back to the page
   // reopens the checkout with the same name, phone, address, payment choice and coupon.
-  const draftKey = "menue:checkout:" + slug;
+  const draftKey = "sahaba:checkout:" + slug;
   const draft = (() => { try { const d = JSON.parse(tab.get(draftKey, "null")); return d && typeof d === "object" ? d : {}; } catch { return {}; } })();
   // The saved details from the last order on this device: they prefill anything the current tab has
   // not typed yet. What was typed in this tab (the draft) always wins, even an emptied field.
@@ -196,7 +196,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
       const o = res.order;
       // no token in the URL: the order page reads it from this device's order record
       const orderPath = "/order?id=" + o.id;
-      store.set("menue:last", JSON.stringify({ id: o.id, token: o.public_token, slug }));
+      store.set("sahaba:last", JSON.stringify({ id: o.id, token: o.public_token, slug }));
       addActiveOrder({ id: o.id, token: o.public_token, slug, name: menu.restaurant && menu.restaurant.name, n: o.order_number, total: o.total, type: o.order_type, st: o.status, pay: o.payment_status, pm: o.payment_method });
       // the next checkout on this device starts from these details (all editable there)
       saveProfile({
@@ -205,7 +205,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
         delivery_address: f.delivery_address, address_landmark: f.address_landmark,
         building_number: f.building_number, floor_number: f.floor_number, apartment_number: f.apartment_number,
       });
-      store.del("menue:cart:" + slug);
+      store.del("sahaba:cart:" + slug);
       tab.del(draftKey);
       tab.del(keyKey);
       const url = res.payment && res.payment.checkout_url;
