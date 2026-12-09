@@ -45,6 +45,7 @@
 | السعر اتغيّر قبل التأكيد → رسالة وتحديث قبل الطلب | `features/checkout/CheckoutSheet.jsx` | مراجعة كود |
 | رد السيرفر فيه رسالة (`message`) → بتتعرض زي ما هي في شريط الشيك أوت وصفحة الطلب. الأولوية: رسالة السيرفر ← ترجمة الموقع للكود ← الرسالة العامة (مثال: `DELIVERY_NOT_AVAILABLE` و`GOVERNORATE_CLOSED`) | `core/lib/errs.js` + `features/checkout/useQuote.js` + `features/checkout/CheckoutSheet.jsx` + `features/orders/useOrder.js` | تست `error-text` + لقطة `s27-server-message` |
 | متجر استلام-بس (`accepts_delivery = false`) أو محافظة مقفولة: التوصيل مقفول من أول الشيك أوت (الزرار مختفي)، الاستلام مختار لوحده، والإجمالي من غير سطر توصيل، والسبب من السيرفر في تنبيه — كمان لو الفلاج اتغير والشيت مفتوح | `features/checkout/CheckoutSheet.jsx` + `features/checkout/useQuote.js` | تست `delivery-blocked` + لقطة `s28-pickup-checkout` |
+| رسالة رفض الدفع أو الإلغاء بتفضل على الشاشة بعد التحديث الناجح اللي بعده، وبتتمسح بس لما العميل يبدأ فعل جديد (`actErr` منفصل عن خطأ القراءة) | `features/orders/useOrder.js` | تست `action-error-stays` + لقطة `s29-action-error-stays` |
 | طلب مكرر بالضغط مرتين → مفتاح واحد | `features/checkout/CheckoutSheet.jsx` + `core/lib/api` | تست `checkout-key` |
 | المتجر اتقفل والشيت مفتوح → بانر والطلب مقفول | `features/checkout/CheckoutSheet.jsx` | تست `closed-checkout` |
 | اللي كتبه العميل بيفضل في التاب (مسودة الشيك أوت) | `features/checkout/CheckoutSheet.jsx` (sessionStorage) | مراجعة كود |
