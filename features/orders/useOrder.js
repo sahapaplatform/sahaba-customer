@@ -21,6 +21,10 @@ export default function useOrder({ id, urlToken, fromPay, t, lang = "ar", sel, o
 
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
+  // خطأ الفعل (دفع/إلغاء/تأكيد استلام) في حالة لوحده: التحديث الدوري بيمسح خطأ القراءة بس،
+  // ورسالة الفعل بتفضل ظاهرة لحد ما المستخدم يبدأ فعل جديد أو الفعل ينجح — عشان الرفض مايختفيش
+  // في نفس اللحظة اللي بيظهر فيها والعميل يفتكر إن مفيش حاجة حصلت.
+  const [actErr, setActErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [walletWait, setWalletWait] = useState(false);
   const [waitSec, setWaitSec] = useState(0);
@@ -102,16 +106,18 @@ export default function useOrder({ id, urlToken, fromPay, t, lang = "ar", sel, o
   const confirmReceived = async () => {
     if (busy) return;
     setBusy(true);
+    setActErr("");
     try { await markReceived(id, token); removeActiveOrder(id); await load(); }
-    catch (e) { setErr(errText(t, e, "err", lang)); }
+    catch (e) { setActErr(errText(t, e, "err", lang)); }
     setBusy(false);
   };
 
   const cancelIt = async () => {
     if (busy) return;
     setBusy(true);
+    setActErr("");
     try { await cancelOrder(id, token); removeActiveOrder(id); setWalletWait(false); onAskCancel(false); await load(); }
-    catch (e) { onAskCancel(false); setErr(errText(t, e, "err", lang)); await load(); }
+    catch (e) { onAskCancel(false); setActErr(errText(t, e, "err", lang)); await load(); }
     setBusy(false);
   };
 
@@ -119,19 +125,20 @@ export default function useOrder({ id, urlToken, fromPay, t, lang = "ar", sel, o
   const retry = async () => {
     if (busy) return;
     setBusy(true);
+    setActErr("");
     onAskCancel(false);
     try {
       const want = sel || o.payment_method;
       if (want !== o.payment_method) {
         await switchMethod(id, token, want);
         setWalletWait(false);
-        if (want === "cash") { setErr(""); await load(); setBusy(false); return; }
+        if (want === "cash") { setActErr(""); await load(); setBusy(false); return; }
       }
-      const r = await payOrder(id, token, location.origin + "/return"); if (r.payment && r.payment.checkout_url) location.href = r.payment.checkout_url; else if (r.payment && r.payment.wallet_pending) { setErr(""); setWalletWait(true); } else setErr(t("err"));
+      const r = await payOrder(id, token, location.origin + "/return"); if (r.payment && r.payment.checkout_url) location.href = r.payment.checkout_url; else if (r.payment && r.payment.wallet_pending) { setActErr(""); setWalletWait(true); } else setActErr(t("err"));
       if (want !== o.payment_method) await load();
-    } catch (e) { setWalletWait(false); setErr(errText(t, e, "err", lang)); await load(); }
+    } catch (e) { setWalletWait(false); setActErr(errText(t, e, "err", lang)); await load(); }
     setBusy(false);
   };
 
-  return { token, data, err, setErr, busy, setBusy, walletWait, setWalletWait, waitSec, at, gaveUp, load, deviceOrders, confirmReceived, cancelIt, retry };
+  return { token, data, err: actErr || err, actErr, readErr: err, setErr, busy, setBusy, walletWait, setWalletWait, waitSec, at, gaveUp, load, deviceOrders, confirmReceived, cancelIt, retry };
 }

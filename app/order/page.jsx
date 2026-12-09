@@ -23,7 +23,7 @@ function View() {
   const [sel, setSel] = useState("");        // payment method picked on this screen
   const [askCancel, setAskCancel] = useState(false);
   // الطلب نفسه (التوكن، القراءة، التحديث الدوري، البوش، سجل الجهاز، وأفعال الدفع/الإلغاء) جوه hook لوحده
-  const { token, data, err, busy, walletWait, setWalletWait, waitSec, at, gaveUp, load, confirmReceived, cancelIt, retry } =
+  const { token, data, err, actErr, readErr, busy, walletWait, setWalletWait, waitSec, at, gaveUp, load, confirmReceived, cancelIt, retry } =
     useOrder({ id, urlToken, fromPay, t, lang, sel, onAskCancel: setAskCancel });
   const [slug, setSlug] = useState("");
   // الهيدر بيجيب لوجو المطعم اللي الطلب منه؛ لو مفيش أو وقع تحميله يحط شعار سحابة،
@@ -174,6 +174,7 @@ function View() {
 
       {cash && !paid && o.status !== "cancelled" && !["out_for_delivery", "delivered"].includes(o.status) && (
         <div className="pad">
+          {actErr && <div className="err" style={{ marginBottom: "var(--sp-2)" }} role="alert">{actErr}</div>}
           {!askCancel
             ? <button className="btn ghost" disabled={busy} onClick={() => setAskCancel(true)}>{t("cancel_order")}</button>
             : <div className="cancelask"><div style={{ fontWeight: 800 }}>{t("cancel_ask")}</div><div className="mute">{t("cancel_note")}</div>
@@ -219,6 +220,7 @@ function View() {
                   ))}
                 </div>
               </>}
+              {actErr && <div className="err" style={{ marginTop: "var(--sp-3)" }} role="alert">{actErr}</div>}
               <button className="btn" style={{ marginTop: "var(--sp-3)" }} disabled={busy} onClick={retry}>
                 {cur === "cash" ? t("switch_cash") : (o.payment_status === "failed" && cur === o.payment_method ? t("retry_pay") : t("pay_now"))} · {money(o.total, t)}
               </button>
@@ -292,7 +294,7 @@ function View() {
         </div>
         <Link className="btn ghost" style={{ marginTop: "var(--sp-3)" }} href={slug ? "/" + slug : "/"}>{t("back")}</Link>
       </div>
-      {err && <div className="pad"><div className="err">{err}</div></div>}
+      {readErr && <div className="pad"><div className="err">{readErr}</div></div>}
     </main>
   );
 }
