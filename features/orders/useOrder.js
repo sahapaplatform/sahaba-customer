@@ -140,5 +140,5 @@ export default function useOrder({ id, urlToken, fromPay, t, lang = "ar", sel, o
     setBusy(false);
   };
 
-  return { token, data, err: actErr || err, actErr, setErr, busy, setBusy, walletWait, setWalletWait, waitSec, at, gaveUp, load, deviceOrders, confirmReceived, cancelIt, retry };
+  return { token, data, err: actErr || err, actErr, readErr: err, setErr, busy, setBusy, walletWait, setWalletWait, waitSec, at, gaveUp, load, deviceOrders, confirmReceived, cancelIt, retry };
 }
