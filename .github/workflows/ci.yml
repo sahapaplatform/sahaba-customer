@@ -14,3 +14,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      # فحص ثغرات تبعيات الإنتاج (صف 80ea). مش بلوكر دلوقتي: عندنا تنبيهين معروفين
+      # (next moderate + postcss high جوه تبعياته) وحلهم الوحيد ترقية Next لميجر 16،
+      # وده قرار لوحده. أول ما الترقية تنزل، شيل continue-on-error وخليها بلوكر.
+      - name: Security audit (production dependencies)
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high

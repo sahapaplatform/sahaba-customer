@@ -1,0 +1,24 @@
+# رصد التبعيات والثغرات تلقائيًا (صف 80ea). الملف ده إعدادات بس — مفيش أي توكن أو سر جواه،
+# dependabot بيستخدم صلاحية المستودع نفسها.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: saturday
+    open-pull-requests-limit: 5
+    groups:
+      patch-and-minor:
+        patterns: ["*"]
+        update-types: ["patch", "minor"]
+    ignore:
+      # الترقيات الكبيرة (زي Next 16) قرار منتج وتستحق جولة لوحدها، مش تحديث روتيني.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: saturday
+    open-pull-requests-limit: 3
