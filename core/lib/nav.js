@@ -2,8 +2,8 @@
 // المتصفح العادي لما يعمل ريفريش بيفضل على نفس الصفحة، لكن التطبيق المثبت (PWA) بيتفتح على
 // start_url = "/" كل مرة، فالعميل بيتحدف للرئيسية وهو في نص الطلب. هنا بنفتكر آخر صفحة
 // ونرجّعه عليها لو الفتحة دي فتحة جديدة للتطبيق المثبت.
-const LAST = "menue:lastPath";
-const BOOT = "menue:booted";
+const LAST = "sahaba:lastPath";
+const BOOT = "sahaba:booted";
 const MAX_AGE = 2 * 60 * 60 * 1000; // ساعتين: بعد كده الفتحة الجديدة تبدأ من الرئيسية عادي
 
 const ss = () => { try { return typeof sessionStorage === "undefined" ? null : sessionStorage; } catch { return null; } };

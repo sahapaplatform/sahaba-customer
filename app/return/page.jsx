@@ -8,7 +8,7 @@ export default function Return() {
   const [none, setNone] = useState(false);
   useEffect(() => {
     try {
-      const l = JSON.parse(store.get("menue:last", "null"));
+      const l = JSON.parse(store.get("sahaba:last", "null"));
       if (l && l.id) return location.replace("/order?id=" + l.id + "&from=pay");
     } catch {}
     setNone(true);

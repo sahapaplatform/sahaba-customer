@@ -93,3 +93,54 @@ test("التثبيت: التطبيق المتثبت خلاص ما يوريش ز�
   assert.equal(m.related_applications[0].platform, "webapp");
   assert.equal(m.prefer_related_applications, false);
 });
+
+// صف 807e: النقل من menue لـsahaba ميكتبش فوق قيمة أحدث موجودة في المساحة الجديدة.
+import { runInNewContext } from "node:vm";
+import { PWA_BOOT } from "../core/lib/pwa-boot.js";
+
+function storage(seed) {
+  const m = new Map(Object.entries(seed));
+  return {
+    get length() { return m.size; },
+    key: (i) => [...m.keys()][i] ?? null,
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => { m.set(k, String(v)); },
+    removeItem: (k) => { m.delete(k); },
+    dump: () => Object.fromEntries(m),
+  };
+}
+
+function runBoot(local, session = storage({})) {
+  const win = {
+    addEventListener() {},
+    dispatchEvent() {},
+    localStorage: local,
+    sessionStorage: session,
+  };
+  const sandbox = {
+    window: win,
+    navigator: {},
+    location: { protocol: "http:", hostname: "localhost" },
+    Event: class {},
+  };
+  runInNewContext(PWA_BOOT, sandbox);
+  return local.dump();
+}
+
+test("pwa-boot: نقل menue لا يكتب فوق قيمة أحدث في sahaba", () => {
+  const out = runBoot(storage({ "menue:cart": "قديم", "sahaba:cart": "أحدث" }));
+  assert.equal(out["sahaba:cart"], "أحدث");
+  assert.equal(out["menue:cart"], undefined);
+});
+
+test("pwa-boot: المفتاح اللي لسه مش في sahaba بيتنقل زي ما هو", () => {
+  const out = runBoot(storage({ "menue:cart": "سلة", "menue:order": "طلب" }));
+  assert.equal(out["sahaba:cart"], "سلة");
+  assert.equal(out["sahaba:order"], "طلب");
+  assert.equal(out["menue:cart"], undefined);
+});
+
+test("pwa-boot: قيمة فاضية في sahaba مش بتتغطى", () => {
+  const out = runBoot(storage({ "menue:cart": "قديم", "sahaba:cart": "" }));
+  assert.equal(out["sahaba:cart"], "");
+});

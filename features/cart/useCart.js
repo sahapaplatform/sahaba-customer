@@ -3,9 +3,9 @@ import { useEffect, useMemo, useState } from "react";
 import { store } from "../../core/lib/api";
 import { eff, lineUnit } from "../../core/lib/price";
 
-// سلة العميل: بتتخزن لكل مطعم لوحده في localStorage تحت "menue:cart:<slug>"،
-// و"menue:cartOwner" بيفتكر مين صاحب السلة المليانة دلوقتي عشان نسأل العميل قبل ما نخلط مطعمين.
-export const OWNER_KEY = "menue:cartOwner";
+// سلة العميل: بتتخزن لكل مطعم لوحده في localStorage تحت "sahaba:cart:<slug>"،
+// و"sahaba:cartOwner" بيفتكر مين صاحب السلة المليانة دلوقتي عشان نسأل العميل قبل ما نخلط مطعمين.
+export const OWNER_KEY = "sahaba:cartOwner";
 
 export default function useCart({ slug, menu, t, onAdded, onPick, onSwitch, onSoldOut }) {
   const [cart, setCart] = useState([]);
@@ -13,7 +13,7 @@ export default function useCart({ slug, menu, t, onAdded, onPick, onSwitch, onSo
   // أول تحميل: بنقرا سلة المتجر ده بس، وبنرمي أي سطر مش مظبوط عشان سلة محفوظة بايظة ما توقعش الصفحة
   useEffect(() => {
     try {
-      const raw = JSON.parse(store.get("menue:cart:" + slug, "[]"));
+      const raw = JSON.parse(store.get("sahaba:cart:" + slug, "[]"));
       const ok = Array.isArray(raw) ? raw.filter((l) => l && typeof l.key === "string" && typeof l.item_id === "string" && Number.isFinite(Number(l.unit)) && Number.isInteger(l.qty) && l.qty > 0 && l.qty < 100 && Array.isArray(l.mods)) : [];
       setCart(ok);
     } catch {}
@@ -21,7 +21,7 @@ export default function useCart({ slug, menu, t, onAdded, onPick, onSwitch, onSo
 
   // الحفظ: كل تغيير في السلة بيتكتب لمفتاح المتجر ده، والمؤشر بيتحدّث أو يتشال لما السلة تفضى
   useEffect(() => {
-    store.set("menue:cart:" + slug, JSON.stringify(cart));
+    store.set("sahaba:cart:" + slug, JSON.stringify(cart));
     try {
       const o = JSON.parse(store.get(OWNER_KEY, "null"));
       if (cart.length) store.set(OWNER_KEY, JSON.stringify({ slug, name: (menu && menu.restaurant && menu.restaurant.name) || (o && o.slug === slug && o.name) || "" }));
@@ -33,14 +33,14 @@ export default function useCart({ slug, menu, t, onAdded, onPick, onSwitch, onSo
   // (سلة من قبل الخاصية دي) أو باظ، بندوّر على أي سلة مليانة من مطعم تاني في التخزين.
   const otherCart = () => {
     try {
-      const has = (s2) => { try { const c = JSON.parse(store.get("menue:cart:" + s2, "[]")); return Array.isArray(c) && c.length > 0; } catch { return false; } };
+      const has = (s2) => { try { const c = JSON.parse(store.get("sahaba:cart:" + s2, "[]")); return Array.isArray(c) && c.length > 0; } catch { return false; } };
       let o = null;
       try { o = JSON.parse(store.get(OWNER_KEY, "null")); } catch {}
       if (o && o.slug && o.slug !== slug && has(o.slug)) return o;
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!k || !k.startsWith("menue:cart:") || k === OWNER_KEY) continue;
-        const s2 = k.slice("menue:cart:".length);
+        if (!k || !k.startsWith("sahaba:cart:") || k === OWNER_KEY) continue;
+        const s2 = k.slice("sahaba:cart:".length);
         if (!s2 || s2 === slug) continue;
         if (has(s2)) return { slug: s2, name: (o && o.slug === s2 && o.name) || "" };
       }

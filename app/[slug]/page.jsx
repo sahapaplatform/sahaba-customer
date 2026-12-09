@@ -31,7 +31,7 @@ export default function Page() {
   const [soldOut, setSoldOut] = useState("");
   const [showCart, setShowCart] = useState(false);
   const [showCheckout, setShowCheckout] = useState(false);
-  const draftKey = "menue:checkout:" + slug;
+  const draftKey = "sahaba:checkout:" + slug;
   // Every open sheet (item details, cart, checkout) is ONE step in the browser's history: the back
   // button closes the sheet and stays on the restaurant, it never walks the customer out of the
   // menu or through the sheets he passed by. Switching between sheets keeps the same step.
@@ -50,7 +50,7 @@ export default function Page() {
     closeSheets();
   }, [closeSheets]);
   useEffect(() => {
-    if (sheetOpen && !sheetPushed.current) { sheetPushed.current = true; try { history.pushState({ menueSheet: 1 }, "", location.href); } catch {} }
+    if (sheetOpen && !sheetPushed.current) { sheetPushed.current = true; try { history.pushState({ sahabaSheet: 1 }, "", location.href); } catch {} }
   }, [sheetOpen]);
   useEffect(() => {
     const onPop = () => { if (sheetPushed.current) { sheetPushed.current = false; closeSheets(); } };
@@ -69,8 +69,8 @@ export default function Page() {
     try {
       // the page was refreshed (or reopened) in the middle of the cart or the checkout: bring the
       // same sheet back with what was typed, instead of dropping the customer on the bare menu
-      const d = JSON.parse(tab.get("menue:checkout:" + slug, "null"));
-      const saved = JSON.parse(store.get("menue:cart:" + slug, "[]"));
+      const d = JSON.parse(tab.get("sahaba:checkout:" + slug, "null"));
+      const saved = JSON.parse(store.get("sahaba:cart:" + slug, "[]"));
       const has = Array.isArray(saved) && saved.length > 0;
       if (has && d && d.open === "checkout") setShowCheckout(true);
       else if (has && d && d.open === "cart") setShowCart(true);
@@ -89,7 +89,7 @@ export default function Page() {
   }, [showCart, showCheckout, draftKey]);
   // Coming back to the restaurant (from the order page, or after a sheet closed) remounts this page
   // and starts it at the top: put the customer back where he was reading.
-  const yKey = "menue:menuY:" + slug;
+  const yKey = "sahaba:menuY:" + slug;
   useEffect(() => {
     let tm = 0, last = -1;
     const save = () => {
@@ -232,7 +232,7 @@ export default function Page() {
           left={<div><h2>{t("cart_other_t")}</h2></div>}
           footStyle={{ display: "flex", gap: "var(--sp-3)" }}
           foot={<>
-            <button className="btn" style={{ flex: 1 }} onClick={() => { try { store.del("menue:cart:" + switchReq.owner.slug); store.del(OWNER_KEY); } catch {} const run = switchReq.run; setSwitchReq(null); run(); }}>{t("cart_other_yes")}</button>
+            <button className="btn" style={{ flex: 1 }} onClick={() => { try { store.del("sahaba:cart:" + switchReq.owner.slug); store.del(OWNER_KEY); } catch {} const run = switchReq.run; setSwitchReq(null); run(); }}>{t("cart_other_yes")}</button>
             <button className="btn ghost" style={{ flex: 1 }} onClick={dismissSheets}>{t("cart_other_no")}</button>
           </>}
         >

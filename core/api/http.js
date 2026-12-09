@@ -58,9 +58,9 @@ export const peek = (k, maxAgeMs = 5000) => {
   const hit = mem[k];
   if (hit && Date.now() - hit.t < maxAgeMs) return hit.v;
   try {
-    const raw = sessionStorage.getItem("menue:c:" + k);
+    const raw = sessionStorage.getItem("sahaba:c:" + k);
     if (raw) { const h = JSON.parse(raw); if (h && typeof h.t === "number" && Date.now() - h.t < maxAgeMs) return (mem[k] = h).v; }
   } catch {}
   return null;
 };
-export const keep = (k, v) => { const hit = { t: Date.now(), v }; mem[k] = hit; try { sessionStorage.setItem("menue:c:" + k, JSON.stringify(hit)); } catch {} return v; };
+export const keep = (k, v) => { const hit = { t: Date.now(), v }; mem[k] = hit; try { sessionStorage.setItem("sahaba:c:" + k, JSON.stringify(hit)); } catch {} return v; };

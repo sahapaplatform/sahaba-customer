@@ -17,7 +17,7 @@ export const tab = {
 // Device orders history ("طلباتي"): every order placed on this device, newest first. Delivered and
 // cancelled orders stay on the list so the customer can reopen them; the list is capped and lives
 // only on this device (no account, nothing server-side).
-const ORDERS = "menue:orders";
+const ORDERS = "sahaba:orders";
 export const deviceOrders = () => {
   try {
     const a = JSON.parse(store.get(ORDERS, "[]"));
@@ -49,18 +49,18 @@ export const clearFinishedOrders = () => store.set(ORDERS, JSON.stringify(device
 // The customer's details from their last order: name, phone, address and payment choice. Saved on
 // the device only, and prefilled into the next checkout so a repeat order needs no re-typing. Every
 // field stays editable, and the next order replaces what is saved.
-const PROFILE = "menue:profile";
+const PROFILE = "sahaba:profile";
 export const getProfile = () => { try { const p = JSON.parse(store.get(PROFILE, "null")); return p && typeof p === "object" ? p : {}; } catch { return {}; } };
 export const saveProfile = (p) => { try { store.set(PROFILE, JSON.stringify(p && typeof p === "object" ? p : {})); } catch {} };
 
 // Active orders on this device: kept until delivered / cancelled / gone, then removed.
-const ACTIVE = "menue:active";
+const ACTIVE = "sahaba:active";
 export const activeOrders = () => {
   try {
     const a = JSON.parse(store.get(ACTIVE, "[]"));
     const list = Array.isArray(a) ? a.filter((x) => x && x.id && x.token) : [];
     if (!list.length) { // migrate the single order saved by older versions
-      const l = JSON.parse(store.get("menue:last", "null"));
+      const l = JSON.parse(store.get("sahaba:last", "null"));
       if (l && l.id && l.token && !l.done) return [l];
     }
     return list;
@@ -74,7 +74,7 @@ export const addActiveOrder = (o) => {
 };
 export const removeActiveOrder = (id) => {
   store.set(ACTIVE, JSON.stringify(activeOrders().filter((x) => x.id !== id)));
-  try { const l = JSON.parse(store.get("menue:last", "null")); if (l && l.id === id) store.set("menue:last", JSON.stringify({ ...l, done: true })); } catch {}
+  try { const l = JSON.parse(store.get("sahaba:last", "null")); if (l && l.id === id) store.set("sahaba:last", JSON.stringify({ ...l, done: true })); } catch {}
 };
 // The order token for an order this device knows about: the "طلباتي" history first, then the active
 // list, then the last order placed here. This is what lets the order page work without a token in the
@@ -84,7 +84,7 @@ export const orderToken = (id) => {
   const row = deviceOrders().find((x) => x.id === id) || activeOrders().find((x) => x.id === id);
   if (row && row.token) return row.token;
   try {
-    const l = JSON.parse(store.get("menue:last", "null"));
+    const l = JSON.parse(store.get("sahaba:last", "null"));
     if (l && l.id === id && l.token) return l.token;
   } catch {}
   return null;
@@ -92,25 +92,25 @@ export const orderToken = (id) => {
 
 export const isFinished = (st) => st === "delivered" || st === "cancelled";
 
-// Status-change signal for the floating "طلباتي" button: "menue:seen" holds the last status the
-// customer has looked at per order, "menue:unack" the orders whose status moved since. Opening
+// Status-change signal for the floating "طلباتي" button: "sahaba:seen" holds the last status the
+// customer has looked at per order, "sahaba:unack" the orders whose status moved since. Opening
 // طلباتي or an order page marks everything as seen.
 const jget = (k) => { try { const v = JSON.parse(store.get(k, "{}")); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
-export const unseenOrders = () => Object.keys(jget("menue:unack"));
+export const unseenOrders = () => Object.keys(jget("sahaba:unack"));
 export const markOrdersSeen = () => {
   const seen = {};
   deviceOrders().forEach((x) => { if (x.st) seen[x.id] = x.st; });
-  try { store.set("menue:seen", JSON.stringify(seen)); store.set("menue:unack", "{}"); } catch {}
+  try { store.set("sahaba:seen", JSON.stringify(seen)); store.set("sahaba:unack", "{}"); } catch {}
 };
 // Compares the device's orders with what the customer last saw. Returns the ids that changed.
 export const flagStatusChanges = () => {
-  const seen = jget("menue:seen"), un = jget("menue:unack"), changed = [];
+  const seen = jget("sahaba:seen"), un = jget("sahaba:unack"), changed = [];
   deviceOrders().forEach((x) => {
     if (!x.st) return;
     if (seen[x.id] && seen[x.id] !== x.st) { un[x.id] = 1; changed.push(x.id); }
     seen[x.id] = x.st;
   });
   Object.keys(un).forEach((id) => { if (!deviceOrders().some((x) => x.id === id)) delete un[id]; });
-  try { store.set("menue:seen", JSON.stringify(seen)); store.set("menue:unack", JSON.stringify(un)); } catch {}
+  try { store.set("sahaba:seen", JSON.stringify(seen)); store.set("sahaba:unack", JSON.stringify(un)); } catch {}
   return changed;
 };
