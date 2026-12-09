@@ -32,9 +32,13 @@ export default function useOrder({ id, urlToken, fromPay, t, lang = "ar", sel, o
   const [gaveUp, setGaveUp] = useState(false);
   const timer = useRef(null);
   const prevStatus = useRef(null); // آخر حالة شوفناها، عشان نعرف إمتى نضرب تنبيه صوتي
+  const done = useRef(false); // الطلب وصل لآخر حالة (اتسلّم/اتلغى): الدورة الدورية تقف
 
-  const load = useCallback(async () => {
-    if (typeof document !== "undefined" && document.hidden) return; // no polling from background tabs
+  // force: القراءة اللي مش دورة دورية (أول فتح، رجوع التاب، البوش، ودورة الخلفية) بتحصل حتى لو
+  // التاب مخفي. الدورة السريعة (١٠ ثواني) بس هي اللي بتتخطى التاب المخفي عشان النت والبطارية.
+  const load = useCallback(async (opts = {}) => {
+    const hidden = typeof document !== "undefined" && document.hidden;
+    if (hidden && !opts.force) return; // no fast polling from background tabs
     try {
       const d = await getOrder(id, token);
       setData(d);
@@ -45,7 +49,8 @@ export default function useOrder({ id, urlToken, fromPay, t, lang = "ar", sel, o
       if (d && d.order) {
         upsertDeviceOrder({ id, token, st: d.order.status, n: d.order.order_number, total: d.order.total, type: d.order.order_type, pay: d.order.payment_status, pm: d.order.payment_method });
         markOrdersSeen();
-        if (isFinished(d.order.status)) removeActiveOrder(id);
+        done.current = isFinished(d.order.status);
+        if (done.current) removeActiveOrder(id);
         else addActiveOrder({ id, token, slug: (() => { try { const l = JSON.parse(store.get("sahaba:last", "null")); return l && l.id === id ? l.slug : undefined; } catch {} })() });
       }
       setErr("");
@@ -55,12 +60,22 @@ export default function useOrder({ id, urlToken, fromPay, t, lang = "ar", sel, o
 
   useEffect(() => {
     if (!id || !token) return;
-    load();
+    load({ force: true });
     // الدورة بطيئة قصدًا: التحديث الحقيقى بيجى من البوش أو رجوع التاب أو أى أكشن.
     // بعد الدفع بسؤال أسرع شوية (٥ ثوانى) لحد ما الدفع يتأكد، وبعد ٣٠ ثانية يرجع لـ١٠.
     timer.current = setInterval(load, fromPay && !gaveUp ? 5000 : 10000);
     return () => clearInterval(timer.current);
   }, [id, token, load, fromPay, gaveUp]);
+
+  // تاب مخفي أو نافذة مش في المقدمة: الدورة السريعة (١٠ ثواني) واقفة، لكن الصفحة ما تفضلش ساكتة.
+  // قراءة واحدة كل ٦٠ ثانية لحد ما الطلب يخلص، فلو الإدارة ألغت الطلب والعميل سايب التاب في
+  // الخلفية، الصفحة بتوصل للحالة لوحدها و«آخر تحديث» بيفضل صحيح. (شكوى ٩ ديسمبر: الصفحة قعدت
+  // ٧ دقايق على «تم استلام الطلب» وزر الإلغاء ظاهر بعد ما الطلب اتلغى.)
+  useEffect(() => {
+    if (!id || !token) return;
+    const bg = setInterval(() => { if (!done.current) load({ force: true }); }, 60000);
+    return () => clearInterval(bg);
+  }, [id, token, load]);
 
   // رجوع التاب أو رجوع الصفحة من الـbfcache: تحديث فورى بدل انتظار الدورة
   useEffect(() => {
@@ -107,7 +122,7 @@ export default function useOrder({ id, urlToken, fromPay, t, lang = "ar", sel, o
     if (busy) return;
     setBusy(true);
     setActErr("");
-    try { await markReceived(id, token); removeActiveOrder(id); await load(); }
+    try { await markReceived(id, token); removeActiveOrder(id); await load({ force: true }); }
     catch (e) { setActErr(errText(t, e, "err", lang)); }
     setBusy(false);
   };
@@ -116,7 +131,7 @@ export default function useOrder({ id, urlToken, fromPay, t, lang = "ar", sel, o
     if (busy) return;
     setBusy(true);
     setActErr("");
-    try { await cancelOrder(id, token); removeActiveOrder(id); setWalletWait(false); onAskCancel(false); await load(); }
+    try { await cancelOrder(id, token); removeActiveOrder(id); setWalletWait(false); onAskCancel(false); await load({ force: true }); }
     catch (e) { onAskCancel(false); setActErr(errText(t, e, "err", lang)); await load(); }
     setBusy(false);
   };
@@ -132,10 +147,10 @@ export default function useOrder({ id, urlToken, fromPay, t, lang = "ar", sel, o
       if (want !== o.payment_method) {
         await switchMethod(id, token, want);
         setWalletWait(false);
-        if (want === "cash") { setActErr(""); await load(); setBusy(false); return; }
+        if (want === "cash") { setActErr(""); await load({ force: true }); setBusy(false); return; }
       }
       const r = await payOrder(id, token, location.origin + "/return"); if (r.payment && r.payment.checkout_url) location.href = r.payment.checkout_url; else if (r.payment && r.payment.wallet_pending) { setActErr(""); setWalletWait(true); } else setActErr(t("err"));
-      if (want !== o.payment_method) await load();
+      if (want !== o.payment_method) await load({ force: true });
     } catch (e) { setWalletWait(false); setActErr(errText(t, e, "err", lang)); await load(); }
     setBusy(false);
   };
