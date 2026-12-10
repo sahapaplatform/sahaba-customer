@@ -1,7 +1,11 @@
 const { apiOrigin } = require("./core/config/api-origin");
 
 // نفس عنوان الـAPI اللي الموقع بيستخدمه، عشان رؤوس الـCSP متحطّش مضيف بيئة تانية بالحرف.
-const api = apiOrigin(process.env.NEXT_PUBLIC_API_BASE);
+// اللايف على Vercel بيتبني بـVERCEL_ENV=production، فمضيفه ثابت على الإنتاج مهما كانت
+// إعدادات المتغيّرات (غلطة في متغيّر مايوقفش الموقع)، والـpreview بس هو اللي بيمشي عليها.
+const api = apiOrigin(
+  process.env.VERCEL_ENV === "production" ? undefined : process.env.NEXT_PUBLIC_API_BASE,
+);
 
 /** @type {import('next').NextConfig} */
 module.exports = {

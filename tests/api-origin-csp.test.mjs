@@ -38,7 +38,8 @@ test("قيمة بايظة بترجع للإنتاج بدل ما تسيب الـC
 
 test("next.config.js بياخد المضيف من العنوان مش بالحرف", () => {
   const cfg = read("next.config.js");
-  assert.match(cfg, /apiOrigin\(process\.env\.NEXT_PUBLIC_API_BASE\)/);
+  assert.match(cfg, /VERCEL_ENV === "production"/, "اللايف على Vercel ثابت على الإنتاج");
+  assert.match(cfg, /process\.env\.NEXT_PUBLIC_API_BASE/);
   assert.doesNotMatch(cfg, new RegExp(PROD_HOST), "مفيش مضيف إنتاج مكتوب بالحرف في next.config.js");
   assert.match(cfg, /img-src[^\n]*\$\{api\.origin\}/);
   assert.match(cfg, /connect-src[^\n]*\$\{api\.origin\}/);
