@@ -1,8 +1,17 @@
+const { apiOrigin } = require("./core/config/api-origin");
+
+// نفس عنوان الـAPI اللي الموقع بيستخدمه، عشان رؤوس الـCSP متحطّش مضيف بيئة تانية بالحرف.
+// اللايف على Vercel بيتبني بـVERCEL_ENV=production، فمضيفه ثابت على الإنتاج مهما كانت
+// إعدادات المتغيّرات (غلطة في متغيّر مايوقفش الموقع)، والـpreview بس هو اللي بيمشي عليها.
+const api = apiOrigin(
+  process.env.VERCEL_ENV === "production" ? undefined : process.env.NEXT_PUBLIC_API_BASE,
+);
+
 /** @type {import('next').NextConfig} */
 module.exports = {
   reactStrictMode: true,
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "tarcvpgbkznnpsnyxuth.supabase.co", pathname: "/storage/v1/object/public/**" }],
+    remotePatterns: [{ protocol: "https", hostname: api.host, pathname: "/storage/v1/object/public/**" }],
     formats: ["image/webp"],
     minimumCacheTTL: 86400,
   },
@@ -27,9 +36,9 @@ module.exports = {
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline'",
             "style-src 'self' 'unsafe-inline'",
-            "img-src 'self' data: blob: https://tarcvpgbkznnpsnyxuth.supabase.co https://*.tile.openstreetmap.fr",
+            `img-src 'self' data: blob: ${api.origin} https://*.tile.openstreetmap.fr`,
             "font-src 'self' data:",
-            "connect-src 'self' https://tarcvpgbkznnpsnyxuth.supabase.co",
+            `connect-src 'self' ${api.origin}`,
             "worker-src 'self' blob:",
             "manifest-src 'self'",
             "frame-src 'none'",
