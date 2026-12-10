@@ -13,7 +13,7 @@ app/                  الصفحات — عرض وتنقّل بس
 components/           مشترك بين أكتر من فيتشر: ui/{Sheet,Scrim,MoneyRow}, PointSheet, MapPicker, PayScreen, PayIcons, SplashOut, NavMemory
 core/api/             http, endpoints, storage, media — كل نداء للخادم من هنا
 core/i18n/            ar.js + en.js (كل لغة في ملفها) + barrel
-core/lib/             price, card, ads, coupon, point, alerts, storetypes, nav, nameparts, pay, errs
+core/lib/             price, card, ads, coupon, point, alerts, storetypes, nav, nameparts, pay, errs, steps
 core/theme/           توكنز الألوان والمقاسات
 features/home/        useRestaurants + RestaurantCard, AdsRow, FoodCats, StoreTypes, PlaceLine
 features/store/       useMenu + RestaurantHeader, CategoryNav, MenuItemCard, ItemSheet, CouponStrip
@@ -31,6 +31,7 @@ docs/BEHAVIOR.md      قايمة السلوك: كل سلوك ومكانه ودل
 1. **مفيش فيتشر بيستورد من فيتشر.** المشترك في `components/` (واجهة) أو `core/` (منطق). محمي بـ`tests/imports.test.mjs`.
 2. **الصفحات مالهاش منطق بيانات:** بتنادي hook وبتعرض. الحالة والتحميل والتحديث والتخزين في `features/<domain>/use*.js`.
 3. **كل رقم فلوس من الخادم** (`/quote`)، ومفيش حساب رسوم في الواجهة.
+4. **خطوات تتبع الطلب مصدرها واحد**: `core/lib/steps.js` (`orderSteps`) بترجّع ترتيب الخطوات وحالة كل واحدة (`done`/`now`/`pending`) من حالة الطلب نفسها. ممنوع ترتيب خطوات أو حساب «مكتملة» في الصفحة أو أي كومبوننت تاني.
 4. **مفيش ألوان خام في JSX** — من `core/theme` أو متغيّرات CSS.
 5. **مفيش نص مكتوب في JSX** — من `core/i18n`.
 
