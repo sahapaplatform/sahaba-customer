@@ -9,9 +9,7 @@ import OrderPushCard from "../../features/orders/OrderPushCard";
 import PickupCode from "../../features/orders/PickupCode";
 import MoneyRow from "../../components/ui/MoneyRow";
 import useOrder from "../../features/orders/useOrder";
-
-const FLOW = ["new", "confirmed", "preparing", "ready", "out_for_delivery", "delivered"];
-const ICON = { new: "🧾", confirmed: "✅", preparing: "👨‍🍳", ready: "🔔", out_for_delivery: "🛵", delivered: "🎉", cancelled: "✕" };
+import { orderSteps, stepIcon } from "../../core/lib/steps";
 
 function View() {
   const sp = useSearchParams();
@@ -89,9 +87,8 @@ function View() {
   );
   if (autoPaying && !err) return <PayScreen title={t("pay_go_t")} sub={t("pay_go_s")} secure={t("pay_secure")} brand={t("brand")} />;
 
-  const idx = FLOW.indexOf(o.status);
-  const flow = o.order_type === "pickup" ? ["new", "confirmed", "preparing", "ready", "delivered"] : FLOW;
-  const steps = o.status === "cancelled" ? [] : flow.filter((s) => !(o.order_type === "pickup" && s === "out_for_delivery"));
+  // خطوات التتبع: الخطوة مكتملة بس لما الطلب يوصلها فعلاً (core/lib/steps.js)
+  const steps = orderSteps(o);
   const cash = o.payment_method === "cash";
   const paid = o.payment_status === "paid";
   // دفعة وصلت بمبلغ/عملة مش مطابقين: مش نجاح ومش فشل — تحت المراجعة، والطلب مش هيتحضّر لحد ما تخلص
@@ -249,13 +246,14 @@ function View() {
         <div className="pad">
           <div className="card">
             <ul className="tl">
-              {steps.map((s, i) => {
-                const done = i < idx;
-                const now = i === idx;
+              {steps.map(({ key, state }) => {
+                const done = state === "done";
+                const now = state === "now";
                 return (
-                  <li key={s} className={(done ? "on" : "") + (now ? " now" : "")}>
-                    <span className="dot">{done ? "✓" : ICON[s]}</span>
-                    <span><span className="tt" data-testid={now ? "status" : undefined}>{t("s_" + s)}</span><span className="ts" style={{ display: "block" }}>{now ? t("d_" + s) : ""}</span></span>
+                  <li key={key} className={(done ? "on" : "") + (now ? " now" : "")} data-testid={"step-" + key} data-state={state}>
+                    {/* ✓ للخطوة اللي عدت بس. اللي الطلب واقف عندها بتاخد أيقونتها، واللي لسه مجاتش مابتعرضش حاجة */}
+                    <span className="dot">{done ? "✓" : now ? stepIcon(key) : ""}</span>
+                    <span><span className="tt" data-testid={now ? "status" : undefined}>{t("s_" + key)}</span><span className="ts" style={{ display: "block" }}>{now ? t("d_" + key) : ""}</span></span>
                   </li>
                 );
               })}
