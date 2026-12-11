@@ -14,7 +14,11 @@ export default function SplashOut() {
       if (done) return;
       done = true;
       el.classList.add("out");
-      setTimeout(() => el.remove(), 600);
+      // ممنوع نشيل العنصر من الـDOM: شاشة الافتتاح جزء من شجرة React (متولّدة في app/layout.jsx)،
+      // و`el.remove()` كانت بتشيل عقدة React ملكها — فأول تنقّل داخلي بعدها (زي «طلباتي» من صفحة
+      // المتجر) كان بيقع بـNotFoundError: insertBefore/removeChild على عقدة مش موجودة، والصفحة
+      // بتطلع «Application error» (عيب ١١ ديسمبر ٢٠٢٦). الإخفاء والقفل بيتعملوا بالـCSS:
+      // `.splash.out{opacity:0;visibility:hidden;pointer-events:none}`.
     };
     const ready = () => setTimeout(out, Math.max(0, MIN - (Date.now() - start)));
     if (document.readyState === "complete") ready();
