@@ -1,11 +1,11 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
-import { store } from "../../core/lib/api";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { store, CART_OWNER_KEY } from "../../core/lib/api";
 import { eff, lineUnit } from "../../core/lib/price";
 
 // سلة العميل: بتتخزن لكل مطعم لوحده في localStorage تحت "sahaba:cart:<slug>"،
 // و"sahaba:cartOwner" بيفتكر مين صاحب السلة المليانة دلوقتي عشان نسأل العميل قبل ما نخلط مطعمين.
-export const OWNER_KEY = "sahaba:cartOwner";
+export const OWNER_KEY = CART_OWNER_KEY;
 
 export default function useCart({ slug, menu, t, onAdded, onPick, onSwitch, onSoldOut }) {
   const [cart, setCart] = useState([]);
@@ -19,15 +19,39 @@ export default function useCart({ slug, menu, t, onAdded, onPick, onSwitch, onSo
     } catch {}
   }, [slug]);
 
-  // الحفظ: كل تغيير في السلة بيتكتب لمفتاح المتجر ده، والمؤشر بيتحدّث أو يتشال لما السلة تفضى
+  // اسم المتجر للمؤشر، من المنيو الحي — في ref عشان تحديث المنيو ما يكونش سبب في إعادة كتابة السلة
+  const menuName = useRef("");
+  useEffect(() => { if (menu && menu.restaurant && menu.restaurant.name) menuName.current = menu.restaurant.name; }, [menu]);
+
+  // الحفظ: بيتكتب لما السلة نفسها تتغير بس — مش مع كل تحديث للمنيو.
+  // قبل كده كان بيتكتب مع كل تحديث منيو (المنيو حي كل ٢٠ ثانية)، فأي تاب مفتوح على نفس المتجر
+  // كان بيرجّع السلة اللي اتمسحت بعد طلب ناجح من تاب تاني — عيب ١٢ ديسمبر ٢٠٢٦: السلة بتفضل
+  // مليانة بعد تأكيد الطلب. ومفيش كتابة لو القيمة اللي في التخزين زي ما هي.
   useEffect(() => {
-    store.set("sahaba:cart:" + slug, JSON.stringify(cart));
+    const key = "sahaba:cart:" + slug;
+    const v = JSON.stringify(cart);
     try {
+      if (store.get(key) !== v) store.set(key, v);
       const o = JSON.parse(store.get(OWNER_KEY, "null"));
-      if (cart.length) store.set(OWNER_KEY, JSON.stringify({ slug, name: (menu && menu.restaurant && menu.restaurant.name) || (o && o.slug === slug && o.name) || "" }));
-      else if (o && o.slug === slug) store.del(OWNER_KEY);
+      if (cart.length) {
+        const owner = JSON.stringify({ slug, name: menuName.current || (o && o.slug === slug && o.name) || "" });
+        if (store.get(OWNER_KEY) !== owner) store.set(OWNER_KEY, owner);
+      } else if (o && o.slug === slug) store.del(OWNER_KEY);
     } catch {}
-  }, [cart, slug, menu]);
+  }, [cart, slug]);
+
+  // تاب تاني غيّر سلة نفس المتجر (أو مسحها بعد طلب ناجح): نتبع التخزين بدل ما نكتب فوقه بسلة قديمة
+  useEffect(() => {
+    const key = "sahaba:cart:" + slug;
+    const onStorage = (e) => {
+      if (e.key !== key) return;
+      let next = [];
+      try { const v = JSON.parse(e.newValue || "[]"); next = Array.isArray(v) ? v : []; } catch { next = []; }
+      setCart(next);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [slug]);
 
   // صاحب السلة الحالية لو كان مطعم تاني وسلته لسه فيها حاجات. لو المؤشر مش موجود
   // (سلة من قبل الخاصية دي) أو باظ، بندوّر على أي سلة مليانة من مطعم تاني في التخزين.

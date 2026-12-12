@@ -1,6 +1,10 @@
 // كل اللي بيتخزن على جهاز العميل: التفضيلات، طلبات الجهاز، بيانات العميل، والسلة.
 // مفيش شبكة هنا خالص — التخزين بس، عشان الصفحات تفضل تقرا منه من غير ما تعرف تفاصيل الـ localStorage.
 
+// مفتاح مؤشر صاحب السلة: أي متجر سلة العميل المليانة بتاعته دلوقتي (عشان نسأل قبل خلط متجرين).
+// مكانه هنا مع باقي مفاتيح التخزين، والفيوتشرز بتستورده من core مش من بعضها.
+export const CART_OWNER_KEY = "sahaba:cartOwner";
+
 export const store = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { createOrder, uuid, store, tab, addActiveOrder, getProfile, saveProfile, getQueued } from "../../core/lib/api";
+import { createOrder, uuid, store, tab, addActiveOrder, getProfile, saveProfile, getQueued, CART_OWNER_KEY } from "../../core/lib/api";
 import { money } from "../../core/lib/i18n";
 import { deliverySettings, minOrderGap } from "../../core/lib/card";
 import { paymentMethods, paymentOnlyKey } from "../../core/lib/pay";
@@ -17,7 +17,7 @@ const DELIVERY_BLOCKED = ["DELIVERY_NOT_AVAILABLE", "GOVERNORATE_CLOSED", "GOVER
 
 // Checkout sheet: order type, customer details, address, payment, coupon and totals.
 // Totals always come from the server quote, so they match what the order will use.
-export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoint, onClose, onRetry, t, lang = "ar" }) {
+export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoint, onClose, onRetry, onOrdered, t, lang = "ar" }) {
   // التوصيل بيتعرض بس لو المتجر بيوصّل (accepts_delivery) وبيقدر يوصل لنقطة العميل.
   // لو المتجر مش بيوصّل خالص، أو النقطة بره نطاقه، بنقول للعميل السبب بدل ما نخبّي التوصيل في صمت.
   const ds = deliverySettings(menu.restaurant);
@@ -205,7 +205,10 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
         delivery_address: f.delivery_address, address_landmark: f.address_landmark,
         building_number: f.building_number, floor_number: f.floor_number, apartment_number: f.apartment_number,
       });
+      // السلة بتتفضى بعد طلب ناجح: المفتاح والمؤشر من التخزين، والحالة اللي في الصفحة على طول
       store.del("sahaba:cart:" + slug);
+      store.del(CART_OWNER_KEY);
+      if (onOrdered) onOrdered();
       tab.del(draftKey);
       tab.del(keyKey);
       const url = res.payment && res.payment.checkout_url;
