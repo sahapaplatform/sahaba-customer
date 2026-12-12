@@ -29,9 +29,9 @@ export default function RestaurantCard({ r, t, lang, variant = "row", onPick }) 
   // سطر النوع على الكارت = تصنيفات الأكل من الأدمن بس (نفس السطر اللي في هيدر صفحة المطعم،
   // القاعدة في foodCatNames). مفيش رجوع لكوزين ولا لنوع المتجر، ولو مفيش تصنيفات مفيش سطر خالص
   const kind = foodCatNames(r, lang).join("، ");
-  // المتجر اللي مش بيوصّل (accepts_delivery=false) كارت القايمة مايعرضلوش سعر توصيل ولا وقت توصيل:
-  // العميل بيفتح صفحته ويشوف "استلام من المكان فقط". الرسوم نفسها بتتقرا من رد الـ API
-  // (delivery_fee النهائي لموقع العميل) من غير أي رقم مثبّت في الكود.
+  // المتجر اللي مش بيوصّل (accepts_delivery=false) كارت القايمة مايعرضلوش سعر توصيل ولا وقت توصيل،
+  // وبيكتب عليه «استلام من المكان فقط» بدلهم — سواء المتجر استلام بس من الأصل أو حيّه/محافظته مقفولة.
+  // الرسوم نفسها بتتقرا من رد الـ API (delivery_fee النهائي لموقع العميل) من غير أي رقم مثبّت في الكود.
   const delivers = deliverySettings(r).enabled;
   const dMin = Number(r.delivery_time_min), dMax = Number(r.delivery_time_max);
   const hasTime = delivers && r.delivery_time_min != null && r.delivery_time_max != null && dMin > 0 && dMax >= dMin;
@@ -90,8 +90,11 @@ export default function RestaurantCard({ r, t, lang, variant = "row", onPick }) 
             {discs.map((x, i) => <span key={i} title={x.text} style={discStyle(x.d)}>{x.text}</span>)}
           </div>
         ) : null}
-        {(chip.text || showBranch || (place && !compact)) ? (
+        {(chip.text || showBranch || (!delivers && !compact) || (place && !compact)) ? (
           <div className="rc-row rc-sub">
+            {/* المتجر اللي مش بيوصّل لنقطة العميل (حي/محافظة مقفولة، أو استلام بس من الأصل) بيفضل ظاهر
+                ومكتوب عليه «استلام من المكان فقط» — القرار جاي من السيرفر في accepts_delivery. */}
+            {!delivers && !compact ? <span className="rc-branch rc-pickup">{t("pickup_only")}</span> : null}
             {chip.text ? <span className="rc-branch" style={chip.style}>{chip.text}</span> : null}
             {showBranch ? <span className="rc-branch">{branch}</span> : null}
             {place && !compact ? <span className="rc-place">{place}</span> : null}
