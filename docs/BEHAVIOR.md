@@ -24,6 +24,7 @@
 | صنف خلص وهو في السلة بيتشال والعميل يشوف السبب | `features/cart/useCart.js` | مراجعة كود |
 | سعر اتغير في المنيو → سطر السلة بيتحدّث | `features/cart/useCart.js` (`lineUnit`) | تست `price` |
 | كل الشيتات (صنف/سلة/شيك أوت/تبديل) خطوة واحدة في هيستوري المتصفح، والرجوع يقفلها | `app/[slug]/page.jsx` | لقطات `s1-itemsheet` / `s1-cart` |
+| السلة بتتفضى بعد تأكيد الطلب الناجح، ومابتترجعش من تاب تاني مفتوح (الحفظ مربوط بتغيّر السلة، والتابات بتتبع التخزين) | `features/checkout/CheckoutSheet.jsx` + `features/cart/useCart.js` | تست `cart-clear` |
 | السلة لكل متجر لوحدها، ومفيش خلط أصناف بين متجرين | `features/cart/useCart.js` (`menue:cart:<slug>` + `menue:cartOwner`) | سيناريو متصوّر `s10b-othercart` |
 | سلة متجر تاني → شيت سؤال قبل أي إضافة، و«لا» مبيغيّرش حاجة | `features/cart/useCart.js` + `app/[slug]/page.jsx` | سيناريو متصوّر `s10b-othercart` + `s10b-othercart-done` |
 | زرار + للأصناف البسيطة، وشيت تفاصيل للأصناف اللي ليها أحجام/إضافات | `features/store/MenuItemCard.jsx` + `features/cart/useCart.js` | لقطة `s1-itemsheet` |

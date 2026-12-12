@@ -251,7 +251,7 @@ export default function Page() {
         />
       )}
 
-      {showCheckout && <CheckoutSheet slug={slug} menu={menu} onRetry={reload} cart={cart} subtotal={subtotal} point={point} onPoint={setPoint} onClose={dismissSheets} t={t} lang={lang} />}
+      {showCheckout && <CheckoutSheet slug={slug} menu={menu} onRetry={reload} cart={cart} subtotal={subtotal} point={point} onPoint={setPoint} onClose={dismissSheets} onOrdered={() => setCart([])} t={t} lang={lang} />}
     </main>
   );
 }
