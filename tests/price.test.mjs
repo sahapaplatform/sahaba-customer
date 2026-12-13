@@ -101,13 +101,13 @@ test("discHighlight: rgba from the badge color with its alpha", () => {
 test("addState: صنف بالحجم لازم يختار قبل ما يظهر سعر على زر الإضافة", () => {
   const pizza = { pricing_mode: "variants", variants: [{ id: "s", price: 120 }, { id: "m", price: 160 }] };
   // قبل اختيار الحجم: الزر مش جاهز، فبيقول «اختار الحجم» بدل «٠ ج.م»
-  assert.deepEqual(addState(pizza, null), { needSize: true, ready: false });
-  assert.deepEqual(addState(pizza, undefined), { needSize: true, ready: false });
-  assert.deepEqual(addState(pizza, "m"), { needSize: true, ready: true });
+  assert.deepEqual(addState(pizza, null), { needSize: true, missing: [], ready: false });
+  assert.deepEqual(addState(pizza, undefined), { needSize: true, missing: [], ready: false });
+  assert.deepEqual(addState(pizza, "m"), { needSize: true, missing: [], ready: true });
 });
 
 test("addState: صنف عادي جاهز على طول، وفاريانتس من غير أحجام مش بيعطّل الزر", () => {
-  assert.deepEqual(addState({ pricing_mode: "single", base_price: 50 }, null), { needSize: false, ready: true });
-  assert.deepEqual(addState({ pricing_mode: "variants", variants: [] }, null), { needSize: false, ready: true });
-  assert.deepEqual(addState({}, null), { needSize: false, ready: true });
+  assert.deepEqual(addState({ pricing_mode: "single", base_price: 50 }, null), { needSize: false, missing: [], ready: true });
+  assert.deepEqual(addState({ pricing_mode: "variants", variants: [] }, null), { needSize: false, missing: [], ready: true });
+  assert.deepEqual(addState({}, null), { needSize: false, missing: [], ready: true });
 });

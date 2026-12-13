@@ -17,12 +17,31 @@ export function itemFrom(it) {
   return { now, was: hasSale(it.base_price, it.sale_price) ? Number(it.base_price) : null };
 }
 
+// مجموعة إضافات «إجباري»: الخادم بيبعت عدد الاختيارات المطلوبة على المجموعة (min_select)،
+// ولو الحقل مش موجود المجموعة اختيارية. القاعدة في مكان واحد عشان الشيت والسلة والاختبارات
+// يحكموا بنفس الحكم — قبل كده الشيت كان بيكتب «اختياري» على كل مجموعة ومابيتحققش من أي حد.
+export const groupMin = (g) => {
+  const raw = g && (g.min_select != null ? g.min_select : g.is_required ? 1 : 0);
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+};
+
+// المجموعات الإجبارية اللي لسه مكمّلتش: [{ group, need, have }]
+export function missingGroups(item, mods = []) {
+  const chosen = new Set(Array.isArray(mods) ? mods : []);
+  return ((item && item.modifier_groups) || [])
+    .map((g) => ({ group: g, need: groupMin(g), have: (g.options || []).filter((o) => chosen.has(o.id)).length }))
+    .filter((x) => x.need > 0 && x.have < x.need);
+}
+
 // زر «أضف للسلة» في شيت الصنف: الصنف اللي بيتسعّر بالحجم مفيش له سعر واحد قبل ما العميل يختار،
 // فالسعر اللي بيظهر على الزر قبل الاختيار كان «٠ ج.م». القاعدة هنا: needSize يعني لسه لازم يختار،
-// و ready يعني الزر جاهز ويظهر السعر. بتتستخدم في الشيت وفي الاختبارات.
-export const addState = (item, variantId) => {
-  const needSize = item && item.pricing_mode === "variants" && (item.variants || []).length > 0;
-  return { needSize, ready: !needSize || !!variantId };
+// و missing يعني فيه مجموعة إجبارية لسه، و ready يعني الزر جاهز ويظهر السعر.
+// بتتستخدم في الشيت وفي السلة (بطاقة المنيو) وفي الاختبارات.
+export const addState = (item, variantId, mods = []) => {
+  const needSize = !!(item && item.pricing_mode === "variants" && (item.variants || []).length > 0);
+  const missing = missingGroups(item, mods);
+  return { needSize, missing, ready: (!needSize || !!variantId) && missing.length === 0 };
 };
 
 // Current unit price of a saved cart line from the live menu (so a discount added or removed shows in the cart at once).
