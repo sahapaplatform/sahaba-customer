@@ -1,6 +1,7 @@
 "use client";
 import { createPortal } from "react-dom";
 import Scrim from "./Scrim";
+import CloseIcon from "./CloseIcon";
 
 // شيت واحد لكل الشيتات: الخلفية (Scrim) + المقبض + العنوان + زر الإغلاق + الجسم + الفوتر.
 // كل شيت بيبعت محتواه وبس، فالهيكل مش مكرر في كل ملف.
@@ -45,7 +46,7 @@ export default function Sheet({
           <div className="head" style={headAlign ? { alignItems: headAlign } : undefined}>
             {left !== undefined ? left : <h2>{title}</h2>}
             {right !== undefined ? right : (
-              <button className={closeClass} aria-label={closeAria} onClick={onClose} disabled={closeDisabled}>✕</button>
+              <button className={closeClass} aria-label={closeAria} onClick={onClose} disabled={closeDisabled}><CloseIcon /></button>
             )}
           </div>
         ) : null}

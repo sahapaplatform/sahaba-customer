@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { isStandalone, installHint, versionChanged } from "../../core/lib/pwa";
 import { useLang } from "../../core/lib/i18n";
+import CloseIcon from "../../components/ui/CloseIcon";
 
 // أساس الـPWA في الموقع كله: بيسجّل عامل الخدمة، بيلمّ دعوة تثبيت المتصفح
 // (beforeinstallprompt)، وبيتابع نسخة الموقع عشان يطلّع زرار "فيه تحديث".
@@ -154,7 +155,7 @@ export function UpdateBanner() {
         <span className="ic" aria-hidden="true">⬆️</span>
         <span className="t">{t("pwa_update")}</span>
         <button className="go" disabled={busy} onClick={async () => { setBusy(true); await applyUpdate(); }}>{busy ? t("pwa_updating") : t("pwa_update_btn")}</button>
-        <button className="x" aria-label={t("close")} onClick={dismissUpdate}>✕</button>
+        <button className="x" aria-label={t("close")} onClick={dismissUpdate}><CloseIcon /></button>
       </div>
     </div>
   );

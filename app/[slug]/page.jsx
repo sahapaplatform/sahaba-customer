@@ -19,6 +19,7 @@ import InstallButton from "../../features/pwa/InstallButton";
 import useCart, { OWNER_KEY } from "../../features/cart/useCart";
 import useMenu from "../../features/store/useMenu";
 import { minOrder } from "../../core/lib/card";
+import CloseIcon from "../../components/ui/CloseIcon";
 
 
 export default function Page() {
@@ -178,7 +179,7 @@ export default function Page() {
       {soldOut ? (
         <div className="soldoutbar" role="status">
           <span>{soldOut}</span>
-          <button type="button" aria-label="close" onClick={() => setSoldOut("")}>✕</button>
+          <button type="button" aria-label="close" onClick={() => setSoldOut("")}><CloseIcon /></button>
         </div>
       ) : null}
       <div className="topbar"><div className="in">

@@ -5,6 +5,7 @@ import { money } from "../../core/lib/i18n";
 import Sheet from "../../components/ui/Sheet";
 import { addState, eff, hasSale } from "../../core/lib/price";
 import { ITEM_PH } from "../../core/lib/placeholder";
+import CloseIcon from "../../components/ui/CloseIcon";
 
 // Item detail sheet: size, extras, notes and quantity, opened from a menu item.
 export default function ItemSheet({ item, onClose, onAdd, t, readOnly }) {
@@ -28,7 +29,7 @@ export default function ItemSheet({ item, onClose, onAdd, t, readOnly }) {
       <div className="pscroll">
         <div className="phero">
           {item.image_url ? <img src={img(item.image_url, 900)} alt="" /> : <div className="pph" aria-hidden="true">{ITEM_PH}</div>}
-          <button className="pclose" aria-label="close" onClick={onClose}>✕</button>
+          <button className="pclose" aria-label="close" onClick={onClose}><CloseIcon /></button>
         </div>
         <div className="pbody">
           <h2 className="ptitle">{item.name}</h2>

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Sheet from "./ui/Sheet";
 import MapPicker from "./MapPicker";
 import { DEFAULT_CENTER, gpsPosition } from "../core/lib/point";
+import CloseIcon from "./ui/CloseIcon";
 
 // شيت "موقعك": خريطة فيها دبوس العميل. بيفتح على موقعه من الـ GPS، والعميل يسحب الدبوس لو المكان غلط،
 // وبعدين يدوس "تأكيد". مفيش اختيار من قوايم. مستخدم في الرئيسية وفي الشيك أوت.
@@ -36,7 +37,7 @@ export default function PointSheet({ open, point, msg, onApply, onClose, t }) {
       modal
       label={t("place_title")}
       portal
-      right={<button type="button" className="iconbtn" onClick={onClose} aria-label={t("close")}>✕</button>}
+      right={<button type="button" className="iconbtn" onClick={onClose} aria-label={t("close")}><CloseIcon /></button>}
       foot={<button type="button" className="btn dark" style={{ width: "100%" }} onClick={() => onApply({ lat: p.lat, lng: p.lng, src: "pin" })}>{t("confirm_location")}</button>}
     >
       <button type="button" className="locate" onClick={locate} disabled={locating}>
