@@ -3,7 +3,7 @@ import { useState } from "react";
 import { img } from "../../core/lib/api";
 import { money } from "../../core/lib/i18n";
 import Sheet from "../../components/ui/Sheet";
-import { addState, eff, hasSale } from "../../core/lib/price";
+import { addState, eff, hasSale, groupMin } from "../../core/lib/price";
 import { ITEM_PH } from "../../core/lib/placeholder";
 import CloseIcon from "../../components/ui/CloseIcon";
 
@@ -18,7 +18,7 @@ export default function ItemSheet({ item, onClose, onAdd, t, readOnly }) {
   const [showNotes, setShowNotes] = useState(false);
   const v = variants.find((x) => x.id === vid);
   // محتاج حجم؟ واخد الحجم؟ — نفس القاعدة اللي بتحدد سعر الزر (lib/price.js)
-  const { needSize, ready } = addState(item, vid);
+  const { needSize, ready, missing } = addState(item, vid, mods);
   const optMap = {};
   groups.forEach((g) => g.options.forEach((o) => (optMap[o.id] = o)));
   const base = needSize ? (v ? eff(v.price, v.sale_price) : 0) : eff(item.base_price, item.sale_price);
@@ -55,7 +55,8 @@ export default function ItemSheet({ item, onClose, onAdd, t, readOnly }) {
           {groups.map((g) => (
             <div key={g.id} className="pgroup">
               <div className="phead">
-                <div><div className="pname">{g.name}</div><div className="psub">{t("extras_optional")}</div></div>
+                <div><div className="pname">{g.name}</div><div className="psub">{groupMin(g) > 0 ? t("choose_one") : t("extras_optional")}</div></div>
+                {!readOnly && groupMin(g) > 0 && <span className={"req" + (missing.every((m) => m.group.id !== g.id) ? " done" : "")}>{missing.every((m) => m.group.id !== g.id) ? "✓" : t("required")}</span>}
               </div>
               {g.options.map((o) => (
                 <button key={o.id} className={"prow" + (mods.includes(o.id) ? " on" : "")} disabled={readOnly} style={readOnly ? { cursor: "default" } : undefined} onClick={() => { if (!readOnly) toggleMod(o.id); }}>
@@ -79,7 +80,8 @@ export default function ItemSheet({ item, onClose, onAdd, t, readOnly }) {
         </div>
       </div>
       {readOnly ? <div className="pbar"><div className="phint">{t("closed")}</div></div> : <div className="pbar">
-        {!ready && <div className="phint">{t("complete_choices")}</div>}
+        {missing.length > 0 && <div className="phint" data-testid="required-hint">{t("required_group")}: {missing.map((m) => m.group.name).join(" · ")}</div>}
+        {!ready && missing.length === 0 && <div className="phint">{t("complete_choices")}</div>}
         <div className="row" style={{ gap: "var(--sp-3)" }}>
           <div className="qty big"><button onClick={() => setQty(qty + 1)}>+</button><span className="n">{qty}</span><button onClick={() => setQty(Math.max(1, qty - 1))}>−</button></div>
           <button className="btn" style={{ flex: 1 }} disabled={!ready}

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { store, CART_OWNER_KEY } from "../../core/lib/api";
-import { eff, lineUnit } from "../../core/lib/price";
+import { eff, lineUnit, missingGroups } from "../../core/lib/price";
 
 // سلة العميل: بتتخزن لكل مطعم لوحده في localStorage تحت "sahaba:cart:<slug>"،
 // و"sahaba:cartOwner" بيفتكر مين صاحب السلة المليانة دلوقتي عشان نسأل العميل قبل ما نخلط مطعمين.
@@ -94,8 +94,15 @@ export default function useCart({ slug, menu, t, onAdded, onPick, onSwitch, onSo
 
   const setQty = (key, d) => setCart((c) => c.flatMap((x) => (x.key === key ? (x.qty + d > 0 ? [{ ...x, qty: x.qty + d }] : []) : [x])));
 
+  // الصنف اللي عليه مجموعة إضافات إجبارية مايتضافش من غير اختيار — من أي مسار (شيت أو بطاقة)
+  const menuItem = (id) => {
+    for (const c of (menu && menu.categories) || []) for (const i of c.items || []) if (i.id === id) return i;
+    return null;
+  };
   const addLine = (line) => {
     if (!availOf(line.item_id)) { onSoldOut(t("item_unavailable")); return; }
+    const miss = missingGroups(menuItem(line.item_id), line.mods);
+    if (miss.length) { onSoldOut(t("required_group") + ": " + miss.map((m) => m.group.name).join(" · ")); return; }
     if (cart.length === 0) { const o = otherCart(); if (o) { onSwitch({ owner: o, run: () => addLine(line) }); return; } }
     setCart((c) => {
       const k = line.item_id + "|" + (line.variant_id || "") + "|" + line.mods.slice().sort().join(",") + "|" + (line.notes || "");

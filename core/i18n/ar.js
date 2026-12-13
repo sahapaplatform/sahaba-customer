@@ -4,6 +4,7 @@ export const AR = {
     lang: "English", loading: "جاري التحميل…", err: "حصل خطأ، جرب تاني", retry: "حاول تاني",
     open_now: "مفتوح للطلب", delivery_by: "التوصيل بواسطة المكان", delivery_by_prefix: "التوصيل بواسطة", new_badge: "جديد", all: "الكل", cats_title: "تصنيفات الأكل", store_types_title: "التصنيف الرئيسي", view_all: "عرض الكل", show_results: "عرض النتائج", select_all: "اختيار الكل", mins: "دقيقة", delivery_time: "وقت التوصيل", fee_from: "رسوم التوصيل من", pickup_only: "استلام من المكان فقط", pay_card: "فيزا", pay_wallet: "محفظة", pay_cash: "كاش", closed_now: "مقفول حالياً", closed: "المكان مش شغال دلوقتي", card_busy: "مشغول", card_closed: "مغلق",
     menu: "المنيو", add: "أضف", sold_out: "خلص", item_unavailable: "الصنف ده خلص ومش متاح دلوقتي، شيلناه من سلتك", pay_review: "الدفع قيد المراجعة", pay_review_short: "قيد المراجعة", pay_review_s: "الدفعة وصلت بمبلغ مختلف عن الطلب، وفريقنا بيراجعها. مش هيتحضّر طلبك غير بعد ما المراجعة تخلص وهنبلغك بالنتيجة", from: "يبدأ من", egp: "ج.م",
+    required_group: "لازم تختار من",
     size: "الحجم", size_required: "اختر الحجم", required: "مطلوب", choose_one: "اختر 1", special_requests: "أي طلبات خاصة؟", add_note: "أضف ملاحظة", complete_choices: "كمل باقي الاختيارات عشان تضيفه للسلة", extras: "إضافات", extras_optional: "اختياري", free: "مجاناً",
     notes: "ملاحظات", notes_ph: "مثلاً: بدون بصل، صوص زيادة…", add_to_cart: "أضف للسلة",
     cart: "السلة", empty: "السلة فاضية", empty_hint: "اختار أكلك من المنيو وابدأ الطلب", browse: "اتفرج على المنيو",
