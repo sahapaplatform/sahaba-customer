@@ -1,35 +1,22 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
 import { img } from "../../core/lib/api";
 import { money } from "../../core/lib/i18n";
 import { itemFrom } from "../../core/lib/price";
 import { ITEM_PH } from "../../core/lib/placeholder";
 
 // One menu item row: name, description, price, and the thumbnail with the quantity control on it.
-// Control states: round "+" (nothing in cart) -> pill stepper (just touched) -> round count badge (after 2s idle).
+// Control states: round "+" while nothing of this item is in the cart, and the full stepper (− n +)
+// from the moment it is in the cart. The stepper stays out — it used to collapse back to a round
+// count badge two seconds after the last touch, so the customer reached for "+" and found a number
+// with nothing to press (عيب ١٣ ديسمبر ٢٠٢٦). الكمية بتتغيّر من البطاقة على طول.
 export default function MenuItemCard({ it, isOpen, t, qty = 0, onPick, onInc, onDec }) {
   const from = itemFrom(it);
   const off = it.is_available === false;
-  const [open, setOpen] = useState(false);
-  const timer = useRef(null);
-  const arm = () => {
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setOpen(false), 2000);
-  };
-  useEffect(() => () => clearTimeout(timer.current), []);
-  // every path that raises the count (simple add, stepper, or the options sheet) opens the stepper, then it collapses
-  const prev = useRef(qty);
-  useEffect(() => {
-    if (qty === 0) { clearTimeout(timer.current); setOpen(false); }
-    else if (qty > prev.current) { setOpen(true); arm(); }
-    prev.current = qty;
-  }, [qty]);
-  // the "+" while nothing is in the cart: items with sizes/extras open the detail sheet, simple items add one
-  const first = (e) => { e.stopPropagation(); if (!isOpen) return; if (onInc(it, true)) { setOpen(true); arm(); } };
-  const inc = (e) => { e.stopPropagation(); onInc(it, false); arm(); };
-  const dec = (e) => { e.stopPropagation(); onDec(it); arm(); };
-  const badge = (e) => { e.stopPropagation(); setOpen(true); arm(); };
-  const mode = qty === 0 ? "plus" : open ? "open" : "badge";
+  // الـ"+" وقت إن مفيش حاجة في السلة: الأصناف اللي ليها أحجام/إضافات بتفتح شيت التفاصيل، والبسيطة بتتضاف
+  const first = (e) => { e.stopPropagation(); if (!isOpen) return; onInc(it, true); };
+  const inc = (e) => { e.stopPropagation(); onInc(it, false); };
+  const dec = (e) => { e.stopPropagation(); onDec(it); };
+  const mode = qty === 0 ? "plus" : "open";
   return (
     <article className={"item mi" + (off ? " off" : "")} style={off ? undefined : { cursor: "pointer" }} onClick={() => { if (!off) onPick(it); }}>
       <div className="body">
@@ -45,10 +32,10 @@ export default function MenuItemCard({ it, isOpen, t, qty = 0, onPick, onInc, on
         {it.image_url ? <img className="thumb" src={img(it.image_url, 400)} alt="" loading="lazy" decoding="async" />
           : <div className="thumb ph" aria-hidden="true">{ITEM_PH}</div>}
         {off ? <span className="soldout thumb-sold">{t("sold_out")}</span> : !isOpen ? null : (
-          <div className={"qc " + mode} onClick={(e) => e.stopPropagation()}>
-            <button className="qc-btn qc-minus" aria-label="-" tabIndex={mode === "open" ? 0 : -1} onClick={dec}>−</button>
-            <button className="qc-num" aria-label={String(qty)} onClick={mode === "badge" ? badge : (e) => e.stopPropagation()}>{qty > 0 ? qty : "+"}</button>
-            <button className="qc-btn qc-plus" aria-label={t("add")} tabIndex={mode === "open" ? 0 : -1} onClick={inc}>+</button>
+          <div className={"qc " + mode} onClick={(e) => e.stopPropagation()} data-testid={"qc-" + it.id} data-qty={qty}>
+            <button className="qc-btn qc-minus" aria-label="-" onClick={dec}>−</button>
+            <button className="qc-num" aria-label={String(qty)} onClick={(e) => e.stopPropagation()}>{qty > 0 ? qty : "+"}</button>
+            <button className="qc-btn qc-plus" aria-label={t("add")} onClick={inc}>+</button>
             {mode === "plus" ? <button className="qc-hit" aria-label={t("add")} onClick={first} /> : null}
           </div>
         )}

@@ -112,8 +112,6 @@ button,.btn,.chip,.tag,.pill,.req,.rh-new,.rh-badge,.soldout{line-height:1.4}
 .qc.plus .qc-num{color:var(--acc)!important;font-size:22px;font-weight:600;pointer-events:none;display:grid;place-items:center;line-height:1}
 .qc.open{width:108px}
 .qc.open .qc-btn{opacity:1;pointer-events:auto;width:34px}
-.qc.badge{background:var(--acc);color:#fff;box-shadow:0 4px 12px rgba(15,105,68,.35)}
-.qc.badge .qc-num{color:#fff!important}
 .qc:active{transform:scale(.97)}
 .item.off{opacity:.55}
 .soldout{font-size:var(--fs-xs);font-weight:800;color:var(--bad);background:var(--bad-soft);border-radius:8px;padding:2px var(--sp-2);display:inline-block}
