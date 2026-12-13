@@ -28,6 +28,7 @@
 | السلة لكل متجر لوحدها، ومفيش خلط أصناف بين متجرين | `features/cart/useCart.js` (`menue:cart:<slug>` + `menue:cartOwner`) | سيناريو متصوّر `s10b-othercart` |
 | سلة متجر تاني → شيت سؤال قبل أي إضافة، و«لا» مبيغيّرش حاجة | `features/cart/useCart.js` + `app/[slug]/page.jsx` | سيناريو متصوّر `s10b-othercart` + `s10b-othercart-done` |
 | زرار + للأصناف البسيطة، وشيت تفاصيل للأصناف اللي ليها أحجام/إضافات | `features/store/MenuItemCard.jsx` + `features/cart/useCart.js` | لقطة `s1-itemsheet` |
+| تحكم الكمية على البطاقة: «+» دائري لما الصنف مش في السلة، و«− ١ +» ظاهر على طول لما يبقى في السلة (مفيش انهيار لشارة بعد ثانيتين) | `features/store/MenuItemCard.jsx` + `app/globals.css` | تست `item-card-qty` |
 | تمييز سعر الخصم بلون شارة الخصم | `app/[slug]/page.jsx` + `core/lib/price.js` | مراجعة كود |
 
 ## السلة والشيك أوت
