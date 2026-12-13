@@ -13,6 +13,7 @@ import MenuItemCard from "../../features/store/MenuItemCard";
 import ItemSheet from "../../features/store/ItemSheet";
 import Sheet from "../../components/ui/Sheet";
 import CartSheet from "../../features/cart/CartSheet";
+import useCartQuote from "../../features/cart/useCartQuote";
 import CheckoutSheet from "../../features/checkout/CheckoutSheet";
 import MyOrdersButton from "../../features/orders/MyOrdersButton";
 import InstallButton from "../../features/pwa/InstallButton";
@@ -66,6 +67,8 @@ export default function Page() {
   // السلة (الحالة والحفظ والتحقق من المنيو) جاية من hook لوحده — features/cart/useCart.js
   const { cart, setCart, count, subtotal, addLine, quickInc, quickDec, setQty } =
     useCart({ slug, menu, t, onAdded: dismissSheets, onPick: setPick, onSwitch: setSwitchReq, onSoldOut: setSoldOut });
+  // رقم السلة من السيرفر (نفس مصدر الإتمام والطلب) — مفيش رقم محلي بيتعرض كإجمالي
+  const cartQuote = useCartQuote({ slug, cart, onChanged: reload });
   useEffect(() => {
     try {
       // the page was refreshed (or reopened) in the middle of the cart or the checkout: bring the
@@ -219,7 +222,7 @@ export default function Page() {
           {count > 0 && (
             <button className="pill" onClick={() => setShowCart(true)}>
               <span className="count">{count}</span>
-              <span className="t">{money(subtotal, t)}</span>
+              <span className="t">{cartQuote.ready ? money(cartQuote.value, t) : t("calculating")}</span>
               <span className="go">{t("view_cart")}</span>
             </button>
           )}
@@ -243,7 +246,7 @@ export default function Page() {
 
       {showCart && (
         <CartSheet imgs={imgs}
-          cart={cart} count={count} subtotal={subtotal} min={minOrder(r)} t={t}
+          cart={cart} count={count} subtotal={cartQuote.ready ? cartQuote.gross : null} payable={cartQuote.ready ? cartQuote.value : null} discount={cartQuote.discount} priceChanged={cartQuote.changed} min={minOrder(r)} t={t}
           checkoutDisabled={!r.is_open_for_orders}
           onClose={dismissSheets}
           onQty={setQty}
