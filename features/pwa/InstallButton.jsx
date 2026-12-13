@@ -3,6 +3,7 @@ import { useState } from "react";
 import { usePwa } from "./PwaProvider";
 import { useSheetLock } from "../../core/lib/sheet-lock";
 import { useLang } from "../../core/lib/i18n";
+import CloseIcon from "../../components/ui/CloseIcon";
 
 // زرار "ثبت التطبيق" العائم. بيظهر لما المتصفح يسمح بالتثبيت (beforeinstallprompt)،
 // ولو المتصفح مش بيدّي الدعوة (آيفون مثلًا) بيفتح خطوات التثبيت اليدوية.
@@ -35,7 +36,7 @@ export default function InstallButton() {
         <div className="scrim" onClick={() => setOpen(false)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
             <div className="grab" />
-            <div className="head"><div><h2>{t("pwa_install_t")}</h2><div className="mute">{t("pwa_install_s")}</div></div><button className="close" onClick={() => setOpen(false)} aria-label={t("close")}>✕</button></div>
+            <div className="head"><div><h2>{t("pwa_install_t")}</h2><div className="mute">{t("pwa_install_s")}</div></div><button className="close" onClick={() => setOpen(false)} aria-label={t("close")}><CloseIcon /></button></div>
             <div className="body">
               <div className="pwa-steps">
                 {hint === "ios"

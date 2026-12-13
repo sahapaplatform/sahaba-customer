@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Sheet from "../../components/ui/Sheet";
 import { CatItem, catName } from "./FoodCats";
+import CloseIcon from "../../components/ui/CloseIcon";
 
 // شيت كل التصنيفات: شبكة دواير، زرار إغلاق، "اختيار الكل" بيلغي التحديد، و"عرض النتائج" بيطبق.
 export default function FoodCatsSheet({ open, cats, lang, t, picked, onApply, onClose }) {
@@ -22,7 +23,7 @@ export default function FoodCatsSheet({ open, cats, lang, t, picked, onApply, on
       right={
         <div className="row" style={{ gap: "var(--sp-2)" }}>
           <button type="button" className="btn ghost sm" onClick={() => setSel("")}>{t("select_all")}</button>
-          <button type="button" className="iconbtn" onClick={onClose} aria-label={t("done")}>✕</button>
+          <button type="button" className="iconbtn" onClick={onClose} aria-label={t("done")}><CloseIcon /></button>
         </div>
       }
       foot={<button type="button" className="btn primary" style={{ width: "100%" }} onClick={() => onApply(sel || null)}>{t("show_results")}</button>}
