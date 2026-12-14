@@ -8,11 +8,29 @@ export const MAX_DISCOUNTS = 3;
 
 // The discounts a card shows, in the order the API sent them, plus how many did not fit.
 // "discounts" is the full list; "discount" (the single best one) is the fallback for older payloads.
+// الوحدة جزء من الشارة مش زينة: نص جاي من لوحة التاجر من غير وحدة («خصم 20» / «خصم 100»)
+// بيتصلّح من نوع الخصم وقيمته، فالعميل ما يشوفش رقم من غير % أو ج.م. النص الطويل بيتقصّ من
+// آخره في الـCSS (الحتة الوصفية زي «على منتجات مختارة»)، والوحدة بتفضل ظاهرة دايمًا.
+export function discountText(d, lang) {
+  const raw = ((lang === "en" ? d && d.text_en : d && d.text_ar) || (d && d.text_ar) || (d && d.text_en) || "").trim();
+  if (!raw) return "";
+  const num = Number(d && d.value);
+  if (!Number.isFinite(num)) return raw;
+  const pct = d && d.type === "percentage";
+  const hasUnit = pct ? raw.includes("%") : /(ج\.م|جنيه|EGP|LE\b)/i.test(raw);
+  if (hasUnit) return raw;
+  const s = String(num);
+  const i = raw.indexOf(s);
+  if (i < 0) return raw;
+  const unit = pct ? "%" : (lang === "en" ? " EGP" : " ج.م");
+  return raw.slice(0, i + s.length) + unit + raw.slice(i + s.length);
+}
+
 export function discountBadges(r, lang, max = MAX_DISCOUNTS) {
   const all = (Array.isArray(r && r.discounts) && r.discounts.length
     ? r.discounts
     : (r && r.discount ? [r.discount] : []))
-    .map((d) => ({ d, text: ((lang === "en" ? d.text_en : d.text_ar) || d.text_ar || d.text_en || "").trim() }))
+    .map((d) => ({ d, text: discountText(d, lang) }))
     .filter((x) => x.text);
   const list = all.slice(0, Math.max(0, max));
   return { list, more: Math.max(all.length - list.length, 0) };
