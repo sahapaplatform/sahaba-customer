@@ -371,7 +371,7 @@ a{-webkit-touch-callout:none}
 
 /* discounts: lime badge on the home card / restaurant header, old price struck through, new price highlighted */
 .rc-disc{display:flex;margin-top:2px;overflow:hidden}
-.rc-disc span{flex:0 1 auto;min-width:0;display:inline-block;padding:3px 10px;border-radius:9px;background:#CFFF04;color:#16200A;font-size:13px;font-weight:800;line-height:1.45;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.rc-disc span{flex:none;display:inline-block;padding:3px 10px;border-radius:9px;background:#CFFF04;color:#16200A;font-size:13px;font-weight:800;line-height:1.45;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .rh-disc{display:inline-block;max-width:100%;margin-top:var(--sp-2);padding:3px 10px;border-radius:9px;background:#CFFF04;color:#16200A;font-size:var(--fs-sm);font-weight:800;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .price-old{color:var(--mute);font-weight:600;text-decoration:line-through;margin-inline-end:6px;font-size:.92em}
 .price-new{font-weight:800;color:var(--ink);background:linear-gradient(transparent 72%,var(--disc-hl,#CFFF04) 72%,var(--disc-hl,#CFFF04) 90%,transparent 90%)}
@@ -544,6 +544,9 @@ a{-webkit-touch-callout:none}
 /* كل الخصومات في سطر واحد جوه عرض الكارت: لو النص طويل الشارة بتقصر نفسها بـellipsis
    (الوحدة بتفضل ظاهرة) بدل ما تتقص عند حرف الكارت أو تتفلت برّه وتحتاج سحب */
 .rc-disc{flex-wrap:nowrap;overflow:hidden}
+/* آخر شارة بس هي اللي تقصر نفسها لو المساحة مش كفاية: الشارات التانية تفضل كاملة،
+   والوحدة (ج.م / %) تفضل ظاهرة، ومفيش شارة بتتفلت برّه الكارت ولا محتاجة سحب */
+.rc-disc span:last-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .rh-fact{display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 10px;border-radius:999px;background:#F0F1F0;color:var(--ink);font-size:var(--fs-xs);font-weight:800;white-space:nowrap}
 .rh-fact b{font-weight:900}
 .rh-closeat{display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 10px;border-radius:999px;background:#F0F1F0;color:var(--ink);font-size:var(--fs-xs);font-weight:800;white-space:nowrap}
