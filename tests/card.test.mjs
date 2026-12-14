@@ -120,3 +120,23 @@ test("cardDeliveryFee: the API fee first, then the store's own price, never for 
   assert.equal(cardDeliveryFee({ accepts_delivery: false, delivery_fee: 15, delivery_base_fee: 15 }), null);
   assert.equal(cardDeliveryFee({}), null);
 });
+
+// ١٤ ديسمبر ٢٠٢٦: بطاقة SheepBurger كانت بتعرض «خصم 20» و«خصم 100» من غير وحدة، لأن النص
+// جاي من لوحة التاجر ناقص. الشارة لازم تفضل سطر واحد والوحدة ظاهرة.
+import { discountText } from "../core/lib/card.js";
+
+test("شارة نسبة من غير % بتاخد الوحدة من نوع الخصم", () => {
+  assert.equal(discountText({ type: "percentage", value: 20, text_ar: "خصم 20" }, "ar"), "خصم 20%");
+  assert.equal(discountText({ type: "percentage", value: 20, text_ar: "20% off selected items" }, "en"), "20% off selected items");
+});
+
+test("شارة مبلغ ثابت من غير عملة بتاخد ج.م", () => {
+  assert.equal(discountText({ type: "fixed_amount", value: 100, text_ar: "خصم 100" }, "ar"), "خصم 100 ج.م");
+  assert.equal(discountText({ type: "fixed_amount", value: 50, text_ar: "خصم 50 على كلاسيك برجر" }, "ar"), "خصم 50 ج.م على كلاسيك برجر");
+  assert.equal(discountText({ type: "fixed_amount", value: 100, text_en: "EGP 100 off selected items" }, "en"), "EGP 100 off selected items");
+});
+
+test("الشارة اللي فيها وحدة أصلًا ما تتغيّرش", () => {
+  assert.equal(discountText({ type: "percentage", value: 10, text_ar: "خصم 10% على منتجات مختارة" }, "ar"), "خصم 10% على منتجات مختارة");
+  assert.equal(discountText({ type: "fixed_amount", value: 10, text_ar: "خصم 10 ج.م" }, "ar"), "خصم 10 ج.م");
+});
