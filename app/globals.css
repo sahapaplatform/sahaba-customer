@@ -552,6 +552,8 @@ a{-webkit-touch-callout:none}
 .rc-disc span:last-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .rh-fact{display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 10px;border-radius:999px;background:#F0F1F0;color:var(--ink);font-size:var(--fs-xs);font-weight:800;white-space:nowrap}
 .rh-fact b{font-weight:900}
+/* مسافة الرقم عن الوحدة العربية: الفراغ العادي بين رقم LTR وكلمة RTL بيبان ملزوق */
+.rh-fact .num-ltr,.sec-head .cnt .num-ltr{margin-inline-end:4px}
 .rh-closeat{display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 10px;border-radius:999px;background:#F0F1F0;color:var(--ink);font-size:var(--fs-xs);font-weight:800;white-space:nowrap}
 .rh-closeat.soon,.rh-closeat.soon b{background:#FFF1E0;color:#B4530A}
 .rh-pay{margin-inline-start:auto}

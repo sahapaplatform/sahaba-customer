@@ -25,10 +25,24 @@ test("إنجليزي مع text_en: بياخد الاسم الإنجليزي", ()
 
 test("عربي: نفس الشكل الحالي بمسافات صح", () => {
   const s = discountNoteText(note, "ar", t("ar"), moneyAr);
-  assert.equal(s, "خصم خصم 50 على كلاسيك برجر بيتطبق لما طلبك يوصل 200 ج.م");
+  assert.equal(s, "خصم 50 على كلاسيك برجر بيتطبق لما طلبك يوصل 200 ج.م");
   assert.doesNotMatch(s, /[\u4E00-\u9FFF]|[A-Za-z]{3,}/, "مفيش نص إنجليزي طويل في العربي");
 });
 
 test("من غير مبلغ أدنى: مفيش رقم ملزوق", () => {
   assert.equal(discountNoteText({ text_ar: "خصم 20" }, "en", t("en"), moneyEn), "Discount applies when your order reaches");
+});
+
+test("اسم العرض اللي بيبدأ بـ«خصم» مايتكررش", () => {
+  assert.equal(discountNoteText(note, "ar", t("ar"), moneyAr), "خصم 50 على كلاسيك برجر بيتطبق لما طلبك يوصل 200 ج.م");
+});
+
+test("اسم عرض مش بيبدأ بـ«خصم»: البادئة بتفضل", () => {
+  const s = discountNoteText({ text_ar: "عرض البرجر", min_order_amount: 150 }, "ar", t("ar"), moneyAr);
+  assert.equal(s, "خصم عرض البرجر بيتطبق لما طلبك يوصل 150 ج.م");
+});
+
+test("إنجليزي: اسم بيبدأ بـDiscount مايتكررش", () => {
+  const s = discountNoteText({ text_en: "Discount on the classic burger", min_order_amount: 200 }, "en", t("en"), moneyEn);
+  assert.equal(s, "Discount on the classic burger applies when your order reaches 200 EGP");
 });
