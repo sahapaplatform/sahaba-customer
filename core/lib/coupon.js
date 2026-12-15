@@ -45,7 +45,10 @@ export function discountNoteText(note, lang, t, money) {
   const n = note || {};
   const label = ((lang === "en" ? n.text_en : n.text_ar || n.text_en) || "").trim();
   const amount = Number(n.min_order_amount) > 0 ? money(Number(n.min_order_amount)) : "";
-  const parts = [t("disc_needs_min")];
+  const prefix = t("disc_needs_min");
+  // اسم العرض اللي بيبدأ بكلمة «خصم» نفسه مايتكررش: «خصم خصم 50 على…» → «خصم 50 على…»
+  const startsWithPrefix = label && label.toLowerCase().startsWith(prefix.trim().toLowerCase());
+  const parts = startsWithPrefix ? [] : [prefix];
   if (label) parts.push(label);
   parts.push(t("disc_needs_min2"));
   if (amount) parts.push(amount);
