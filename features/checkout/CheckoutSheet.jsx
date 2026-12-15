@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createOrder, uuid, store, tab, addActiveOrder, getProfile, saveProfile, getQueued, CART_OWNER_KEY } from "../../core/lib/api";
 import { money } from "../../core/lib/i18n";
 import { deliverySettings, minOrderGap } from "../../core/lib/card";
+import { discountNoteText } from "../../core/lib/coupon";
 import { paymentMethods, paymentOnlyKey } from "../../core/lib/pay";
 import Sheet from "../../components/ui/Sheet";
 import MoneyRow from "../../components/ui/MoneyRow";
@@ -366,7 +367,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
         <MoneyRow total label={t("total")} value={amount(total)} />
         {onlyKey && <div className="note" style={{ marginTop: "var(--sp-2)" }}>{t(onlyKey)}</div>}
         {pay === "cash" && <div className="note" style={{ marginTop: "var(--sp-2)" }}>💵 {cashLabel} — {cashDesc}</div>}
-        {q && Array.isArray(q.discount_notes) && q.discount_notes.map((n, i) => <div key={i} className="note" style={{ marginTop: "var(--sp-2)" }}>🏷️ {t("disc_needs_min")} {n.text_ar} {t("disc_needs_min2")} {money(n.min_order_amount, t)}</div>)}
+        {q && Array.isArray(q.discount_notes) && q.discount_notes.map((n, i) => <div key={i} className="note" style={{ marginTop: "var(--sp-2)" }}>🏷️ {discountNoteText(n, lang, t, (v) => money(v, t))}</div>)}
       </div>
 
       {err && <div className="err">{err}</div>}
