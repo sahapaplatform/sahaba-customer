@@ -53,7 +53,7 @@ test("الشيك أوت وصفحة الطلب بيعرضوا نص errText مش �
   assert.doesNotMatch(quote, /t\(e\.code\) !== e\.code/, "لسه فيه عرض قديم في useQuote");
   assert.doesNotMatch(order, /t\(e\.code\) !== e\.code/, "لسه فيه عرض قديم في useOrder");
   assert.match(sheet, /setErr\(errText\(t, e, "quote_failed", lang\)\)/);
-  assert.match(quote, /setQErr\(errText\(t, e, "quote_failed", lang\)\)/);
+  assert.match(quote, /err: errText\(t, e, "quote_failed", lang\)/);
   assert.match(order, /setErr\(errText\(t, e, "err", lang\)\)/);
 });
 
