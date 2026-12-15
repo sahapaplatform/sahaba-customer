@@ -37,3 +37,17 @@ export function couponCards(r, lang, t) {
     };
   }).filter(Boolean);
 }
+
+// سطر «الخصم محتاج حد أدنى» في الإتمام. السيرفر بيبعت اسم العرض العربي بس (unmet.text_ar).
+// عيب ١٥ ديسمبر ٢٠٢٦: في الواجهة الإنجليزية كان بيطلع «Discount خصم 50 على كلاسيك برجر applies when…»
+// — عربي وإنجليزي ملزوقين. القاعدة: كل لغة بتشوف لغتها؛ الإنجليزي مابيشوفش عربي خالص.
+export function discountNoteText(note, lang, t, money) {
+  const n = note || {};
+  const label = ((lang === "en" ? n.text_en : n.text_ar || n.text_en) || "").trim();
+  const amount = Number(n.min_order_amount) > 0 ? money(Number(n.min_order_amount)) : "";
+  const parts = [t("disc_needs_min")];
+  if (label) parts.push(label);
+  parts.push(t("disc_needs_min2"));
+  if (amount) parts.push(amount);
+  return parts.join(" ");
+}
