@@ -360,7 +360,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
         )}
         <MoneyRow label={t("service_fee")} value={amount(q ? q.service_fee : null)} />
         {q && Number(q.tax) > 0 && <MoneyRow label={t("tax")} value={money(q.tax, t)} />}
-        {type === "delivery" && <MoneyRow label={t("delivery")} value={q ? money(q.delivery_fee, t) : "—"} />}
+        {type === "delivery" && <MoneyRow label={t("delivery")} value={amount(q ? Number(q.delivery_fee) : null)} />}
         {offer > 0 && <MoneyRow label={t("offer_discount")} value={"− " + money(offer, t)} style={{ color: "var(--ok-strong)", fontWeight: 800 }} />}
         {q && Number(q.discount) > 0 && <MoneyRow label={t("discount")} value={"− " + money(q.discount, t)} style={{ color: "var(--ok-strong)", fontWeight: 800 }} />}
         <MoneyRow total label={t("total")} value={amount(total)} />

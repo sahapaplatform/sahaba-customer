@@ -8,8 +8,8 @@ const sheet = readFileSync(new URL("../features/checkout/CheckoutSheet.jsx", imp
 const quote = readFileSync(new URL("../features/checkout/useQuote.js", import.meta.url), "utf8");
 
 test("الاقتباس بيرجّع كود الفشل عشان الشيت يعرف يمنع التوصيل", () => {
-  assert.match(quote, /const \[qErrCode, setQErrCode\] = useState\(""\)/);
-  assert.match(quote, /setQErrCode\(\(e && e\.code\) \|\| ""\)/);
+  assert.match(quote, /const qErrCode = cur\.code;/);
+  assert.match(quote, /code: \(e && e\.code\) \|\| ""/);
   assert.match(quote, /return \{ q, qErr, qErrCode, slow, fetchQuote, applyQuote, setQErr \}/);
 });
 
