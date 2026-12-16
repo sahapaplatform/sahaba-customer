@@ -66,3 +66,35 @@ test("السلة بترفض الإضافة لو مجموعة إجبارية نا
   assert.match(src, /missingGroups\(menuItem\(line\.item_id\), line\.mods\)/, "addLine بيتحقق");
   assert.match(src, /onSoldOut\(t\("required_group"\)/, "وبيقول السبب بالعربي");
 });
+
+// ١٦ ديسمبر ٢٠٢٦: min_select ممكن يبقى أكتر من ١، والواجهة كانت بتكتب «اختر ١» ثابتة.
+import { groupProgress, groupNeed } from "../core/lib/price.js";
+
+const two = { id: "g", name: "إضافات", min_select: 2, options: [{ id: "a" }, { id: "b" }, { id: "c" }] };
+
+test("العدد المطلوب بيتقرا من min_select", () => {
+  assert.equal(groupNeed(two), 2);
+  assert.equal(groupNeed({ min_select: 1 }), 1);
+  assert.equal(groupNeed({}), 0);
+});
+
+test("تقدّم الاختيار: ٠ من ٢، ١ من ٢، ٢ من ٢", () => {
+  assert.deepEqual(groupProgress(two, []), { need: 2, have: 0, done: false, left: 2 });
+  assert.deepEqual(groupProgress(two, ["a"]), { need: 2, have: 1, done: false, left: 1 });
+  assert.deepEqual(groupProgress(two, ["a", "b"]), { need: 2, have: 2, done: true, left: 0 });
+});
+
+test("اختيار زيادة عن المطلوب مقبول", () => {
+  assert.equal(groupProgress(two, ["a", "b", "c"]).done, true);
+});
+
+test("مجموعة اختيارية: مفيش تقدّم ولا إلزام", () => {
+  assert.deepEqual(groupProgress({ options: [{ id: "a" }] }, []), { need: 0, have: 0, done: false, left: 0 });
+});
+
+test("مجموعة بـmin_select=2 من غير اختيار كفاية = مش جاهز للإضافة", () => {
+  const it = { id: "i", pricing_mode: "simple", base_price: 50, modifier_groups: [two] };
+  assert.equal(addState(it, null, []).ready, false);
+  assert.equal(addState(it, null, ["a"]).ready, false);
+  assert.equal(addState(it, null, ["a", "b"]).ready, true);
+});
