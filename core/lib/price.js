@@ -26,6 +26,17 @@ export const groupMin = (g) => {
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 };
 
+// العدد المطلوب على المجموعة (نفس groupMin بس باسم أوضح للعرض)
+export const groupNeed = (g) => groupMin(g);
+
+// تقدّم الاختيار في مجموعة: { need, have, done, left }
+export function groupProgress(g, mods = []) {
+  const chosen = new Set(Array.isArray(mods) ? mods : []);
+  const need = groupMin(g);
+  const have = ((g && g.options) || []).filter((o) => chosen.has(o.id)).length;
+  return { need, have, done: need > 0 && have >= need, left: Math.max(0, need - have) };
+}
+
 // المجموعات الإجبارية اللي لسه مكمّلتش: [{ group, need, have }]
 export function missingGroups(item, mods = []) {
   const chosen = new Set(Array.isArray(mods) ? mods : []);

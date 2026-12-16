@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createOrder, uuid, store, tab, addActiveOrder, getProfile, saveProfile, getQueued, CART_OWNER_KEY } from "../../core/lib/api";
 import { money } from "../../core/lib/i18n";
 import { deliverySettings, minOrderGap } from "../../core/lib/card";
+import { missingGroups } from "../../core/lib/price";
 import { discountNoteText } from "../../core/lib/coupon";
 import { paymentMethods, paymentOnlyKey } from "../../core/lib/pay";
 import Sheet from "../../components/ui/Sheet";
@@ -95,6 +96,13 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
   }, [f, type, pay, applied, draftKey]);
 
 
+  // سطر في السلة اتضاف قبل ما التاجر يفعّل مجموعة إجبارية: بنفحص كل سطر على المنيو الحيّ هنا،
+  // وبنقفل الإتمام ونقول أي صنف ناقص إيه — بدل ما الطلب يتبعت ويترفض من السيرفر بـREQUIRED_MODIFIER_MISSING.
+  const menuItemById = (id) => {
+    for (const c of (menu && menu.categories) || []) for (const it of c.items || []) if (it.id === id) return it;
+    return null;
+  };
+  const incomplete = cart.map((l) => ({ line: l, miss: missingGroups(menuItemById(l.item_id), l.mods) })).filter((x) => x.miss.length > 0);
   // the restaurant's minimum order comes back with the server quote, so the button waits until it is met
   const minNeed = q && Number(q.min_order) > 0 && q.min_order_met === false ? Number(q.min_order) - Number(q.subtotal) : 0;
   // عرض المتجر: السيرفر بيحسبه على مستوى الوحدة، فبيتجمّع هنا ويتعرض كسطر صريح
@@ -123,7 +131,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
   const total = serverTotal;
   // الزرار مقفول: شغال/مفيش طريقة دفع/أقل من الحد الأدنى/المتجر مقفول/مفيش اقتباس.
   // من غير اقتباس مفيش إجمالي معروض، فمينفعش العميل يتخوّل لدفع وهو مش شايف رقم.
-  const blocked = busy || noPay || minNeed > 0 || !!minGap || closed || !q;
+  const blocked = busy || noPay || minNeed > 0 || !!minGap || closed || !q || incomplete.length > 0;
   const totalTxt = total != null ? " · " + money(total, t) : "";
   // الاقتباس لو اتأخر أكتر من ثانية بنعرض skeleton بدل النص الثابت، عشان الشيك أوت مايبانش واقف
   const amount = (v) => (v != null ? money(v, t) : qErr ? "—" : slow ? <span className="skel skel-amt" aria-hidden="true" /> : t("calc_at_confirm"));
@@ -352,6 +360,11 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
         <textarea className="input" rows={2} value={f.customer_notes} onChange={set("customer_notes")} placeholder={t("notes_order_ph")} />
       </div>
 
+      {incomplete.length > 0 && (
+        <div className="err" data-testid="incomplete-lines" style={{ marginTop: "var(--sp-2)" }}>
+          ⚠️ {incomplete.map((x) => x.line.name + " — " + t("required_group") + ": " + x.miss.map((m) => m.group.name).join(" · ")).join(" | ")}
+        </div>
+      )}
       <div className="sum">
         <MoneyRow label={t("subtotal")} value={q ? money(Number(q.subtotal) + offer, t) : t("calculating")} />
         {(minGap || minNeed > 0) && (

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { img } from "../../core/lib/api";
 import { money } from "../../core/lib/i18n";
 import Sheet from "../../components/ui/Sheet";
-import { addState, eff, hasSale, groupMin } from "../../core/lib/price";
+import { addState, eff, groupProgress, hasSale } from "../../core/lib/price";
 import { ITEM_PH } from "../../core/lib/placeholder";
 import CloseIcon from "../../components/ui/CloseIcon";
 
@@ -52,11 +52,15 @@ export default function ItemSheet({ item, onClose, onAdd, t, readOnly }) {
             </div>
           )}
 
-          {groups.map((g) => (
+          {groups.map((g) => { const gprog = groupProgress(g, mods); return (
             <div key={g.id} className="pgroup">
               <div className="phead">
-                <div><div className="pname">{g.name}</div><div className="psub">{groupMin(g) > 0 ? t("choose_one") : t("extras_optional")}</div></div>
-                {!readOnly && groupMin(g) > 0 && <span className={"req" + (missing.every((m) => m.group.id !== g.id) ? " done" : "")}>{missing.every((m) => m.group.id !== g.id) ? "✓" : t("required")}</span>}
+                <div><div className="pname">{g.name}</div><div className="psub">{gprog.need > 0 ? (gprog.need > 1 ? t("choose_n_min").replace("{n}", gprog.need) : t("choose_one")) : t("extras_optional")}</div></div>
+                {!readOnly && gprog.need > 0 && (
+                  <span className={"req" + (gprog.done ? " done" : "")}>
+                    {gprog.done ? "✓" : t("required") + " · " + t("chosen_of").replace("{a}", gprog.have).replace("{b}", gprog.need)}
+                  </span>
+                )}
               </div>
               {g.options.map((o) => (
                 <button key={o.id} className={"prow" + (mods.includes(o.id) ? " on" : "")} disabled={readOnly} style={readOnly ? { cursor: "default" } : undefined} onClick={() => { if (!readOnly) toggleMod(o.id); }}>
@@ -66,7 +70,7 @@ export default function ItemSheet({ item, onClose, onAdd, t, readOnly }) {
                 </button>
               ))}
             </div>
-          ))}
+          ); })}
 
           {!readOnly && <div className="pgroup">
             {showNotes || notes ? (
@@ -80,13 +84,13 @@ export default function ItemSheet({ item, onClose, onAdd, t, readOnly }) {
         </div>
       </div>
       {readOnly ? <div className="pbar"><div className="phint">{t("closed")}</div></div> : <div className="pbar">
-        {missing.length > 0 && <div className="phint" data-testid="required-hint">{t("required_group")}: {missing.map((m) => m.group.name).join(" · ")}</div>}
+        {missing.length > 0 && <div className="phint" data-testid="required-hint">{t("required_group")}: {missing.map((m) => m.group.name + " — " + t("missing_n").replace("{n}", Math.max(0, m.need - m.have))).join(" · ")}</div>}
         {!ready && missing.length === 0 && <div className="phint">{t("complete_choices")}</div>}
         <div className="row" style={{ gap: "var(--sp-3)" }}>
           <div className="qty big"><button onClick={() => setQty(qty + 1)}>+</button><span className="n">{qty}</span><button onClick={() => setQty(Math.max(1, qty - 1))}>−</button></div>
           <button className="btn" style={{ flex: 1 }} disabled={!ready}
             onClick={() => onAdd({ item_id: item.id, name: item.name, variant_id: vid, variant_name: v?.name, mods, mod_names: mods.map((id) => optMap[id].name), unit, qty, notes })}>
-            <span>{t("add_to_cart")}</span><span>{ready ? money(unit * qty, t) : t("size_required")}</span>
+            <span>{t("add_to_cart")}</span><span>{ready ? money(unit * qty, t) : (missing.length > 0 ? t("complete_choices") : t("size_required"))}</span>
           </button>
         </div>
       </div>}
