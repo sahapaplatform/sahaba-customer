@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import Scrim from "./Scrim";
 import CloseIcon from "./CloseIcon";
@@ -9,6 +10,10 @@ import CloseIcon from "./CloseIcon";
 // - dialog/modal/label: خصائص الوصول (role/aria) — بتتحط بس لما تتبعت.
 // - portal: للشيتات اللي بتتفتح من جوه main.app (الأنيميشن بيكسر الـfixed).
 // - after: عقدة تتولد جوه الـScrim جنب الشيت (زي شيت الخريطة بتاع الشيك أوت).
+// مكدّس الشيتات المفتوحة: Escape بيقفل الشيت اللي فوق بس، فشيت جوه شيت (زي الخريطة جوه الإتمام)
+// مايقفلش الاتنين مع بعض. عيب ١٦ ديسمبر ٢٠٢٦: Escape مكانش بيقفل الإتمام خالص — مفيش أي مستمع للكيبورد.
+const openSheets = [];
+
 export default function Sheet({
   onClose,
   locked = false,
@@ -32,6 +37,23 @@ export default function Sheet({
   after,
   children,
 }) {
+  useEffect(() => {
+    const me = {};
+    openSheets.push(me);
+    const onKey = (e) => {
+      if (e.key !== "Escape" && e.key !== "Esc") return;
+      if (openSheets[openSheets.length - 1] !== me) return; // اللي فوق بس
+      if (locked) return;
+      e.stopPropagation();
+      onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      const i = openSheets.indexOf(me);
+      if (i >= 0) openSheets.splice(i, 1);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [locked, onClose]);
   const node = (
     <Scrim onClose={locked ? () => {} : onClose}>
       <div

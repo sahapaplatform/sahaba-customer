@@ -10,6 +10,7 @@ import PickupCode from "../../features/orders/PickupCode";
 import MoneyRow from "../../components/ui/MoneyRow";
 import useOrder from "../../features/orders/useOrder";
 import { orderSteps, stepIcon } from "../../core/lib/steps";
+import { lineTotal, modLabel } from "../../core/lib/orderLines";
 
 function View() {
   const sp = useSearchParams();
@@ -271,10 +272,10 @@ function View() {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="nm">{it.name}</div>
                 {it.variant ? <div className="meta">{it.variant}</div> : null}
-                {(it.modifiers || []).length > 0 ? <div className="meta">+ {(it.modifiers || []).map((m) => m.name).join(" · ")}</div> : null}
+                {(it.modifiers || []).length > 0 ? <div className="meta">+ {(it.modifiers || []).map((m) => modLabel(m)).join(" · ")}</div> : null}
                 {it.notes ? <div className="meta">📝 {it.notes}</div> : null}
               </div>
-              <span className="pr">{money(it.total_price ?? 0, t)}</span>
+              <span className="pr">{money(lineTotal(it), t)}</span>
             </div>
           ))}
           <div className="sum" style={{ marginTop: "var(--sp-3)", border: 0, padding: 0 }}>
