@@ -22,7 +22,8 @@ export default function CouponStrip({ r, lang, t }) {
               <b className="cp-title">{c.title}</b>
               {c.cond ? <span className="cp-cond">{c.cond}</span> : null}
               <span className="cp-sub">{c.sub}</span>
-              {c.source === "platform" ? <span className="cp-by">{t("coupon_by_platform")}</span> : null}
+              {/* التمويل مش الإنشاء: «ممول من سحابة» أو «ممول من المتجر» — نفس مفردات لوحة التاجر */}
+              <span className="cp-by">{c.source === "platform" ? t("coupon_by_platform") : t("coupon_by_store")}</span>
             </div>
           </article>
         ))}
