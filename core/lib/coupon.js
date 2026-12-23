@@ -43,6 +43,10 @@ export function couponCards(r, lang, t) {
 // — عربي وإنجليزي ملزوقين. القاعدة: كل لغة بتشوف لغتها؛ الإنجليزي مابيشوفش عربي خالص.
 export function discountNoteText(note, lang, t, money) {
   const n = note || {};
+  // 2026-12-23: السيرفر بقى يبعت سبب جاهز (blocked_notes) لما العرض مايتطبقش على الحجم المختار.
+  // النص هنا جملة كاملة، فبيتعرض زي ما هو بدل تركيب «بيتطبق لما طلبك يوصل».
+  const ready = ((lang === "en" ? n.note_en || n.note_ar : n.note_ar || n.note_en) || "").trim();
+  if (ready) return ready;
   const label = ((lang === "en" ? n.text_en : n.text_ar || n.text_en) || "").trim();
   const amount = Number(n.min_order_amount) > 0 ? money(Number(n.min_order_amount)) : "";
   const prefix = t("disc_needs_min");

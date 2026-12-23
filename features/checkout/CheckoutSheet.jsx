@@ -381,6 +381,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
         {onlyKey && <div className="note" style={{ marginTop: "var(--sp-2)" }}>{t(onlyKey)}</div>}
         {pay === "cash" && <div className="note" style={{ marginTop: "var(--sp-2)" }}>💵 {cashLabel} — {cashDesc}</div>}
         {q && Array.isArray(q.discount_notes) && q.discount_notes.map((n, i) => <div key={i} className="note" style={{ marginTop: "var(--sp-2)" }}>🏷️ {discountNoteText(n, lang, t, (v) => money(v, t))}</div>)}
+        {q && Array.isArray(q.line_notes) && q.line_notes.map((n, i) => <div key={"b" + i} className="note" data-testid="blocked-line-note" style={{ marginTop: "var(--sp-2)" }}>🏷️ {discountNoteText(n, lang, t, (v) => money(v, t))}</div>)}
       </div>
 
       {err && <div className="err">{err}</div>}
