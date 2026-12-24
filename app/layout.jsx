@@ -1,9 +1,24 @@
 import "./globals.css";
-import { Cairo, Rubik } from "next/font/google";
+import localFont from "next/font/local";
 
-const cairo = Cairo({ subsets: ["arabic", "latin"], weight: ["400", "600", "700", "800", "900"], display: "swap", variable: "--font-cairo" });
+// ٢٤ ديسمبر ٢٠٢٦: الخطوط بقت محلية. قبل كده كانت next/font/google بتحمّل Cairo وRubik وقت البناء،
+// وGoogle بترفض الطلب أحيانًا (TypeError في nextFontGoogleFontLoader) فالنشر كله يفشل. الملفات في
+// app/fonts: نفس الخطوط المتغيّرة من مستودع Google Fonts الرسمي، مقتصّة على العربي واللاتيني.
+const cairo = localFont({
+  src: "./fonts/Cairo.woff2",
+  weight: "200 1000",
+  style: "normal",
+  display: "swap",
+  variable: "--font-cairo",
+});
 // display face for restaurant names: Rubik carries both Arabic and Latin, so mixed names stay even
-const rubik = Rubik({ subsets: ["arabic", "latin"], weight: ["600", "700"], display: "swap", variable: "--font-display" });
+const rubik = localFont({
+  src: "./fonts/Rubik.woff2",
+  weight: "300 900",
+  style: "normal",
+  display: "swap",
+  variable: "--font-display",
+});
 import { LangProvider } from "../core/lib/i18n";
 import { PwaProvider, UpdateBanner } from "../features/pwa/PwaProvider";
 import NavMemory from "../components/NavMemory";
