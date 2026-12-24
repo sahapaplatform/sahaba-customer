@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { store, CART_OWNER_KEY } from "../../core/lib/api";
 import { eff, lineUnit, missingGroups } from "../../core/lib/price";
+import { sanitizeCart } from "../../core/lib/cartSanitize";
 
 // سلة العميل: بتتخزن لكل مطعم لوحده في localStorage تحت "sahaba:cart:<slug>"،
 // و"sahaba:cartOwner" بيفتكر مين صاحب السلة المليانة دلوقتي عشان نسأل العميل قبل ما نخلط مطعمين.
@@ -9,13 +10,20 @@ export const OWNER_KEY = CART_OWNER_KEY;
 
 export default function useCart({ slug, menu, t, onAdded, onPick, onSwitch, onSoldOut }) {
   const [cart, setCart] = useState([]);
+  // ٢٤ ديسمبر ٢٠٢٦: سلة محفوظة فيها سطر مشوّه بتخلّي الخادم يرجع أسعار أساسية بصمت — بننظّفها ونقول للعميل
+  const [cleaned, setCleaned] = useState(0);
 
   // أول تحميل: بنقرا سلة المتجر ده بس، وبنرمي أي سطر مش مظبوط عشان سلة محفوظة بايظة ما توقعش الصفحة
   useEffect(() => {
     try {
       const raw = JSON.parse(store.get("sahaba:cart:" + slug, "[]"));
-      const ok = Array.isArray(raw) ? raw.filter((l) => l && typeof l.key === "string" && typeof l.item_id === "string" && Number.isFinite(Number(l.unit)) && Number.isInteger(l.qty) && l.qty > 0 && l.qty < 100 && Array.isArray(l.mods)) : [];
+      const { cart: ok, removed } = sanitizeCart(raw);
       setCart(ok);
+      if (removed > 0) {
+        setCleaned(removed);
+        // السلة المحفوظة تتحدّث فورًا عشان السطر المشوّه مايتكررش في كل تحميل
+        try { store.set("sahaba:cart:" + slug, JSON.stringify(ok)); } catch {}
+      }
     } catch {}
   }, [slug]);
 
@@ -133,5 +141,5 @@ export default function useCart({ slug, menu, t, onAdded, onPick, onSwitch, onSo
   };
   const quickDec = (it) => { const last = cart.filter((l) => l.item_id === it.id).slice(-1)[0]; if (last) setQty(last.key, -1); };
 
-  return { cart, setCart, count, subtotal, availOf, hasOptions, addLine, quickInc, quickDec, setQty, otherCart };
+  return { cart, setCart, count, subtotal, cleaned, availOf, hasOptions, addLine, quickInc, quickDec, setQty, otherCart };
 }

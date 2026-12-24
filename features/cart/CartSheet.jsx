@@ -6,7 +6,7 @@ import { ITEM_PH } from "../../core/lib/placeholder";
 import Sheet from "../../components/ui/Sheet";
 
 // Cart sheet: the saved lines with thumbnails, quantity steppers, subtotal and the checkout button.
-export default function CartSheet({ cart, count, subtotal, payable = null, discount = 0, min = null, t, imgs = {}, checkoutDisabled, priceChanged = false, onClose, onQty, onClear, onCheckout }) {
+export default function CartSheet({ cart, count, subtotal, payable = null, discount = 0, min = null, t, imgs = {}, checkoutDisabled, priceChanged = false, cleaned = 0, onClose, onQty, onClear, onCheckout }) {
   // Clearing the whole cart takes two taps: the first one only arms the button, so a stray tap cannot empty it.
   const [confirmClear, setConfirmClear] = useState(false);
   useEffect(() => {
@@ -26,6 +26,7 @@ export default function CartSheet({ cart, count, subtotal, payable = null, disco
           <div className="between" style={{ marginBottom: "var(--sp-3)" }}><span className="mute">{t("subtotal")}</span><b style={{ fontSize: "var(--fs-md)" }}>{subtotal == null ? t("calculating") : money(subtotal, t)}</b></div>
           {discount > 0 && <div className="between" style={{ marginBottom: "var(--sp-2)", color: "var(--ok-strong)", fontWeight: 800 }}><span>{t("offer_discount")}</span><span>{"− " + money(discount, t)}</span></div>}
           {priceChanged ? <div className="note" role="status" style={{ marginBottom: "var(--sp-3)" }}>{t("prices_updated")}</div> : null}
+          {cleaned > 0 ? <div className="note" role="status" data-testid="cart-cleaned" style={{ marginBottom: "var(--sp-3)" }}>{t("cart_cleaned")}</div> : null}
           {min && subtotal != null && subtotal < min ? (
             <div className="note" role="status" style={{ marginBottom: "var(--sp-3)" }}>
               ⚠️ {t("min_order")} {money(min, t)} — {t("min_order_short")} {money(min - subtotal, t)}
