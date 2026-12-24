@@ -246,7 +246,7 @@ export default function Page() {
 
       {showCart && (
         <CartSheet imgs={imgs}
-          cart={cart} count={count} subtotal={cartQuote.ready ? cartQuote.value : null} payable={cartQuote.ready ? cartQuote.value : null} saved={cartQuote.saved} priceChanged={cartQuote.changed} cleaned={cleaned} min={minOrder(r)} t={t}
+          cart={cart} count={count} subtotal={cartQuote.ready ? cartQuote.value : null} payable={cartQuote.ready ? cartQuote.value : null} saved={cartQuote.saved} prices={cartQuote.quote ? cartQuote.quote.prices : null} priceChanged={cartQuote.changed} cleaned={cleaned} min={minOrder(r)} t={t}
           checkoutDisabled={!r.is_open_for_orders}
           onClose={dismissSheets}
           onQty={setQty}

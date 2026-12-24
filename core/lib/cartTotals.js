@@ -29,3 +29,17 @@ export const savedAmount = (quote) => offerAmount(quote);
 
 // خصم الكوبون — ده بيتطرح فعليًا في الإجمالي، والسيرفر بيرجّعه منفصل عن subtotal.
 export const couponDiscount = (quote) => round2(Number(quote && quote.discount || 0));
+
+// ٢٤ ديسمبر ٢٠٢٦: سعر الوحدة الصافي لكل سطر من الاقتباس (بعد أي عرض بيتحسب في السيرفر).
+// الخريطة جاية من quote.prices بمفتاح '<menu_item_id>|<variant_id أو فراغ>'. لو السطر مش
+// موجود فيها (مفيش عليه أي عرض) بنرجع لسعر السلة المحلي.
+export function lineNetUnit(prices, line) {
+  const key = line && line.item_id ? line.item_id + "|" + (line.variant_id || "") : "";
+  const raw = prices && key ? prices[key] : undefined;
+  const n = Number(raw);
+  return Number.isFinite(n) && raw !== null && raw !== undefined ? n : Number((line && line.unit) || 0);
+}
+
+// مجموع السطور بالأسعار الصافية — لازم يساوي subtotal الاقتباس بالحرف
+export const linesSum = (quote, cart = []) =>
+  round2(cart.reduce((s, l) => s + lineNetUnit(quote && quote.prices, l) * Number(l.qty || 0), 0));
