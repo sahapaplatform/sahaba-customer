@@ -2,11 +2,12 @@
 import { useEffect, useState } from "react";
 import { money } from "../../core/lib/i18n";
 import { img } from "../../core/lib/api";
+import { lineNetUnit } from "../../core/lib/cartTotals";
 import { ITEM_PH } from "../../core/lib/placeholder";
 import Sheet from "../../components/ui/Sheet";
 
 // Cart sheet: the saved lines with thumbnails, quantity steppers, subtotal and the checkout button.
-export default function CartSheet({ cart, count, subtotal, payable = null, saved = 0, min = null, t, imgs = {}, checkoutDisabled, priceChanged = false, cleaned = 0, onClose, onQty, onClear, onCheckout }) {
+export default function CartSheet({ cart, count, subtotal, payable = null, saved = 0, min = null, t, imgs = {}, checkoutDisabled, priceChanged = false, cleaned = 0, prices = null, onClose, onQty, onClear, onCheckout }) {
   // Clearing the whole cart takes two taps: the first one only arms the button, so a stray tap cannot empty it.
   const [confirmClear, setConfirmClear] = useState(false);
   useEffect(() => {
@@ -46,6 +47,8 @@ export default function CartSheet({ cart, count, subtotal, payable = null, saved
         </div>
       ) : cart.map((l) => {
         const u = imgs[l.item_id];
+        // ٢٤ ديسمبر ٢٠٢٦: السعر الصافي من الاقتباس (بعد عروض السيرفر) — عشان مجموع السطور = «المجموع»
+        const net = lineNetUnit(prices, l);
         const meta = [l.variant_name, ...(l.mod_names || [])].filter(Boolean).join(" · ");
         return (
           <div key={l.key} className="cline">
@@ -54,10 +57,14 @@ export default function CartSheet({ cart, count, subtotal, payable = null, saved
               <div className="cnm">{l.name}</div>
               {meta ? <div className="cmeta">{meta}</div> : null}
               {l.notes ? <div className="cnotes">📝 {l.notes}</div> : null}
-              <div className="cunit">{money(l.unit, t)}</div>
+              <div className="cunit">
+                {Math.abs(net - Number(l.unit)) > 0.001 ? (
+                  <><s style={{ opacity: 0.55, marginInlineEnd: 6 }}>{money(l.unit, t)}</s>{money(net, t)}</>
+                ) : money(net, t)}
+              </div>
             </div>
             <div className="cside">
-              <div className="ctot">{money(l.unit * l.qty, t)}</div>
+              <div className="ctot">{money(net * l.qty, t)}</div>
               <div className="cqty">
                 <button className="plus" aria-label={t("qty_inc")} onClick={() => onQty(l.key, 1)}>+</button>
                 <span className="n">{l.qty}</span>
