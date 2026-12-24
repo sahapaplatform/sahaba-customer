@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { quote } from "../../core/lib/api";
 import { orderItems } from "../checkout/useQuote";
-import { cartMoney, offerAmount, grossSubtotal } from "../../core/lib/cartTotals";
+import { cartMoney, savedAmount } from "../../core/lib/cartTotals";
 
 // اقتباس السلة من السيرفر — نفس مصدر رقم الإتمام والطلب.
 // عيب ١٣ ديسمبر ٢٠٢٦: السلة كانت بتحسب محليًا (سعر محفوظ وقت الإضافة) والإتمام بياخد رقم
@@ -37,5 +37,5 @@ export default function useCartQuote({ slug, cart, onChanged }) {
     onChanged();
   }, [money.changed, busy]);
 
-  return { quote: q, busy, err, discount: offerAmount(q), gross: q ? grossSubtotal(q) : null, ...money };
+  return { quote: q, busy, err, saved: savedAmount(q), ...money };
 }

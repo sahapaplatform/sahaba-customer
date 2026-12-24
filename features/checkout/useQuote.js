@@ -3,9 +3,12 @@ import { useEffect, useState } from "react";
 import { quote } from "../../core/lib/api";
 import { errText } from "../../core/lib/errs";
 import { currentQuote, quoteSignature } from "../../core/lib/quoteGate";
+import { orderItems } from "../../core/lib/cartSanitize";
 
-// بنود الطلب زي ما السيرفر بيستقبلها. الاقتباس والطلب بيستخدموا نفس الدالة، فالأرقام تبقى واحدة.
-export const orderItems = (cart) => cart.map((l) => ({ menu_item_id: l.item_id, variant_id: l.variant_id || undefined, quantity: l.qty, modifier_option_ids: l.mods, item_notes: l.notes || undefined }));
+export { orderItems };
+
+// بنود الطلب بقت في core/lib/cartSanitize.js (وحدة نقية بتتنظّف قبل الإرسال) وبتتعاد هنا
+// عشان كل المستوردين الحاليين يفضلوا شغالين.
 
 // بودي الاقتباس: نفس بودي الطلب بالظبط، عشان الاقتباس يحسب اللي الطلب هيتحسب بيه.
 export function quoteBody({ slug, type, point, cart, code }) {
