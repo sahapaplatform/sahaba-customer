@@ -46,3 +46,17 @@ test("إنجليزي: اسم بيبدأ بـDiscount مايتكررش", () => {
   const s = discountNoteText({ text_en: "Discount on the classic burger", min_order_amount: 200 }, "en", t("en"), moneyEn);
   assert.equal(s, "Discount on the classic burger applies when your order reaches 200 EGP");
 });
+
+// 2026-12-23: عرض متجر مايتطبقش على الحجم المختار — السيرفر بيبعت جملة جاهزة (blocked_notes)
+test("ملاحظة العرض اللي مش بينطبق على الحجم: بتتعرض زي ما هي بلغتها", () => {
+  const n = {
+    reason: "unit_price",
+    text_ar: "خصم 50 على كلاسيك برجر",
+    note_ar: "خصم 50 على كلاسيك برجر مش بينطبق على الحجم المختار — قيمة الخصم أكبر من أو تساوي سعر الصنف",
+    note_en: "EGP 50 off Classic Burger does not apply to the selected size — the discount is equal to or larger than the item price",
+  };
+  assert.equal(discountNoteText(n, "ar", t("ar"), moneyAr), n.note_ar);
+  assert.equal(discountNoteText(n, "en", t("en"), moneyEn), n.note_en);
+  // ملاحظة الحد الأدنى القديمة بتفضل زي ما هي
+  assert.match(discountNoteText({ text_ar: "خصم 20", min_order_amount: 150 }, "ar", t("ar"), moneyAr), /يوصل/);
+});
