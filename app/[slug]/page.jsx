@@ -65,7 +65,7 @@ export default function Page() {
   // المنيو الحي ونقطة العميل من hook لوحدهم — features/store/useMenu.js
   const { menu, point, error, setPoint, reload } = useMenu({ slug, t });
   // السلة (الحالة والحفظ والتحقق من المنيو) جاية من hook لوحده — features/cart/useCart.js
-  const { cart, setCart, count, subtotal, addLine, quickInc, quickDec, setQty } =
+  const { cart, setCart, count, subtotal, cleaned, addLine, quickInc, quickDec, setQty } =
     useCart({ slug, menu, t, onAdded: dismissSheets, onPick: setPick, onSwitch: setSwitchReq, onSoldOut: setSoldOut });
   // رقم السلة من السيرفر (نفس مصدر الإتمام والطلب) — مفيش رقم محلي بيتعرض كإجمالي
   const cartQuote = useCartQuote({ slug, cart, onChanged: reload });
@@ -246,7 +246,7 @@ export default function Page() {
 
       {showCart && (
         <CartSheet imgs={imgs}
-          cart={cart} count={count} subtotal={cartQuote.ready ? cartQuote.value : null} payable={cartQuote.ready ? cartQuote.value : null} saved={cartQuote.saved} priceChanged={cartQuote.changed} min={minOrder(r)} t={t}
+          cart={cart} count={count} subtotal={cartQuote.ready ? cartQuote.value : null} payable={cartQuote.ready ? cartQuote.value : null} saved={cartQuote.saved} priceChanged={cartQuote.changed} cleaned={cleaned} min={minOrder(r)} t={t}
           checkoutDisabled={!r.is_open_for_orders}
           onClose={dismissSheets}
           onQty={setQty}
