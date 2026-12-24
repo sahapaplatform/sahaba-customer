@@ -366,7 +366,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
         </div>
       )}
       <div className="sum">
-        <MoneyRow label={t("subtotal")} value={q ? money(Number(q.subtotal) + offer, t) : t("calculating")} />
+        <MoneyRow label={t("subtotal")} value={q ? money(Number(q.subtotal), t) : t("calculating")} />
         {(minGap || minNeed > 0) && (
           <div className="err" style={{ marginTop: "var(--sp-2)" }}>
             ⚠️ {t("min_order")} {money(minGap ? minGap.min : q.min_order, t)} {t("min_order_note")} — {t("min_order_short")} {money(minGap ? minGap.missing : minNeed, t)}
@@ -375,7 +375,7 @@ export default function CheckoutSheet({ slug, menu, cart, subtotal, point, onPoi
         <MoneyRow label={t("service_fee")} value={amount(q ? q.service_fee : null)} />
         {q && Number(q.tax) > 0 && <MoneyRow label={t("tax")} value={money(q.tax, t)} />}
         {type === "delivery" && <MoneyRow label={t("delivery")} value={amount(q ? Number(q.delivery_fee) : null)} />}
-        {offer > 0 && <MoneyRow label={t("offer_discount")} value={"− " + money(offer, t)} style={{ color: "var(--ok-strong)", fontWeight: 800 }} />}
+        {offer > 0 && <MoneyRow label={t("saved_offer")} value={money(offer, t)} style={{ color: "var(--ok-strong)", fontWeight: 800 }} />}
         {q && Number(q.discount) > 0 && <MoneyRow label={t("discount")} value={"− " + money(q.discount, t)} style={{ color: "var(--ok-strong)", fontWeight: 800 }} />}
         <MoneyRow total label={t("total")} value={amount(total)} />
         {onlyKey && <div className="note" style={{ marginTop: "var(--sp-2)" }}>{t(onlyKey)}</div>}
