@@ -9,7 +9,10 @@ export const getFoodCategories = (q) => req("/food-categories?" + new URLSearchP
 export const stypesKey = () => "stypes";
 export const getStoreTypes = () => req("/store-types").then((v) => keep(stypesKey(), v));
 // point (optional): the response then carries `delivery` = the final fee and distance for this customer
-export const getMenu = (slug, point) => req("/menu/" + encodeURIComponent(slug) + (point ? "?lat=" + point.lat + "&lng=" + point.lng : "")).then((v) => keep("menu:" + slug, v));
+// المفتاح بيشيل النقطة: رد المنيو فيه `delivery` محسوب لنقطة العميل، فكاش من غير النقطة
+// بيرجّع رسم توصيل لنقطة تانية (عيب ٢٩ ديسمبر ٢٠٢٦: الترويسة ٥٨ والسلة ٤٠).
+export const menuKey = (slug, point) => "menu:" + slug + (point ? ":" + point.lat + "," + point.lng : "");
+export const getMenu = (slug, point) => req("/menu/" + encodeURIComponent(slug) + (point ? "?lat=" + point.lat + "&lng=" + point.lng : "")).then((v) => keep(menuKey(slug, point), v));
 export const restKey = (q) => "rest:" + new URLSearchParams(q).toString();
 export const getRestaurants = (q) => req("/restaurants?" + new URLSearchParams(q).toString()).then((v) => keep(restKey(q), v));
 // قسم الإعلانات: بلوك المتاجر المميزة. التصنيف إجبارى فى الـAPI، والمتاجر هى اللى العميل شايفها فعلاً.

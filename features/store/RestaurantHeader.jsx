@@ -5,12 +5,13 @@ import { HEADER_CLOSING_MINUTES, clockTime, closingAt, deliveryFeeNote, delivery
 import PayIcons from "../../components/PayIcons";
 import { img } from "../../core/lib/api";
 import { money, num } from "../../core/lib/i18n";
+import { samePoint } from "../../core/lib/point";
 import { nameParts } from "../../core/lib/nameparts";
 import { foodCatNames } from "../../core/lib/cats";
 
 // Cover + header card of a restaurant page. The two-column header holds the name, tags,
 // categories and address. The full-width pills row follows it, then a centered fulfillment row.
-export default function RestaurantHeader({ r, delivery, t, lang }) {
+export default function RestaurantHeader({ r, delivery, point, menuPoint, t, lang }) {
   const chip = adChip(r, lang || "ar");
   const badge = nameBadge(r, t, lang || "ar");
   const plan = planBadge(r, lang || "ar");
@@ -35,9 +36,21 @@ export default function RestaurantHeader({ r, delivery, t, lang }) {
   const feeTitle = feeNote
     ? t("delivery_fee_title") + ": " + money(feeNote.base, t) + " + " + money(feeNote.perKm, t) + " " + t("per_km") + " × " + num(feeNote.km) + " " + t("km")
     : t("delivery_fee_title");
-  const feeText = ds.enabled && delivery?.fee != null
-    ? <span title={feeTitle}><span aria-hidden="true">🛵</span> <b>{money(delivery.fee, t)}</b></span>
-    : null;
+  // ٢٩ ديسمبر ٢٠٢٦: رسم التوصيل في الترويسة لازم يكون لنفس نقطة السلة/الإتمام بالحرف.
+  // الرد اللي جاي من /menu فيه `delivery` محسوب لنقطة معيّنة — بنعرضه بس لو دي نفس نقطة العميل
+  // الحالية، ومفيش نقطة = «يُحسب عند تحديد موقعك» بدل رقم من نقطة تانية أو سطر مختفي.
+  const hasPoint = !!point;
+  const feeKnown = hasPoint && delivery != null && samePoint(menuPoint, point);
+  const feeValue = feeKnown && delivery.fee != null ? Number(delivery.fee) : null;
+  const feeText = !ds.enabled
+    ? null
+    : !hasPoint
+      ? <span className="rh-feeq">{t("fee_at_location")}</span>
+      : !feeKnown
+        ? <span className="rh-feeq">{t("calculating")}</span>
+        : feeValue == null
+          ? <span className="rh-feeq">{t("out_of_range_short")}</span>
+          : <span title={feeTitle}><span aria-hidden="true">🛵</span> <b>{money(feeValue, t)}</b></span>;
   return (
     <section className="rh">
       <div className="rh-cover">{(r.cover_url || r.logo_url) ? <img src={img(r.cover_url || r.logo_url, 900)} alt="" fetchpriority="high" decoding="async" /> : null}</div>
