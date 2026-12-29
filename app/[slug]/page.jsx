@@ -63,7 +63,7 @@ export default function Page() {
   const secs = useRef({});
 
   // المنيو الحي ونقطة العميل من hook لوحدهم — features/store/useMenu.js
-  const { menu, point, error, setPoint, reload } = useMenu({ slug, t });
+  const { menu, point, menuPoint, error, setPoint, reload } = useMenu({ slug, t });
   // السلة (الحالة والحفظ والتحقق من المنيو) جاية من hook لوحده — features/cart/useCart.js
   const { cart, setCart, count, subtotal, cleaned, addLine, quickInc, quickDec, setQty } =
     useCart({ slug, menu, t, onAdded: dismissSheets, onPick: setPick, onSwitch: setSwitchReq, onSoldOut: setSoldOut });
@@ -197,7 +197,7 @@ export default function Page() {
         <button className="iconbtn" onClick={toggle}>{t("lang")}</button>
       </div></div>
 
-      <RestaurantHeader r={r} delivery={menu.delivery} t={t} lang={lang} />
+      <RestaurantHeader r={r} delivery={menu.delivery} point={point} menuPoint={menuPoint} t={t} lang={lang} />
 
       {!r.is_open_for_orders && <div className="pad" style={{ marginTop: "var(--sp-3)" }}><div className="note" role="status">⚠️ {t("closed")}</div></div>}
 

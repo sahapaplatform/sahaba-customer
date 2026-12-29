@@ -615,6 +615,7 @@ a{-webkit-touch-callout:none}
 .rh-meta1 .rh-by b{font-weight:900}
 .rh-meta1 .rh-pay{margin:0;flex:none}
 .rh-meta1 .rh-feep{height:30px;padding:0 8px;font-size:12px;gap:4px;flex:none}
+.rh-feeq{color:var(--muted,#6b7280);font-weight:700}
 .rh-logobox{width:72px;align-items:center;justify-content:center}
 .rh-logo{width:72px;height:72px;padding:2px;box-sizing:border-box}
 .rh-logo img{width:100%;height:100%;object-fit:contain;display:block}

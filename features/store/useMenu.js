@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { getMenu, peek } from "../../core/lib/api";
+import { getMenu, menuKey, peek } from "../../core/lib/api";
 import { getPoint, gpsPosition, savePoint } from "../../core/lib/point";
 
 // صفحة المتجر: نقطة العميل (عشان التوصيل والمسافة) والمنيو الحي.
@@ -8,6 +8,7 @@ import { getPoint, gpsPosition, savePoint } from "../../core/lib/point";
 // وهو معروض — لأن الأدمن ممكن يغيّر سعر أو صنف أو يقفل المتجر في أي لحظة.
 export default function useMenu({ slug, t }) {
   const [menu, setMenu] = useState(null);
+  const [menuPoint, setMenuPoint] = useState(null);   // النقطة اللي المنيو الحالي اتحسب عليها
   const [point, setPointState] = useState(null);   // customer location (GPS or the pin he moved), shared with the checkout
   const [pointReady, setPointReady] = useState(false);
   const [error, setError] = useState("");
@@ -34,12 +35,12 @@ export default function useMenu({ slug, t }) {
     if (!pointReady) return;
     let alive = true;
     let shown = false;
-    const hit = peek("menu:" + slug, 5000);
-    if (hit) { shown = true; setMenu(hit); }
+    const hit = peek(menuKey(slug, point), 5000);
+    if (hit) { shown = true; setMenu(hit); setMenuPoint(point || null); }
     const load = () => {
       if (typeof document !== "undefined" && document.hidden) return;
       getMenu(slug, point)
-        .then((v) => { if (alive) { shown = true; setMenu(v); setError(""); } })
+        .then((v) => { if (alive) { shown = true; setMenu(v); setMenuPoint(point || null); setError(""); } })
         .catch((e) => { if (alive && !shown) setError(e.status === 404 ? t("notfound") : t(e.code) !== e.code ? t(e.code) : t("err")); });
     };
     load();
@@ -59,5 +60,5 @@ export default function useMenu({ slug, t }) {
 
   const reload = useCallback(() => setNonce((n) => n + 1), []);
 
-  return { menu, point, pointReady, error, setPoint, reload };
+  return { menu, point, menuPoint, pointReady, error, setPoint, reload };
 }
