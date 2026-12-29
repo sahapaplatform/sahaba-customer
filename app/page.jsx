@@ -48,7 +48,7 @@ export default function Home() {
   const {
     point, busy, locMsg, setLocMsg, applyPoint,
     list, listErr, zoneOk,
-    types, typeId, typeBar, serverCats, visibleCats, activeCat,
+    types, typeId, typeBar, serverCats, visibleCats, activeCat, shown,
     adItems, adTitle, plain,
   } = useRestaurants({ t, cat, stype, onNeedPoint: () => setSheetOpen(true) });
 
@@ -125,7 +125,13 @@ export default function Home() {
             {/* «مش بنوصّل منطقتك» بتظهر بس لما مفيش ولا متجر بيوصّل للنقطة دى (السطر اللى تحت).
                 متجر بيوصّل بمندوبه هو مش محتاج منطقة المنصة، فلو مداه واصل العميل يشوف المتجر
                 من غير ما نقوله إننا مش بنوصّل منطقته. */}
+            {/* رسالة المنطقة بتفضل على القايمة الكاملة (مفيش ولا متجر بيوصّل للنقطة دى).
+                لو القايمة فيها متاجر بس النوع/التصنيف المختار مفلتر على الفاضي، بنقول للعميل
+                إن مفيش متاجر من النوع ده — بدل مساحة بيضا (عيب ٢٩ ديسمبر ٢٠٢٦). */}
             {list && list.length === 0 && !listErr && <div className="note">{zoneOk === false ? t("out_of_zone") : t("no_restaurants")}</div>}
+            {list && list.length > 0 && shown.length === 0 && !listErr && (
+              <div className="note" data-testid="empty-filter">{activeCat ? t("no_stores_cat") : t("no_stores_type")}</div>
+            )}
             <div className="rc-list anim" key={activeCat}>
               {plain.map((r, i) => (
                 <Fragment key={r.id}>

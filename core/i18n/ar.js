@@ -53,6 +53,7 @@ export const AR = {
     fee_at_location: "يُحسب عند تحديد موقعك",
     delivery_fee_title: "رسوم التوصيل",
     change: "تغيير", done: "تم", no_restaurants: "مفيش مطاعم متاحة هنا دلوقتي", ads_featured: "مميز",
+    no_stores_type: "مفيش متاجر من النوع ده في منطقتك", no_stores_cat: "مفيش متاجر في التصنيف ده في منطقتك",
     out_of_zone: "إحنا مش بنوصّل منطقتك لسه. حرّك الدبوس لمكان تاني جوه نطاق الخدمة، أو كلّمنا لو محتاج توصيل عندك",
     OUT_OF_SERVICE_ZONE: "إحنا مش بنوصّل منطقتك لسه. جرّب من مكان جوه نطاق الخدمة، أو كلّمنا لو محتاج توصيل عندك",
     min_order: "أقل طلب", min_order_short: "ناقصك", min_order_note: "قبل التوصيل والرسوم", per_km: "لكل كم", km: "كم", closes_soon: "يقفل الساعة", opens_at_label: "يفتح في الساعة", more_disc: "خصومات أكتر",
