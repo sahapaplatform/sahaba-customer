@@ -1,6 +1,7 @@
 "use client";
 import { couponCards, PLATFORM_LOGO } from "../../core/lib/coupon";
 import { img } from "../../core/lib/api";
+import { nameInitial } from "../../core/lib/nameparts";
 
 // Ticket-style discount cards above the menu. One card per active discount; with more than one the strip
 // scrolls sideways and the next card peeks in. The logo on the side says who gives the discount:
@@ -16,7 +17,7 @@ export default function CouponStrip({ r, lang, t }) {
             <div className="cp-logo">
               {c.source === "platform"
                 ? <img src={PLATFORM_LOGO} alt={t("coupon_by_platform")} />
-                : (r.logo_url ? <img src={img(r.logo_url, 120)} alt={r.name} /> : <span>{(r.name || "").slice(0, 1)}</span>)}
+                : (r.logo_url ? <img src={img(r.logo_url, 120)} alt={r.name} /> : <span>{nameInitial(r.name)}</span>)}
             </div>
             <div className="cp-txt">
               <b className="cp-title">{c.title}</b>

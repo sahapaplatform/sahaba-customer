@@ -3,7 +3,7 @@ import { discStyle } from "../../core/lib/price";
 import Link from "next/link";
 import { img } from "../../core/lib/api";
 import { money } from "../../core/lib/i18n";
-import { nameParts } from "../../core/lib/nameparts";
+import { displayName, nameInitial, nameParts } from "../../core/lib/nameparts";
 import { adChip, branchLabel, nameBadge, planBadge } from "../../core/lib/chip";
 import { cardDeliveryFee, clockTime, deliverySettings, discountBadges, openingAt } from "../../core/lib/card";
 import { foodCatNames } from "../../core/lib/cats";
@@ -44,7 +44,7 @@ export default function RestaurantCard({ r, t, lang, variant = "row", onPick }) 
   const branch = branchLabel(r);
   // the branch shows as its own chip next to the area, unless the area line already says it
   const showBranch = !!branch && !placeParts.some((p) => p.trim() === branch);
-  const parts = nameParts(r.name);
+  const parts = nameParts(displayName(r.name));
   const compact = variant === "compact";
   const cover = r.cover_url || null;
   const open = !!r.is_open_for_orders;
@@ -63,14 +63,14 @@ export default function RestaurantCard({ r, t, lang, variant = "row", onPick }) 
           ) : cover ? (
             <img src={img(cover, 400)} alt="" loading="lazy" />
           ) : (
-            <div className="rc-tile-init" aria-hidden="true">{(r.name.replace(/^\s*\[[^\]]*\]\s*/, "").replace(/^[^\p{L}\p{N}]+/u, "") || r.name).slice(0, 1)}</div>
+            <div className="rc-tile-init" aria-hidden="true">{nameInitial(r.name)}</div>
           )
         ) : cover ? (
           <img src={img(cover, 400)} alt="" loading="lazy" />
         ) : (
           <div className="rc-ph" aria-hidden="true" />
         )}
-        {status ? <span className="rc-status">{opensAt ? <span>{t("opens_at_label")} <b className="num-ltr">{clockTime(opensAt, lang)}</b></span> : <span>{status}</span>}</span> : <div className="rc-logo">{r.logo_url ? <img src={img(r.logo_url, 128)} alt="" loading="lazy" /> : <span>{r.name.slice(0, 1)}</span>}</div>}
+        {status ? <span className="rc-status">{opensAt ? <span>{t("opens_at_label")} <b className="num-ltr">{clockTime(opensAt, lang)}</b></span> : <span>{status}</span>}</span> : <div className="rc-logo">{r.logo_url ? <img src={img(r.logo_url, 128)} alt="" loading="lazy" /> : <span>{nameInitial(r.name)}</span>}</div>}
       </div>
       <div className="rc-info">
         <div className="rc-titlerow">
