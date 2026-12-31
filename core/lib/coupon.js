@@ -2,6 +2,8 @@
 // One card per active discount, in the order the API sent them. "funded_by" decides the logo on the card:
 // "platform" = Sahaba's logo, anything else (including a missing value from an older API) = the restaurant's.
 
+import { discountText } from "./discountText.js";
+
 const money = (n, t) => Number(n).toLocaleString("en", { maximumFractionDigits: 2 }) + " " + t("egp");
 
 export const PLATFORM_LOGO = "/logo-tile.png";
@@ -19,7 +21,8 @@ function cleanDate(iso, lang) {
 export function couponCards(r, lang, t) {
   const list = Array.isArray(r && r.discounts) ? r.discounts : [];
   return list.map((d, i) => {
-    const title = ((lang === "en" ? d.text_en : d.text_ar) || d.text_ar || d.text_en || "").trim();
+    // نفس نص الشارة بالظبط (الوحدة تتضاف لو ناقصة) — مش نص الداتا الخام
+    const title = discountText(d, lang);
     if (!title) return null;
     const scope = d.all_items ? t("coupon_all_menu") : t("coupon_some_items");
     const until = cleanDate(d.ends_at, lang);
